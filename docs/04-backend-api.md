@@ -136,7 +136,9 @@ Reset negativo e TotalXp negativo.
 Para personagens existentes, a migration executa o backfill
 `10 + (((Reset * 200) + Level) * 100)` usando aritmética `numeric` do PostgreSQL e
 limita o resultado a `long.MaxValue`. O estado salvo pelo servidor não permite reduzir
-`BaseBattlePower`, e o banco rejeita valores abaixo de 10.
+`BaseBattlePower`, e o banco rejeita valores abaixo de 10. `MaxHealth` é atualizado
+pelo servidor dedicado com o valor derivado do BattlePower e da definição ativa;
+`CurrentHealth` continua validado no intervalo de zero até esse máximo.
 
 `AddActivePlayableCharacter` adiciona `ActiveCharacterId` como texto obrigatório com
 valor padrão `goku`. O default não nulo faz o backfill dos personagens existentes. O

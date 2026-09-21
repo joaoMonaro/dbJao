@@ -11,7 +11,8 @@ public sealed class CombatStatsCalculator
         return new(
             ScaleAndFloor(effectiveBattlePower, definition.AttackMultiplier),
             ScaleAndFloor(effectiveBattlePower, definition.DefenseMultiplier),
-            ScaleAndFloor(effectiveBattlePower, definition.KiAttackMultiplier));
+            ScaleAndFloor(effectiveBattlePower, definition.KiAttackMultiplier),
+            ScaleAndFloor(effectiveBattlePower, definition.MaxHealthMultiplier));
     }
 
     private static long ScaleAndFloor(long battlePower, decimal multiplier)

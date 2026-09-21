@@ -31,7 +31,7 @@ public sealed class CharacterDefinition
             throw new ArgumentOutOfRangeException(nameof(defenseMultiplier));
         if (kiAttackMultiplier < 0)
             throw new ArgumentOutOfRangeException(nameof(kiAttackMultiplier));
-        if (maxHealthMultiplier < 0)
+        if (maxHealthMultiplier <= 0)
             throw new ArgumentOutOfRangeException(nameof(maxHealthMultiplier));
         if (string.IsNullOrWhiteSpace(playerScenePath))
             throw new ArgumentException("Cena do personagem é obrigatória.", nameof(playerScenePath));

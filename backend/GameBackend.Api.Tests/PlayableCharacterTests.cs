@@ -43,17 +43,17 @@ public sealed class PlayableCharacterTests
     {
         CombatStats stats = Calculator.Calculate(10_000, CharacterRegistry.Get("goku"));
 
-        Assert.Equal(new CombatStats(10_000, 10_000, 10_000), stats);
+        Assert.Equal(new CombatStats(10_000, 10_000, 10_000, 10_000), stats);
     }
 
     [Fact]
     public void DifferentMultipliersProduceIndependentStats()
     {
-        CharacterDefinition definition = TestDefinition(1.40m, 0.70m, 0.10m);
+        CharacterDefinition definition = TestDefinition(1.40m, 0.70m, 0.10m, 1.25m);
 
         CombatStats stats = Calculator.Calculate(10_000, definition);
 
-        Assert.Equal(new CombatStats(14_000, 7_000, 1_000), stats);
+        Assert.Equal(new CombatStats(14_000, 7_000, 1_000, 12_500), stats);
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public sealed class PlayableCharacterTests
 
         CombatStats stats = Calculator.Calculate(12_345, definition);
 
-        Assert.Equal(new CombatStats(8_641, 8_641, 8_641), stats);
+        Assert.Equal(new CombatStats(8_641, 8_641, 8_641, 12_345), stats);
     }
 
     [Fact]
@@ -87,20 +87,23 @@ public sealed class PlayableCharacterTests
 
         CombatStats stats = Calculator.Calculate(long.MaxValue, definition);
 
-        Assert.Equal(new CombatStats(long.MaxValue, long.MaxValue, long.MaxValue), stats);
+        Assert.Equal(
+            new CombatStats(long.MaxValue, long.MaxValue, long.MaxValue, long.MaxValue),
+            stats);
     }
 
     private static CharacterDefinition TestDefinition(
         decimal attack,
         decimal defense,
-        decimal kiAttack) =>
+        decimal kiAttack,
+        decimal maxHealth = 1.00m) =>
         new(
             "test",
             "Test",
             attack,
             defense,
             kiAttack,
-            1.00m,
+            maxHealth,
             "res://test.tscn",
             "res://test.png");
 }

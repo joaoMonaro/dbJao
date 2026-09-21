@@ -102,9 +102,29 @@ public partial class HealthComponent : Node
             IsDead = false;
             IsRespawning = false;
         }
+        else
+        {
+            CurrentHealth = Mathf.Min(CurrentHealth, MaxHealth);
+        }
 
         EmitSignal(SignalName.HealthChanged, CurrentHealth, MaxHealth);
         EmitStateChanged();
+    }
+
+    public void UpdateMaxHealth(int maxHealth)
+    {
+        int updatedMaximum = Mathf.Max(maxHealth, 1);
+        if (updatedMaximum == MaxHealth)
+            return;
+
+        int missingHealth = Mathf.Max(MaxHealth - CurrentHealth, 0);
+        MaxHealth = updatedMaximum;
+        int previousHealth = CurrentHealth;
+        CurrentHealth = IsDead || IsRespawning
+            ? 0
+            : Mathf.Max(MaxHealth - missingHealth, 1);
+        if (CurrentHealth == previousHealth)
+            EmitSignal(SignalName.HealthChanged, CurrentHealth, MaxHealth);
     }
 
     public bool ApplyDamage(DamageInfo damageInfo)

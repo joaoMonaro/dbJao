@@ -47,7 +47,7 @@ namespace GameBackend.Api.Data.Migrations
                     b.Property<int>("CurrentHealth")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
-                        .HasDefaultValue(100);
+                        .HasDefaultValue(10);
 
                     b.Property<int>("Level")
                         .ValueGeneratedOnAdd()
@@ -64,7 +64,7 @@ namespace GameBackend.Api.Data.Migrations
                     b.Property<int>("MaxHealth")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
-                        .HasDefaultValue(100);
+                        .HasDefaultValue(10);
 
                     b.Property<string>("Name")
                         .IsRequired()

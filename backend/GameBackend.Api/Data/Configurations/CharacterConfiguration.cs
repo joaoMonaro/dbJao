@@ -38,11 +38,11 @@ public sealed class CharacterConfiguration : IEntityTypeConfiguration<Character>
             .IsRequired();
 
         builder.Property(character => character.CurrentHealth)
-            .HasDefaultValue(100)
+            .HasDefaultValue(10)
             .IsRequired();
 
         builder.Property(character => character.MaxHealth)
-            .HasDefaultValue(100)
+            .HasDefaultValue(10)
             .IsRequired();
 
         builder.Property(character => character.MapId)

@@ -100,7 +100,8 @@ Confirme:
 Para progressão, conceda XP somente por `Player.AddXp` no servidor de teste.
 Confirme que dois clientes veem `TotalXp`, `Level`, `Reset` e `BaseBattlePower`
 iguais, que uma concessão atravessa o nível 199 e que a reconexão mantém os quatro
-valores sem conceder poder novamente.
+valores sem conceder poder novamente. Confirme também que `MaxHealth` acompanha o
+BattlePower e que a barra de HP recebe o novo máximo após Level Up.
 
 Para personagem jogável, confirme que os dois clientes recebem `ActiveCharacterId`,
 nome e stats iguais, e que o servidor instancia somente cenas registradas em

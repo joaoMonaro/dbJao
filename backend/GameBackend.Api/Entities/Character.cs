@@ -12,8 +12,8 @@ public sealed class Character : IAuditableEntity
     public long TotalXp { get; set; }
     public long BaseBattlePower { get; set; } = 10;
     public string ActiveCharacterId { get; set; } = DefaultActiveCharacterId;
-    public int CurrentHealth { get; set; } = 100;
-    public int MaxHealth { get; set; } = 100;
+    public int CurrentHealth { get; set; } = 10;
+    public int MaxHealth { get; set; } = 10;
     public string MapId { get; set; } = "kame_house";
     public float PositionX { get; set; }
     public float PositionY { get; set; }

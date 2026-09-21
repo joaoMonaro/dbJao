@@ -18,13 +18,13 @@ public sealed class CharacterStateServiceTests
         Guid userId = Guid.NewGuid();
         Guid characterId = Guid.NewGuid();
         SaveCharacterStateRequest request = new(
-            userId, 75, 12, 3, 1234567, 3210, "goku",
+            userId, 75, 3210, 12, 3, 1234567, 3210, "goku",
             ["bear_thief", "bear_thief"],
             "clean_path", 3000, 600);
 
         Assert.True(await service.SaveAsync(characterId, request, CancellationToken.None));
         Assert.NotNull(repository.Saved);
-        Assert.Equal((characterId, userId, 75, 12, 3L, 1234567L, 3210L, "goku",
+        Assert.Equal((characterId, userId, 75, 3210, 12, 3L, 1234567L, 3210L, "goku",
                 "clean_path", 3000f, 600f), repository.Saved.Value.State);
         Assert.Equal(["bear_thief"], repository.Saved.Value.CompletedStages);
     }
@@ -40,7 +40,7 @@ public sealed class CharacterStateServiceTests
         CharacterStateService service = new(repository,
             NullLogger<CharacterStateService>.Instance);
         SaveCharacterStateRequest request = new(
-            Guid.NewGuid(), 100, level, reset, totalXp, 10, "goku", [],
+            Guid.NewGuid(), 10, 10, level, reset, totalXp, 10, "goku", [],
             "kame_house", 10, 20);
 
         Assert.False(await service.SaveAsync(Guid.NewGuid(), request, CancellationToken.None));
@@ -54,7 +54,21 @@ public sealed class CharacterStateServiceTests
         CharacterStateService service = new(repository,
             NullLogger<CharacterStateService>.Instance);
         SaveCharacterStateRequest request = new(
-            Guid.NewGuid(), 100, 0, 0, 0, 9, "goku", [], "kame_house", 10, 20);
+            Guid.NewGuid(), 10, 10, 0, 0, 0, 9, "goku", [], "kame_house", 10, 20);
+
+        Assert.False(await service.SaveAsync(Guid.NewGuid(), request, CancellationToken.None));
+        Assert.Null(repository.Saved);
+    }
+
+    [Fact]
+    public async Task CurrentHealthAboveMaximumIsRejected()
+    {
+        RecordingRepository repository = new();
+        CharacterStateService service = new(repository,
+            NullLogger<CharacterStateService>.Instance);
+        SaveCharacterStateRequest request = new(
+            Guid.NewGuid(), 11, 10, 0, 0, 0, 10, "goku", [],
+            "kame_house", 10, 20);
 
         Assert.False(await service.SaveAsync(Guid.NewGuid(), request, CancellationToken.None));
         Assert.Null(repository.Saved);
@@ -67,7 +81,7 @@ public sealed class CharacterStateServiceTests
         CharacterStateService service = new(repository,
             NullLogger<CharacterStateService>.Instance);
         SaveCharacterStateRequest request = new(
-            Guid.NewGuid(), 100, 0, 0, 0, 10, "  ", [], "kame_house", 10, 20);
+            Guid.NewGuid(), 10, 10, 0, 0, 0, 10, "  ", [], "kame_house", 10, 20);
 
         Assert.False(await service.SaveAsync(Guid.NewGuid(), request, CancellationToken.None));
         Assert.Null(repository.Saved);
@@ -83,7 +97,7 @@ public sealed class CharacterStateServiceTests
         CharacterStateService service = new(repository,
             NullLogger<CharacterStateService>.Instance);
         SaveCharacterStateRequest request = new(
-            Guid.NewGuid(), 100, 0, 0, 0, 10, "goku", [stageId],
+            Guid.NewGuid(), 10, 10, 0, 0, 0, 10, "goku", [stageId],
             "kame_house", 10, 20);
 
         Assert.False(await service.SaveAsync(Guid.NewGuid(), request, CancellationToken.None));
@@ -97,7 +111,7 @@ public sealed class CharacterStateServiceTests
         CharacterStateService service = new(repository,
             NullLogger<CharacterStateService>.Instance);
         SaveCharacterStateRequest request = new(
-            Guid.NewGuid(), 100, 0, 0, 0, 10, "goku", null,
+            Guid.NewGuid(), 10, 10, 0, 0, 0, 10, "goku", null,
             "kame_house", 10, 20);
 
         Assert.True(await service.SaveAsync(Guid.NewGuid(), request, CancellationToken.None));
@@ -106,17 +120,17 @@ public sealed class CharacterStateServiceTests
 
     private sealed class RecordingRepository : ICharacterRepository
     {
-        public ((Guid, Guid, int, int, long, long, long, string, string, float, float) State,
+        public ((Guid, Guid, int, int, int, long, long, long, string, string, float, float) State,
             IReadOnlyCollection<string> CompletedStages)? Saved
         { get; private set; }
 
         public Task<bool> UpdateStateAsync(Guid characterId, Guid userId, int currentHealth,
-            int level, long reset, long totalXp, long baseBattlePower,
+            int maxHealth, int level, long reset, long totalXp, long baseBattlePower,
             string activeCharacterId, IReadOnlyCollection<string> completedStages,
             string mapId, float positionX, float positionY,
             CancellationToken cancellationToken)
         {
-            Saved = ((characterId, userId, currentHealth, level, reset, totalXp,
+            Saved = ((characterId, userId, currentHealth, maxHealth, level, reset, totalXp,
                 baseBattlePower, activeCharacterId, mapId, positionX, positionY),
                 completedStages);
             return Task.FromResult(true);

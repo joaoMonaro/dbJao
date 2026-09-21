@@ -116,6 +116,7 @@ public sealed class GameBackendClient : IGameBackendClient, IDisposable
             new SaveCharacterStateApiRequest(
                 state.UserId,
                 state.CurrentHealth,
+                state.MaxHealth,
                 state.Level,
                 state.Reset,
                 state.TotalXp,

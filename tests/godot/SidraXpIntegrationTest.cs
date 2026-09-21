@@ -25,6 +25,7 @@ public partial class SidraXpIntegrationTest : NetworkManager
         PackedScene playerScene = GD.Load<PackedScene>("res://scenes/Player.tscn");
         _firstPlayer = CreatePlayer(playerScene, players, 2, "character-a");
         _secondPlayer = CreatePlayer(playerScene, players, 3, "character-b");
+        _firstPlayer.BaseBattlePower = 20;
         _firstPlayer.DamageFeedbackRequested += OnFirstPlayerDamageFeedbackRequested;
         _secondPlayer.DamageFeedbackRequested += OnSecondPlayerDamageFeedbackRequested;
 
@@ -96,15 +97,19 @@ public partial class SidraXpIntegrationTest : NetworkManager
             Assert(!_sidra.IsDead, "Sidra morreu antes do golpe fatal.");
             Assert(_firstPlayer.TotalXp == 0 && _secondPlayer.TotalXp == 0,
                 "Sidra concedeu XP enquanto ainda estava vivo.");
-            Assert(_firstPlayer.BaseBattlePower == 10 && _secondPlayer.BaseBattlePower == 10,
+            Assert(_firstPlayer.BaseBattlePower == 20 && _secondPlayer.BaseBattlePower == 10,
                 "Sidra vivo alterou o Poder de Luta.");
 
-            _sidra.Health.CurrentHealth = checked((int)expectedFirstDamage);
+            long expectedKillingDamage = new PhysicalDamageCalculator().Calculate(
+                _secondPlayer.CurrentCombatStats.Attack,
+                _sidra.Defense,
+                1.0m);
+            _sidra.Health.CurrentHealth = checked((int)expectedKillingDamage);
             Assert(_secondPlayer.TryApplyServerPhysicalAttack(
                     _sidra,
                     1.0m,
                     out long killingDamage)
-                && killingDamage == expectedFirstDamage,
+                && killingDamage == expectedKillingDamage,
                 "Golpe físico fatal deveria ser calculado e aceito.");
             Assert(_sidra.IsDead, "Servidor não confirmou a morte do Sidra.");
             Assert(_secondPlayerDamageFeedbackCount == 1

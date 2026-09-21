@@ -131,7 +131,7 @@ public partial class Player : CharacterBody2D, IDamageable
     [Export] public float AttackCooldown { get; set; } = 0.5f;
     [Export] public float AttackActionDuration { get; set; } = 0.6f;
     [Export] public float AttackOffsetX { get; set; } = 46.0f;
-    [Export] public int MaxHealth { get; set; } = 100;
+    [Export] public int MaxHealth { get; set; } = 10;
     [Export] public int MaxMana { get; set; } = 100;
     [Export] public float RespawnDelay { get; set; } = 3.0f;
     [Export] public PackedScene? FloatingDamageNumberScene { get; set; }
@@ -349,7 +349,7 @@ public partial class Player : CharacterBody2D, IDamageable
         SetCompletedStages(data.CompletedStages);
         MapId = WorldMaps.TryGetBounds(data.MapId, out _)
             ? data.MapId : WorldMaps.KameHouse;
-        MaxHealth = Mathf.Max(data.MaxHealth, 1);
+        RecalculateCombatStats();
         _health.Configure(CharacterName, MaxHealth, RespawnDelay);
         _health.CurrentHealth = Mathf.Clamp(data.CurrentHealth, 0, MaxHealth);
         ClampToViewport();
@@ -374,6 +374,7 @@ public partial class Player : CharacterBody2D, IDamageable
             userId,
             characterId,
             CurrentHealth,
+            MaxHealth,
             Level,
             Reset,
             TotalXp,
@@ -505,6 +506,10 @@ public partial class Player : CharacterBody2D, IDamageable
     {
         CharacterDefinition definition = CharacterRegistry.Get(ActiveCharacterId);
         _combatStats = CombatStatsCalculator.Calculate(BaseBattlePower, definition);
+        MaxHealth = _combatStats.MaxHealth >= int.MaxValue
+            ? int.MaxValue
+            : Mathf.Max((int)_combatStats.MaxHealth, 1);
+        _health?.UpdateMaxHealth(MaxHealth);
 
         if (!_progressionReady || NetworkManager.RunningAsServer
             || OwnerPeerId != Multiplayer.GetUniqueId())

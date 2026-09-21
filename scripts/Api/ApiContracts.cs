@@ -64,6 +64,7 @@ public sealed class ValidateGameSessionApiResponse
 public sealed record SaveCharacterStateApiRequest(
     Guid UserId,
     int CurrentHealth,
+    int MaxHealth,
     int Level,
     long Reset,
     long TotalXp,

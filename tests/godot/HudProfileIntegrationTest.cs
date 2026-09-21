@@ -39,7 +39,7 @@ public partial class HudProfileIntegrationTest : Node
 
             Assert(portrait.Texture is not null,
                 "HUD não carregou o portrait do personagem ativo.");
-            Assert(healthLabel.Text == "HP 100 / 100"
+            Assert(healthLabel.Text == "HP 10 / 10"
                 && kiLabel.Text == "KI 100 / 100"
                 && xpLabel.Text.Contains("XP", StringComparison.Ordinal),
                 "HUD compacto não mostrou somente as três barras essenciais.");
@@ -65,7 +65,7 @@ public partial class HudProfileIntegrationTest : Node
             _player.BaseBattlePower = 110;
             _player.Health.CurrentHealth = 55;
 
-            Assert(healthLabel.Text == "HP 55 / 100",
+            Assert(healthLabel.Text == "HP 55 / 110",
                 "HUD de HP não reagiu ao sinal de vida.");
             Assert(ProfileLabel("Overview/Progression/BattlePowerValue").Text.Contains(
                     "110", StringComparison.Ordinal)
@@ -76,7 +76,7 @@ public partial class HudProfileIntegrationTest : Node
                     "110", StringComparison.Ordinal)
                 && ProfileLabel("Attributes/KiAttackValue").Text.Contains(
                     "110", StringComparison.Ordinal)
-                && ProfileLabel("Attributes/MaxHealthValue").Text == "100",
+                && ProfileLabel("Attributes/MaxHealthValue").Text == "110",
                 "Modal aberto não atualizou progressão e atributos em tempo real.");
             Assert(!GetTree().Paused, "Abrir o perfil pausou a árvore multiplayer.");
 

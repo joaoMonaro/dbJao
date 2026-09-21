@@ -289,6 +289,7 @@ public sealed class GameSessionServiceTests
             Guid characterId,
             Guid userId,
             int currentHealth,
+            int maxHealth,
             int level,
             long reset,
             long totalXp,

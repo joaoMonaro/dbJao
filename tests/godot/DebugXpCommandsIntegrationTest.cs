@@ -31,7 +31,8 @@ public partial class DebugXpCommandsIntegrationTest : NetworkManager
             Assert(_player.ActiveCharacterId == "goku"
                 && _player.ActiveCharacterDefinition.Name == "Goku",
                 "Personagem novo não iniciou com Goku ativo.");
-            Assert(_player.CurrentCombatStats == new CombatStats(10, 10, 10),
+            Assert(_player.CurrentCombatStats == new CombatStats(10, 10, 10, 10)
+                && _player.MaxHealth == 10 && _player.CurrentHealth == 10,
                 "Stats iniciais do Goku não foram derivados do Poder de Luta.");
 
             DebugXpCommandResult blocked = Execute("/addxp 100", enabled: false);
@@ -48,6 +49,7 @@ public partial class DebugXpCommandsIntegrationTest : NetworkManager
                 "XP insuficiente alterou o Poder de Luta.");
 
             SetProgression(0);
+            _player.Health.CurrentHealth = 7;
             DebugXpCommandResult addXp = Execute("/addxp 100");
             Assert(addXp.Success && addXp.GrantedXp == 100,
                 "/addxp 100 não foi executado.");
@@ -55,7 +57,8 @@ public partial class DebugXpCommandsIntegrationTest : NetworkManager
                 "/addxp não passou pela progressão real.");
             Assert(_player.BaseBattlePower == 110,
                 "Um Level Up não concedeu exatamente 100 de Poder de Luta.");
-            Assert(_player.CurrentCombatStats == new CombatStats(110, 110, 110),
+            Assert(_player.CurrentCombatStats == new CombatStats(110, 110, 110, 110)
+                && _player.MaxHealth == 110 && _player.CurrentHealth == 107,
                 "Stats derivados não acompanharam o Poder de Luta.");
 
             SetProgression(125);
@@ -120,10 +123,12 @@ public partial class DebugXpCommandsIntegrationTest : NetworkManager
             Assert(_player.BaseBattlePower == 510,
                 "Reconexão concedeu Poder de Luta novamente.");
             Assert(_player.ActiveCharacterId == "goku"
-                && _player.CurrentCombatStats == new CombatStats(510, 510, 510),
+                && _player.CurrentCombatStats == new CombatStats(510, 510, 510, 510)
+                && _player.MaxHealth == 510 && _player.CurrentHealth == 100,
                 "Reconexão não preservou o personagem ativo e seus stats.");
             Assert(_player.TryCaptureAuthenticatedState(out AuthenticatedPlayerState? saved)
                 && saved?.BaseBattlePower == 510
+                && saved.MaxHealth == 510
                 && saved.ActiveCharacterId == "goku",
                 "Snapshot persistente não preservou Poder de Luta/personagem ativo.");
 

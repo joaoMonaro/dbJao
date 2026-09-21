@@ -15,7 +15,8 @@ public sealed class CharacterStateService(
         if (!float.IsFinite(request.PositionX) || !float.IsFinite(request.PositionY))
             return false;
         if (request.Level is < 0 or >= 200 || request.Reset < 0 || request.TotalXp < 0
-            || request.BaseBattlePower < 10)
+            || request.BaseBattlePower < 10 || request.MaxHealth <= 0
+            || request.CurrentHealth > request.MaxHealth)
             return false;
 
         string activeCharacterId = request.ActiveCharacterId.Trim();
@@ -43,6 +44,7 @@ public sealed class CharacterStateService(
             characterId,
             request.UserId,
             request.CurrentHealth,
+            request.MaxHealth,
             request.Level,
             request.Reset,
             request.TotalXp,

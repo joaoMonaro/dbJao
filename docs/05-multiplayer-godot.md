@@ -158,13 +158,16 @@ o Poder de Luta efetivo, e a definição ativa. Ele calcula separadamente:
 Attack   = floor(BaseBattlePower * AttackMultiplier)
 Defense  = floor(BaseBattlePower * DefenseMultiplier)
 KiAttack = floor(BaseBattlePower * KiAttackMultiplier)
+MaxHealth = floor(BaseBattlePower * MaxHealthMultiplier)
 ```
 
-Os resultados usam `long`, são saturados em `long.MaxValue` quando necessário e são
-recalculados após mudança de Poder de Luta ou personagem ativo. `ActiveCharacterId`
-é replicado pelo `MultiplayerSynchronizer`; cada cliente resolve a mesma definição e
-exibe os detalhes no modal de perfil. O BattlePower permanece no Player e não é
-copiado para a definição.
+Os resultados usam `long` e são saturados em `long.MaxValue` quando necessário.
+`MaxHealth` é limitado a `int.MaxValue` ao entrar no `HealthComponent`. Uma mudança de
+Poder de Luta ou personagem ativo recalcula os quatro atributos; quando o máximo de
+vida aumenta, o componente preserva a quantidade de HP que estava faltando.
+`ActiveCharacterId` é replicado pelo `MultiplayerSynchronizer`; cada cliente resolve
+a mesma definição e exibe os detalhes no modal de perfil. O BattlePower permanece no
+Player e não é copiado para a definição.
 
 O HUD permanente mostra somente o portrait clicável e as barras de HP, Ki e XP. O
 portrait vem de `CharacterDefinition.PortraitTexturePath`; sua moldura usa estilos
@@ -172,9 +175,8 @@ separados para normal, hover e pressionado, permitindo trocar a aparência futur
 O clique abre `PlayerProfileModal.tscn`, uma camada de UI centralizada que não pausa a
 árvore. O modal mostra Level, Reset, BattlePower, XP, CombatStats, MaxHealth e os
 multiplicadores da definição ativa. HUD e modal reagem aos signals do Player, sem
-polling por frame. O MaxHealth exibido continua vindo do estado autoritativo existente;
-seu multiplicador configurável é metadado da definição e não altera gameplay nesta
-etapa.
+polling por frame. O MaxHealth exibido e utilizado no gameplay vem do cálculo derivado
+do servidor e seu valor atual é persistido com o restante do snapshot de vida.
 
 Ataques físicos usam `PhysicalDamageCalculator`, que recebe o Attack efetivo do
 atacante, a Defense efetiva do alvo e o multiplicador do golpe:

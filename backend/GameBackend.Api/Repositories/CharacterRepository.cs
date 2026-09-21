@@ -64,6 +64,7 @@ public sealed class CharacterRepository(GameDbContext dbContext) : ICharacterRep
         Guid characterId,
         Guid userId,
         int currentHealth,
+        int maxHealth,
         int level,
         long reset,
         long totalXp,
@@ -81,12 +82,13 @@ public sealed class CharacterRepository(GameDbContext dbContext) : ICharacterRep
             .Where(character =>
                 character.Id == characterId
                 && character.UserId == userId
-                && currentHealth <= character.MaxHealth
+                && currentHealth <= maxHealth
                 && character.TotalXp <= totalXp
                 && character.BaseBattlePower <= baseBattlePower)
             .ExecuteUpdateAsync(
                 updates => updates
                     .SetProperty(character => character.CurrentHealth, currentHealth)
+                    .SetProperty(character => character.MaxHealth, maxHealth)
                     .SetProperty(character => character.Level, level)
                     .SetProperty(character => character.Reset, reset)
                     .SetProperty(character => character.TotalXp, totalXp)
