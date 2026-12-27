@@ -76,57 +76,53 @@ public sealed class CharacterRepository(GameDbContext dbContext) : ICharacterRep
         float positionY,
         CancellationToken cancellationToken)
     {
-        await using var transaction = await dbContext.Database.BeginTransactionAsync(
-            cancellationToken);
-        int affectedRows = await dbContext.Characters
-            .Where(character =>
-                character.Id == characterId
-                && character.UserId == userId
-                && currentHealth <= maxHealth
-                && character.TotalXp <= totalXp
-                && character.BaseBattlePower <= baseBattlePower)
-            .ExecuteUpdateAsync(
-                updates => updates
-                    .SetProperty(character => character.CurrentHealth, currentHealth)
-                    .SetProperty(character => character.MaxHealth, maxHealth)
-                    .SetProperty(character => character.Level, level)
-                    .SetProperty(character => character.Reset, reset)
-                    .SetProperty(character => character.TotalXp, totalXp)
-                    .SetProperty(character => character.BaseBattlePower, baseBattlePower)
-                    .SetProperty(character => character.ActiveCharacterId, activeCharacterId)
-                    .SetProperty(character => character.MapId, mapId)
-                    .SetProperty(character => character.PositionX, positionX)
-                    .SetProperty(character => character.PositionY, positionY)
-                    .SetProperty(character => character.UpdatedAt, DateTimeOffset.UtcNow),
-                cancellationToken);
-
-        if (affectedRows != 1)
+        var strategy = dbContext.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async ct =>
         {
-            await transaction.RollbackAsync(cancellationToken);
-            return false;
-        }
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(
+                ct);
+            int affectedRows = await dbContext.Characters
+                .Where(character =>
+                    character.Id == characterId
+                    && character.UserId == userId
+                    && currentHealth <= maxHealth
+                    && character.TotalXp <= totalXp
+                    && character.BaseBattlePower <= baseBattlePower)
+                .ExecuteUpdateAsync(
+                    updates => updates
+                        .SetProperty(character => character.CurrentHealth, currentHealth)
+                        .SetProperty(character => character.MaxHealth, maxHealth)
+                        .SetProperty(character => character.Level, level)
+                        .SetProperty(character => character.Reset, reset)
+                        .SetProperty(character => character.TotalXp, totalXp)
+                        .SetProperty(character => character.BaseBattlePower, baseBattlePower)
+                        .SetProperty(character => character.ActiveCharacterId, activeCharacterId)
+                        .SetProperty(character => character.MapId, mapId)
+                        .SetProperty(character => character.PositionX, positionX)
+                        .SetProperty(character => character.PositionY, positionY)
+                        .SetProperty(character => character.UpdatedAt, DateTimeOffset.UtcNow),
+                    ct);
 
-        string[] existingStages = await dbContext.CharacterCompletedStages
-            .Where(completion => completion.CharacterId == characterId)
-            .Select(completion => completion.StageId)
-            .ToArrayAsync(cancellationToken);
-        HashSet<string> existing = new(existingStages, StringComparer.Ordinal);
-        DateTimeOffset completedAt = DateTimeOffset.UtcNow;
-        foreach (string stageId in completedStages)
-        {
-            if (!existing.Add(stageId))
-                continue;
-
-            dbContext.CharacterCompletedStages.Add(new CharacterCompletedStage
+            if (affectedRows != 1)
             {
-                CharacterId = characterId,
-                StageId = stageId,
-                CompletedAt = completedAt,
-            });
-        }
+                await transaction.RollbackAsync(ct);
+                return false;
+            }
 
-        await dbContext.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-        return true;
+            // Replaying the transaction must not track or duplicate stage completions.
+            if (completedStages.Count > 0)
+            {
+                string[] stageIds = completedStages.ToArray();
+                await dbContext.Database.ExecuteSqlInterpolatedAsync($"""
+                    INSERT INTO character_completed_stages ("CharacterId", "StageId", "CompletedAt")
+                    SELECT {characterId}, stage_id, {DateTimeOffset.UtcNow}
+                    FROM unnest({stageIds}) AS stages(stage_id)
+                    ON CONFLICT ("CharacterId", "StageId") DO NOTHING
+                    """, ct);
+            }
+
+            await transaction.CommitAsync(ct);
+            return true;
+        }, cancellationToken);
     }
 }

@@ -71,6 +71,10 @@ ser exposto sem a chave e proteção de rede.
 - a lista é carregada na validação da sessão e salva de forma monotônica no snapshot
   autoritativo do personagem.
 
+O salvamento na desconexão usa uma única transação para o personagem e as fases.
+Em caso de falha transitória, o EF Core repete a transação inteira. A chave por
+personagem e fase impede que uma repetição duplique conclusões.
+
 O token puro só é retornado uma vez e nunca é salvo.
 
 ## Configuração

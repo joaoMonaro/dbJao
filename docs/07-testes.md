@@ -23,6 +23,11 @@ teste headless da fase Bear Thief, quando Godot está disponível
 git diff --check e git diff --cached --check
 ```
 
+Para testar o salvamento com as tentativas automáticas do Npgsql, defina
+`DBJAO_TEST_POSTGRES` com a string de conexão de um PostgreSQL descartável cujo
+banco comece com `dbjao_test`. O teste aplica as migrações, grava XP e fases,
+simula uma falha e relê o personagem em outro contexto. Sem a variável, esse teste é pulado.
+
 O build Godot possui atualmente dois warnings `CS0649` preexistentes em
 `NetworkManager.Authentication.cs`. Não introduza warnings adicionais. A suíte possui
 30 testes neste baseline, mas automações não devem fixar esse número.
