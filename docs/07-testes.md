@@ -265,3 +265,17 @@ sem receber dano. No mapa, viaje até Bear Thief com Goku de poder 10. Aproxime-
 do primeiro lobo, receba uma mordida e derrote-o. Confira 1 de dano por mordida,
 5 socos, 25 XP e recuperação de até 2 HP. Com quatro abates, confira o primeiro
 nível e viaje à segunda área. Compare os valores com a tabela da fase.
+
+## Caça de lobos com dois clientes
+
+1. Entre com A e B na sala 01. Ative a caça pelo botão de A. Confira que o
+   botão muda para Parar caça apenas em A e que ambos veem a perseguição e o dano.
+2. Durante a perseguição, toque em uma seta e solte. Confira a parada em ambos
+   os clientes e aguarde o próximo lobo. A caça só deve voltar ao pressionar H.
+3. Deixe A abater dois lobos seguidos. Se B matar o alvo de A, confira que A
+   escolhe outro lobo. Sem alvos, aguarde a reposição.
+4. Atravesse a saída com controle manual. Na sala 02, ligue pelo H, interrompa com
+   WASD e confira a volta ao manual. Faça o mesmo na sala 03. Na arena do chefe
+   e na Ilha Kame o botão deve ficar oculto.
+5. Desconecte A em caça e confira que B continua normalmente. Ao reconectar,
+   A deve estar em modo manual, inclusive após respawn.

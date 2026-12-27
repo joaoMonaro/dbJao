@@ -110,6 +110,7 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
             ValidatePlayerBoundaryTransitions();
 
             _playerA.BaseBattlePower = 810;
+            await ValidateAutoHuntAsync();
             MovePlayersToBossArea();
             await WaitFrames(3);
             StageEnemy[] bosses = EnemiesInArea(WorldMaps.BearThiefBoss);
@@ -267,6 +268,75 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
         wolf.GlobalPosition = wolfSpawn;
 
         wolf.Health.CurrentHealth = hp;
+    }
+
+    private async Task ValidateAutoHuntAsync()
+    {
+        _playerB.SetServerAutoHunt(true);
+        Assert(!_playerB.IsAutoHunting, "Caça ativada na Ilha Kame.");
+
+        _wolfSpawner.SetProcess(false);
+        await WaitFrames(2);
+        StageEnemy[] wolves = EnemiesInArea(WorldMaps.BearThief01).Where(wolf => wolf.CanAct).ToArray();
+        Assert(wolves.Length >= 2, "Faltam lobos para validar troca de alvo.");
+        Vector2 start = WorldMaps.BearThief01Bounds.Position + new Vector2(800, 610);
+        _playerA.GlobalPosition = start;
+        _playerA.FacingDirection = Vector2.Right;
+        for (int i = 0; i < wolves.Length; i++)
+        {
+            wolves[i].SetPhysicsProcess(false);
+            wolves[i].GlobalPosition = start + (i == 0
+                ? new Vector2(-140, -70) : new Vector2(270 + 105 * (i - 1), 60));
+        }
+
+        long before = _playerA.TotalXp;
+        _playerA.SetServerAutoHunt(true);
+        Assert(_playerA.IsAutoHunting && !_playerB.IsAutoHunting, "Caça não é individual.");
+        bool approachedLeft = false;
+        for (int step = 0; step < 260 && _playerA.TotalXp < before + 50; step++)
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+            approachedLeft |= _playerA.GlobalPosition.X < start.X - 30
+                && _playerA.GlobalPosition.Y < start.Y - 10;
+        }
+        Assert(approachedLeft && _playerA.TotalXp >= before + 50
+            && _playerA.GlobalPosition.X > start.X && _playerA.MapId == WorldMaps.BearThief01,
+            "Caça não atravessou a pista, virou ou escolheu outro lobo após o abate.");
+
+        _playerA.MapId = WorldMaps.BearThief02;
+        Assert(!_playerA.IsAutoHunting, "A caça continuou após a troca de área.");
+        _playerA.GlobalPosition = WorldMaps.GetArrivalPosition(_playerA.MapId);
+        _playerA.SetServerAutoHunt(true);
+        Assert(_playerA.IsAutoHunting, "Sala 02 rejeitou a caça.");
+        _wolfSpawner.SetProcess(true);
+
+        // Defeat the entire pack before allowing the spawner to refill the room.
+        WolfSpawner roomTwo = _stage.GetNode<WolfSpawner>("BearThief02/WolfSpawner");
+        roomTwo.SetProcess(false);
+        roomTwo._Process(0);
+        foreach (StageEnemy wolf in EnemiesInArea(WorldMaps.BearThief02))
+            Assert(_playerA.TryApplyServerPhysicalAttack(wolf, 1.0m, out _), "Falhou ao limpar sala 02.");
+        Assert(roomTwo.AliveCount == 0, "Ainda existem alvos na sala 02.");
+        Vector2 waiting = _playerA.GlobalPosition;
+        for (int i = 0; i < 50; i++)
+            await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        Assert(_playerA.IsAutoHunting && _playerA.GlobalPosition == waiting && !_playerA.IsAttacking,
+            "O jogador saiu da área de espera ou atacou um alvo de outra sala.");
+
+        long afterClear = _playerA.TotalXp;
+        roomTwo._Process(roomTwo.RespawnDelay + 0.1f);
+        for (int i = 0; i < 200 && afterClear == _playerA.TotalXp; i++)
+            await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        Assert(_playerA.TotalXp > afterClear && _playerA.IsAutoHunting,
+            "O jogador não retomou a caça quando o lobo reapareceu.");
+        roomTwo.SetProcess(true);
+
+        _playerA.MapId = WorldMaps.BearThief03;
+        _playerA.SetServerAutoHunt(true);
+        Assert(_playerA.IsAutoHunting, "Terceira sala recusou a caça.");
+        _playerA.MapId = WorldMaps.BearThiefBoss;
+        _playerA.SetServerAutoHunt(true);
+        Assert(!_playerA.IsAutoHunting, "Caça ativada na arena do chefe.");
     }
 
     private void ValidatePlayerBoundaryTransitions()

@@ -27,6 +27,19 @@ na horizontal e 30 px em profundidade. Aperte Ctrl e segure uma direção para s
 após o primeiro contato. A mordida leva 0,20 s para atingir e permite esquiva.
 Atravesse a borda direita para comparar com a sala 02 e volte pela esquerda.
 
+## Caça automática de lobos
+
+Nas salas 01, 02 e 03, solte as direções e clique em **Iniciar caça [H]** abaixo
+do mapa ou pressione **H**. O personagem procura o lobo vivo mais próximo da sala,
+alinha a posição, vira e ataca até o abate. Quando a sala fica vazia, ele espera o
+próximo spawn. XP e recuperação de vida seguem as regras normais do golpe final.
+
+Uma direção (WASD ou seta) desliga a caça e devolve o controle manual. Soltar a
+tecla mantém o modo manual. O botão **Parar caça [H]** e o atalho H também desligam
+a caça. O soco da sala 01 respeita o preparo até o contato. Ao trocar de sala,
+morrer ou desconectar, o jogador precisa ativar a caça novamente. O personagem
+não atravessa saídas sozinho. O recurso funciona com o cliente conectado.
+
 ## Inimigos e spawn
 
 A Ilha Kame é a área segura de entrada e respawn. Os três Pilafs de Clean Path

@@ -70,6 +70,7 @@ public partial class Hud : CanvasLayer
     private TextureRect _portrait = null!;
     private PlayerProfileModal _profileModal = null!;
     private TextureButton _mapButton = null!;
+    private Button _autoHuntButton = null!;
     private Control _mapModal = null!;
     private Button _closeMapButton = null!;
     private Button _cleanPathButton = null!;
@@ -121,6 +122,7 @@ public partial class Hud : CanvasLayer
         );
         _profileModal = GetNode<PlayerProfileModal>("PlayerProfileModal");
         _mapButton = GetNode<TextureButton>("MapButton");
+        _autoHuntButton = GetNode<Button>("AutoHuntButton");
         _mapModal = GetNode<Control>("MapModal");
         _closeMapButton = GetNode<Button>(
             "MapModal/MapPanel/MarginContainer/Content/Header/CloseButton"
@@ -185,6 +187,7 @@ public partial class Hud : CanvasLayer
         );
 
         _mapButton.Pressed += OpenMapModal;
+        _autoHuntButton.Pressed += ToggleAutoHunt;
         _closeMapButton.Pressed += CloseMapModal;
         _cleanPathButton.Pressed += TravelToCleanPath;
         _kameHouseButton.Pressed += TravelToKameHouse;
@@ -209,6 +212,7 @@ public partial class Hud : CanvasLayer
         GetTree().NodeAdded -= OnNodeAdded;
         _portraitButton.Pressed -= OpenProfileModal;
         _mapButton.Pressed -= OpenMapModal;
+        _autoHuntButton.Pressed -= ToggleAutoHunt;
         _closeMapButton.Pressed -= CloseMapModal;
         _cleanPathButton.Pressed -= TravelToCleanPath;
         _kameHouseButton.Pressed -= TravelToKameHouse;
@@ -227,6 +231,15 @@ public partial class Hud : CanvasLayer
     {
         if (_profileModal.IsOpen)
             return;
+
+        if (_autoHuntButton.Visible && !_mapModal.Visible
+            && GetViewport().GuiGetFocusOwner() is not LineEdit
+            && input is InputEventKey { Pressed: true, Echo: false, Keycode: Key.H })
+        {
+            ToggleAutoHunt();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
 
         if (_mapModal.Visible && input is InputEventKey mapKey
             && mapKey.Pressed && !mapKey.Echo && mapKey.Keycode == Key.Escape)
@@ -273,6 +286,8 @@ public partial class Hud : CanvasLayer
                 continue;
 
             _boundPlayer = player;
+            player.AutoHuntChanged += RefreshAutoHunt;
+            RefreshAutoHunt();
             player.HealthChanged += OnHealthChanged;
             player.ManaChanged += OnManaChanged;
             player.ExperienceChanged += OnExperienceChanged;
@@ -299,8 +314,19 @@ public partial class Hud : CanvasLayer
         UnbindPlayer();
     }
 
+    private void ToggleAutoHunt() => _boundPlayer?.ToggleAutoHunt();
+
+    private void RefreshAutoHunt()
+    {
+        _autoHuntButton.Visible = _boundPlayer is { IsWolfRoom: true, CanAct: true };
+        bool active = _boundPlayer?.IsAutoHunting == true;
+        _autoHuntButton.Text = active ? "Parar caça  [H]" : "Iniciar caça  [H]";
+        _autoHuntButton.Modulate = active ? new Color("ffde82") : Colors.White;
+    }
+
     private void UnbindPlayer()
     {
+        _autoHuntButton.Visible = false;
         if (!GodotObject.IsInstanceValid(_boundPlayer))
         {
             _profileModal.Bind(null);
@@ -310,7 +336,8 @@ public partial class Hud : CanvasLayer
             return;
         }
 
-        _boundPlayer!.HealthChanged -= OnHealthChanged;
+        _boundPlayer!.AutoHuntChanged -= RefreshAutoHunt;
+        _boundPlayer.HealthChanged -= OnHealthChanged;
         _boundPlayer.ManaChanged -= OnManaChanged;
         _boundPlayer.ExperienceChanged -= OnExperienceChanged;
         _boundPlayer.CombatStatsChanged -= OnCombatStatsChanged;
@@ -324,6 +351,7 @@ public partial class Hud : CanvasLayer
 
     private void OnHealthChanged(int current, int maximum)
     {
+        RefreshAutoHunt();
         _healthBar.MaxValue = Mathf.Max(maximum, 1);
         _healthBar.Value = current;
         _healthLabel.Text = $"HP {current:N0} / {maximum:N0}";

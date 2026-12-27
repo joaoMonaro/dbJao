@@ -123,10 +123,18 @@ public partial class Player : CharacterBody2D, IDamageable
         get => _mapId;
         set
         {
-            if (_mapId != value && _impactPending)
-                IsAttacking = false;
             bool changedLane = InLane != (value == WorldMaps.BearThief01);
+            bool changedMap = _mapId != value;
+            if (changedMap && _impactPending)
+                IsAttacking = false;
             _mapId = value;
+            if (changedMap)
+            {
+                if (IsAutoHunting)
+                    IsAutoHunting = false;
+                else
+                    EmitSignal(SignalName.AutoHuntChanged);
+            }
             if (changedLane)
                 UpdateBodyFootprint();
             UpdateLocalCameraLimits();
@@ -315,7 +323,7 @@ public partial class Player : CharacterBody2D, IDamageable
         if (NetworkManager.RunningAsServer)
         {
             ProcessAuthoritativeTimers(frameDelta);
-            ProcessAuthoritativeMovement();
+            ProcessAuthoritativeMovement(frameDelta);
             return;
         }
 
@@ -568,7 +576,7 @@ public partial class Player : CharacterBody2D, IDamageable
             IsAttacking = false;
     }
 
-    private void ProcessAuthoritativeMovement()
+    private void ProcessAuthoritativeMovement(float delta)
     {
         if (!CanAct)
         {
@@ -590,13 +598,14 @@ public partial class Player : CharacterBody2D, IDamageable
             return;
         }
 
-        Velocity = _serverInputDirection * MoveSpeed;
-        if (Mathf.Abs(_serverInputDirection.X) > 0.001f)
-            FacingDirection = _serverInputDirection.X < 0.0f ? Vector2.Left : Vector2.Right;
+        Vector2 direction = IsAutoHunting ? GetHuntDirection(delta) : _serverInputDirection;
+        Velocity = direction * MoveSpeed;
+        if (Mathf.Abs(direction.X) > 0.001f)
+            FacingDirection = direction.X < 0.0f ? Vector2.Left : Vector2.Right;
 
         UpdateMovementPresentation(Velocity);
         MoveAndSlide();
-        if (TryTransitionAtStageBoundary())
+        if (!IsAutoHunting && TryTransitionAtStageBoundary())
             return;
         ClampToViewport();
     }
@@ -763,6 +772,9 @@ public partial class Player : CharacterBody2D, IDamageable
             return;
         }
 
+        if (direction != Vector2.Zero)
+            IsAutoHunting = false;
+
         if (!CanAct || (IsAttacking && !InLane))
         {
             _serverInputDirection = Vector2.Zero;
@@ -784,6 +796,11 @@ public partial class Player : CharacterBody2D, IDamageable
 
         GD.Print($"[SERVER][COMBAT] Ataque solicitado pelo peer {senderId}");
 
+        TryStartBasicAttack(senderId);
+    }
+
+    private void TryStartBasicAttack(int senderId)
+    {
         if (!CanAct)
         {
             LogAttackRejection(senderId, "jogador morto ou em respawn");
@@ -881,6 +898,16 @@ public partial class Player : CharacterBody2D, IDamageable
             GD.Print($"[SERVER][COMBAT] Peer {senderId}: nenhum NPC válido no alcance.");
     }
 
+    private bool CanReachWithPunch(Vector2 toTarget, Vector2 facing)
+    {
+        if (InLane)
+            return BearThiefLane.CanPunch(toTarget, facing, AttackRange);
+
+        float distance = toTarget.Length();
+        return distance <= AttackRange
+            && (distance <= 0.001f || facing.Dot(toTarget / distance) >= MinimumFacingDot);
+    }
+
     private int ApplyDamageToNpcsInRange()
     {
         Vector2 officialFacing = FacingDirection.LimitLength(1.0f);
@@ -896,18 +923,8 @@ public partial class Player : CharacterBody2D, IDamageable
                 continue;
 
             Vector2 toTarget = npc.GlobalPosition - GlobalPosition;
-            if (InLane)
-            {
-                if (!BearThiefLane.CanPunch(toTarget, officialFacing, AttackRange))
-                    continue;
-            }
-            else
-            {
-                float distance = toTarget.Length();
-                if (distance > AttackRange
-                    || (distance > 0.001f && officialFacing.Dot(toTarget / distance) < MinimumFacingDot))
-                    continue;
-            }
+            if (!CanReachWithPunch(toTarget, officialFacing))
+                continue;
 
             ulong instanceId = npc.GetInstanceId();
             if (!hitInstanceIds.Add(instanceId))
@@ -1080,6 +1097,7 @@ public partial class Player : CharacterBody2D, IDamageable
 
     private void OnDied()
     {
+        IsAutoHunting = false;
         _serverInputDirection = Vector2.Zero;
         Velocity = Vector2.Zero;
         IsAttacking = false;

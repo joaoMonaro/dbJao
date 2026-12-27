@@ -37,6 +37,14 @@ public partial class HudProfileIntegrationTest : Node
             Label xpLabel = _hud.GetNode<Label>($"{hudRoot}/Bars/ExperienceBar/Label");
             PlayerProfileModal modal = _hud.GetNode<PlayerProfileModal>("PlayerProfileModal");
 
+            Button hunt = _hud.GetNode<Button>("AutoHuntButton");
+            Assert(!hunt.Visible, "Caça visível na Ilha Kame.");
+            _player.MapId = WorldMaps.BearThief01;
+            Assert(hunt.Visible && hunt.Text.Contains("Iniciar"), "Caça não apareceu na trilha.");
+            _player.MapId = WorldMaps.BearThiefBoss;
+            Assert(!hunt.Visible, "Caça visível na arena do chefe.");
+            _player.MapId = WorldMaps.KameHouse;
+
             Assert(portrait.Texture is not null,
                 "HUD não carregou o portrait do personagem ativo.");
             Assert(healthLabel.Text == "HP 10 / 10"

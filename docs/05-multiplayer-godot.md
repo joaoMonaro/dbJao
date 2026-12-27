@@ -66,6 +66,20 @@ Input Map atual:
 
 Movimento possui WASD e setas configurados em `project.godot`.
 
+### Caça automática
+
+O cliente envia somente a intenção booleana por `RequestAutoHunt` confiável. O
+servidor valida remetente, propriedade do jogador, estado, ausência de direção
+manual e sala de lobos. Ele mantém o alvo vivo da mesma sala até o abate ou
+invalidação. Sem alvos, verifica a sala a cada 250 ms. A IA usa os mesmos
+limites, colisões, alcance, direção, impacto e cooldown do combate manual.
+
+O `MultiplayerSynchronizer` replica `IsAutoHunting` junto com os estados de
+movimento e ataque. O alvo é privado do servidor. Um toque de direção dispara
+uma parada confiável pelo cliente local. O servidor também cancela a caça ao
+receber movimento válido diferente de zero. O heartbeat neutro preserva o modo.
+A caça termina na morte ou ao mudar de mapa e não é salva na desconexão.
+
 ## Mapas e viagem
 
 `KameHouse.tscn` mantém o `NetworkManager`, os jogadores e os NPCs durante a viagem.

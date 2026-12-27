@@ -182,6 +182,7 @@ if GODOT_EXECUTABLE="$(find_godot)"; then
     if ! "${GODOT_EXECUTABLE}" \
       --headless \
       --path "${PROJECT_DIR}" \
+      --fixed-fps 60 \
       --quit-after 600 \
       res://tests/godot/BearThiefStageIntegrationTest.tscn \
       -- \
