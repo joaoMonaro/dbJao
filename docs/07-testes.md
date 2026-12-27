@@ -71,7 +71,7 @@ godot --headless --path . -- --server
 
 Confirme:
 
-- cinco NPCs inicializados (dois em Kame House e três em Clean Path);
+- três NPCs fixos inicializados em Clean Path e nenhum na Ilha Kame;
 - backend configurado;
 - servidor na porta 7000;
 - nenhuma janela;
@@ -89,7 +89,7 @@ Confirme:
 7. Confirme dois Players nos dois clientes.
 8. Movimente A e observe em B.
 9. Movimente B e observe em A.
-10. Ataque NPCs e confirme vida idêntica.
+10. Viaje para Bear Thief, ataque um lobo e confirme vida idêntica nos dois clientes.
 11. Mate um NPC e confirme respawn sincronizado.
 12. Feche A e confirme remoção em B.
 13. Entre novamente com A e confirme posição/vida persistidas.
@@ -154,7 +154,7 @@ com os stats do Goku, entradas inválidas e saturação numérica.
 `BearThiefStageRulesTests` cobre limite e reposição gradual de Wolves, pausa sem
 jogadores, unicidade e cooldown do boss, participação, rota bidirecional e stats das
 definições. `BearThiefStageIntegrationTest.tscn` valida as quatro áreas e seus pontos
-de entrada, reutilização de Clean Path, spawn condicionado, XP de Wolf, boss único,
+de entrada, ilha segura, progressão com quatro abates, spawn condicionado, XP de Wolf, boss único,
 participantes presentes, conclusão idempotente e respawn após cooldown reduzido no
 ambiente de teste.
 
@@ -256,3 +256,12 @@ Para conferir a apresentação em rede:
    contato. Tentar golpear durante a recuperação ainda respeita o intervalo.
 4. Saia da faixa de 30 px durante a preparação da mordida e confira a vida.
    Passe à área 02 e volte. Confira se a faixa e os indicadores só aparecem na 01.
+
+## Equilíbrio da jornada inicial
+
+Na cena principal, confirme que o servidor aceita o contêiner de NPCs com os
+três Pilafs de Clean Path e que o jogador pode permanecer parado na Ilha Kame
+sem receber dano. No mapa, viaje até Bear Thief com Goku de poder 10. Aproxime-se
+do primeiro lobo, receba uma mordida e derrote-o. Confira 1 de dano por mordida,
+5 socos, 25 XP e recuperação de até 2 HP. Com quatro abates, confira o primeiro
+nível e viaje à segunda área. Compare os valores com a tabela da fase.

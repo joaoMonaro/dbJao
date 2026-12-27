@@ -1,7 +1,6 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Texture2D" uid="uid://c1s4fwyq08bj6" path="res://assets/maps/kame_house.png" id="1_map"]
-[ext_resource type="PackedScene" path="res://scenes/Sidra.tscn" id="3_sidra"]
 [ext_resource type="PackedScene" path="res://scenes/Pilaf.tscn" id="4_pilaf"]
 [ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="5_hud"]
 [ext_resource type="Script" path="res://scripts/Network/NetworkManager.cs" id="6_network"]
@@ -34,12 +33,6 @@ spawn_path = NodePath("../StageNPCs")
 [node name="BearThiefStage" parent="." instance=ExtResource("8_bear_stage")]
 
 [node name="NPCs" type="Node2D" parent="."]
-
-[node name="Sidra" parent="NPCs" instance=ExtResource("3_sidra")]
-position = Vector2(1250, 450)
-
-[node name="Pilaf" parent="NPCs" instance=ExtResource("4_pilaf")]
-position = Vector2(350, 450)
 
 [node name="CleanPathPilaf" parent="NPCs" instance=ExtResource("4_pilaf")]
 position = Vector2(2398, 520)

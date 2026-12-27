@@ -91,7 +91,7 @@ validações autoritativas anteriores.
 
 ## NPCs
 
-`Sidra`, `Pilaf` e os três Pilafs de Clean Path ficam diretamente em
+Os três Pilafs de Clean Path ficam diretamente em
 `KameHouse/NPCs`.
 
 - IA e aleatoriedade rodam somente no servidor;
@@ -203,18 +203,11 @@ nem recalcula o dano. `FloatingDamageNumber.tscn` move o texto para cima, aplica
 remove o node ao fim da animação. Golpes rejeitados e dano repetido em alvos mortos não
 geram números.
 
-NPCs possuem Attack e Defense configuráveis diretamente em `NpcBase`, sem usar
-BattlePower ou `CharacterDefinition`. O Sidra começa com Defense 10. O Pilaf começa
-com Attack 17 e Defense 10; seu contato também usa `PhysicalDamageCalculator` contra
-a Defense derivada do jogador, com multiplicador `1.0`. `KiAttack` permanece fora do
-combate físico.
-
-O Sidra é a primeira fonte de XP integrada. Sua propriedade exportada `XpReward`
-vale 25. Quando `HealthComponent` aceita o golpe fatal, `NpcBase` encaminha o
-`DamageInfo` para `Sidra.OnKilled`. O Sidra valida que a origem é um jogador,
-resolve `AttackerPeerId` no container autoritativo `Players` e chama
-`Player.AddXp`. Dano posterior à morte é rejeitado por `HealthComponent`, portanto
-a mesma morte não gera uma segunda recompensa.
+A Ilha Kame não possui inimigos. O servidor valida apenas os três Pilafs de
+Clean Path no contêiner de NPCs fixos. O Sidra permanece disponível como cena
+isolada para os testes de XP. Os atributos e as recompensas dos inimigos da fase
+estão em [Fase Bear Thief](15-fase-bear-thief.md). O servidor resolve o peer do
+golpe fatal e aplica XP e cura uma única vez para cada lobo derrotado.
 
 ### Comandos de debug de XP
 
@@ -227,7 +220,7 @@ no seu próprio `Player`. O servidor confirma o remetente com
 O servidor aceita os comandos apenas quando roda em build debug e a variável
 `DEBUG_COMMANDS_ENABLED=true` está definida. `scripts/dev-server.sh` ativa essa
 variável por padrão; ela permanece desabilitada quando ausente. `/addxp` e
-`/addxpnext` chamam `Player.AddXp`, preservando a mesma progressão usada pelo Sidra.
+`/addxpnext` chamam `Player.AddXp`, preservando a mesma progressão usada pelos lobos.
 `/xpinfo` apenas consulta o snapshot reconstruído de `TotalXp` e exibe também o
 `BaseBattlePower` atual.
 

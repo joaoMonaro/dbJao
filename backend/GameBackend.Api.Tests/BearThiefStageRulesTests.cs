@@ -96,16 +96,28 @@ public sealed class BearThiefStageRulesTests
         Assert.Equal(entrySide, result.EntrySide);
     }
 
-    [Fact]
-    public void EnemyDefinitionsProduceConfiguredStats()
+    [Theory]
+    [InlineData(StageAreaIds.BearThief01, 10, 5, 1, 25)]
+    [InlineData(StageAreaIds.BearThief02, 110, 5, 7, 40)]
+    [InlineData(StageAreaIds.BearThief03, 410, 5, 28, 65)]
+    [InlineData(StageAreaIds.BearThiefBoss, 810, 17, 112, 500)]
+    public void EncounterAtEntryPowerIsSurvivable(
+        string area, long power, int punches, long incomingDamage, int xp)
     {
-        EnemyCombatStats wolf = EnemyRegistry.Get(EnemyRegistry.WolfId).CalculateCombatStats();
-        EnemyCombatStats bear = EnemyRegistry.Get(EnemyRegistry.BearThiefId)
-            .CalculateCombatStats();
+        bool boss = area == StageAreaIds.BearThiefBoss;
+        EnemyDefinition enemy = EnemyRegistry.Get(boss ? EnemyRegistry.BearThiefId : EnemyRegistry.WolfId, area);
+        EnemyCombatStats stats = enemy.CalculateCombatStats();
+        var damage = new PhysicalDamageCalculator();
+        long outgoing = damage.Calculate(power, stats.Defense, 1m);
+        long incoming = damage.Calculate(stats.Attack, power, 1m);
+        Assert.Equal(punches, (stats.MaxHealth + outgoing - 1) / outgoing);
+        Assert.Equal(incomingDamage, incoming);
+        Assert.Equal(xp, enemy.XpReward);
 
-        Assert.Equal(new EnemyCombatStats(1200, 900, 1500), wolf);
-        Assert.Equal(new EnemyCombatStats(5000, 4500, 25000), bear);
-        Assert.Equal(25, EnemyRegistry.Get(EnemyRegistry.WolfId).XpReward);
-        Assert.Equal(500, EnemyRegistry.Get(EnemyRegistry.BearThiefId).XpReward);
+        // Assume the enemy strikes first and the player attacks every 0.6 s.
+        long hits = 1 + (long)System.Math.Floor(((punches - 1) * 0.6 + 0.1) / enemy.AttackCooldown);
+        Assert.True(hits * incoming < power);
+        if (!boss)
+            Assert.True(hits * incoming <= power / 5, "Wolf damage exceeds recovery per kill.");
     }
 }

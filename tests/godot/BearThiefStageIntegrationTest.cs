@@ -46,6 +46,18 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
             await WaitFrames(3);
             Assert(RunningAsServer && Multiplayer.IsServer(),
                 "O teste precisa executar com autoridade do servidor.");
+            Node island = GD.Load<PackedScene>("res://scenes/KameHouse.tscn").Instantiate();
+            try
+            {
+                NpcBase[] fixedNpcs = island.GetNode("NPCs").GetChildren().OfType<NpcBase>().ToArray();
+                Assert(fixedNpcs.Length == 3 && fixedNpcs.All(npc =>
+                    WorldMaps.CleanPathBounds.HasPoint(npc.Position)),
+                    "A Ilha Kame deve estar segura e Clean Path deve manter seus três NPCs.");
+            }
+            finally
+            {
+                island.Free();
+            }
             ValidateAreasAndTransitions();
 
             Assert(EnemiesInArea(WorldMaps.BearThief01).Length == 5,
@@ -57,36 +69,54 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
                 "Contagem autoritativa do WolfSpawner divergiu.");
 
             StageEnemy wolf = EnemiesInArea(WorldMaps.BearThief01).First();
-            Assert(wolf.Attack == 1200 && wolf.Defense == 900 && wolf.MaxHealth == 1500,
+            Assert(wolf.Attack == 4 && wolf.Defense == 5 && wolf.MaxHealth == 30,
                 "Stats configurados do Wolf não foram aplicados.");
-            long wolfDamage = new PhysicalDamageCalculator().Calculate(
-                _playerA.CurrentCombatStats.Attack,
-                wolf.Defense,
-                1.0m);
-            wolf.Health.CurrentHealth = checked((int)wolfDamage);
+            _playerA.BaseBattlePower = BattlePowerSettings.Default.InitialBattlePower;
+            _playerA.Health.CurrentHealth = _playerA.MaxHealth;
+            Assert(_playerA.MaxHealth == 10, "Vida inicial inesperada.");
             ValidateLaneCombat(wolf);
+            _playerA.Health.CurrentHealth = 6;
+            // Advancing a fixed clock avoids frame-time spikes refilling the slot early.
+            _wolfSpawner.SetProcess(false);
             long xpBeforeWolf = _playerA.TotalXp;
-            Assert(_playerA.TryApplyServerPhysicalAttack(wolf, 1.0m, out _),
-                "Dano físico não matou o Wolf.");
+            for (int punch = 1; punch <= 5; punch++)
+            {
+                Assert(_playerA.TryApplyServerPhysicalAttack(wolf, 1.0m, out long damage)
+                    && damage == 6 && wolf.Health.CurrentHealth == 30 - 6 * punch,
+                    $"Golpe {punch} do Goku inicial divergiu.");
+            }
+            Assert(_playerA.CurrentHealth == 8, "Abate não restaurou 20% da vida.");
+
             await WaitFrames(2);
             Assert(_wolfSpawner.AliveCount == 4 && _playerA.TotalXp == xpBeforeWolf + 25,
                 "Morte do Wolf não liberou vaga ou não concedeu XP configurado.");
-            await WaitSeconds(0.04);
+            _wolfSpawner._Process(0.04);
             Assert(_wolfSpawner.AliveCount == 4,
                 "Wolf foi reposto antes do RespawnDelay.");
-            await WaitSeconds(0.06);
+            _wolfSpawner._Process(0.06);
+            _wolfSpawner.SetProcess(true);
             Assert(_wolfSpawner.AliveCount == 5,
                 "Wolf não foi reposto após o RespawnDelay.");
 
+            foreach (StageEnemy next in EnemiesInArea(WorldMaps.BearThief01).Where(npc => npc.CanAct).Take(3))
+            {
+                for (int punch = 0; punch < 5; punch++)
+                    Assert(_playerA.TryApplyServerPhysicalAttack(next, 1.0m, out _),
+                        "Abate interrompido antes do primeiro nível.");
+            }
+            Assert(_playerA.TotalXp == 100 && _playerA.Level == 1
+                && _playerA.BaseBattlePower == 110 && _playerA.CurrentHealth == 110,
+                "Quatro lobos devem preparar o Goku para a área 02.");
             ValidatePlayerBoundaryTransitions();
 
+            _playerA.BaseBattlePower = 810;
             MovePlayersToBossArea();
             await WaitFrames(3);
             StageEnemy[] bosses = EnemiesInArea(WorldMaps.BearThiefBoss);
             Assert(bosses.Length == 1 && _bossSpawner.IsBossAlive,
                 "A arena não criou exatamente um Bear Thief compartilhado.");
             StageEnemy boss = bosses[0];
-            Assert(boss.Attack == 5000 && boss.Defense == 4500 && boss.MaxHealth == 25000,
+            Assert(boss.Attack == 364 && boss.Defense == 486 && boss.MaxHealth == 8100,
                 "Stats configurados do Bear Thief não foram aplicados.");
 
             long xpA = _playerA.TotalXp;
@@ -187,8 +217,7 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
         FieldInfo input = typeof(Player).GetField("_serverInputDirection", flags)!;
         Vector2 spawn = _playerA.GlobalPosition;
         Vector2 wolfSpawn = wolf.GlobalPosition;
-        long power = _playerA.BaseBattlePower;
-        _playerA.BaseBattlePower = 1_000; // The wolf must survive to detect duplicate impacts.
+
         int hp = wolf.Health.CurrentHealth;
         _playerA.GlobalPosition = new Vector2(spawn.X, 0);
         _playerA._PhysicsProcess(0.016);
@@ -208,6 +237,9 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
         wolf._PhysicsProcess(0.21);
         Assert(_playerA.CurrentHealth == playerHp, "Mordida acertou após esquiva.");
         _playerA.GlobalPosition = spawn;
+        wolf._PhysicsProcess(2.5);
+        wolf._PhysicsProcess(0.21);
+        Assert(_playerA.CurrentHealth == playerHp - 1, "Mordida inicial deve causar 1 de dano.");
 
         // Resolve against the target's position at contact, not at the button press.
         wolf.GlobalPosition = spawn + new Vector2(60, 0);
@@ -233,7 +265,7 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
         Assert(wolf.Health.CurrentHealth == afterHit, "Golpe duplicado.");
         _playerA.GlobalPosition = spawn;
         wolf.GlobalPosition = wolfSpawn;
-        _playerA.BaseBattlePower = power;
+
         wolf.Health.CurrentHealth = hp;
     }
 
@@ -273,7 +305,7 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
         player.OwnerPeerId = peerId;
         player.CharacterId = characterId;
         player.MaxHealth = 100_000_000;
-        player.BaseBattlePower = 10_000;
+        player.BaseBattlePower = 810;
         player.MapId = mapId;
         player.Position = WorldMaps.GetArrivalPosition(mapId);
         _players.AddChild(player);

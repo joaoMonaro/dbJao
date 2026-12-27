@@ -501,7 +501,7 @@ public partial class NetworkManager : Node2D
             return false;
         }
 
-        string[] expectedNpcNames = { "Sidra", "Pilaf", "CleanPathPilaf", "CleanPathPilaf2", "CleanPathPilaf3" };
+        string[] expectedNpcNames = { "CleanPathPilaf", "CleanPathPilaf2", "CleanPathPilaf3" };
         bool isValid = true;
 
         if (_npcs.GetChildCount() != expectedNpcNames.Length)

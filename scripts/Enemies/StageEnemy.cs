@@ -29,7 +29,7 @@ public partial class StageEnemy : NpcBase
     {
         try
         {
-            Definition = EnemyRegistry.Get(EnemyId);
+            Definition = EnemyRegistry.Get(EnemyId, AreaId);
             EnemyCombatStats stats = Definition.CalculateCombatStats();
             MaxHealth = stats.MaxHealth;
             Attack = stats.Attack;
@@ -156,7 +156,11 @@ public partial class StageEnemy : NpcBase
         }
 
         if (TryResolvePlayer(killingBlow.AttackerPeerId, out Player? killer))
+        {
             GrantXp(killer);
+            if (EnemyId == EnemyRegistry.WolfId)
+                killer.Health.Heal(Math.Max(1, killer.MaxHealth / 5));
+        }
     }
 
     protected override void OnDied()

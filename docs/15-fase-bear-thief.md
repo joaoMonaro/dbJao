@@ -29,12 +29,28 @@ Atravesse a borda direita para comparar com a sala 02 e volte pela esquerda.
 
 ## Inimigos e spawn
 
-`EnemyRegistry` centraliza os valores provisórios:
+A Ilha Kame é a área segura de entrada e respawn. Os três Pilafs de Clean Path
+continuam no mapa separado. O servidor seleciona a definição do inimigo pelo
+`EnemyId` e pela área de spawn antes de configurar a vida. Todos os jogadores da
+mesma sala enfrentam os mesmos atributos.
 
-| Inimigo | CombatPower | Attack | Defense | MaxHealth | XP |
-|---|---:|---:|---:|---:|---:|
-| Wolf | 1.500 | 1.200 | 900 | 1.500 | 25 |
-| Bear Thief | 5.000 | 5.000 | 4.500 | 25.000 | 500 |
+| Área | Alvo | Nível sugerido | Poder do Goku | Ataque | Defesa | Vida do alvo | XP | Golpes do Goku | Dano recebido por acerto |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 01 | Lobo | 0 | 10 | 4 | 5 | 30 | 25 | 5 | 1 |
+| 02 | Lobo | 1 | 110 | 33 | 66 | 330 | 40 | 5 | 7 |
+| 03 | Lobo | 4 | 410 | 123 | 246 | 1.230 | 65 | 5 | 28 |
+| Arena | Bear Thief | 8 | 810 | 364 | 486 | 8.100 | 500 | 17 | 112 |
+
+Os números supõem Goku sem bônus e todos os socos acertando. Os níveis são
+referências para o primeiro percurso. Com 0 XP, quatro lobos da sala 01 rendem
+100 XP. O jogador passa a ter 110 de poder e pode derrotar os lobos iniciais com
+um golpe. Os ganhos por nível continuam iguais para personagens novos e antigos.
+
+O golpe final em um lobo recupera 20% da vida máxima do autor do abate, arredondados
+para baixo, com mínimo de 1 e limite na vida máxima. Os intervalos de ataque dos
+lobos são 2,4 / 2,0 / 1,8 s por sala. Os raios de detecção são 170 / 190 / 210 px.
+A recuperação foi dimensionada para uma luta contínua contra um lobo por vez no
+nível indicado. Atacar vários juntos ou parar de revidar continua oferecendo risco.
 
 Cada `WolfSpawner` mantém no máximo cinco Wolves. A primeira população aparece
 quando há jogador na área; depois de uma morte, cada vaga é reposta separadamente
