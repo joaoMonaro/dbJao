@@ -123,6 +123,11 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
             Assert(boss.Attack == 364 && boss.Defense == 486 && boss.MaxHealth == 8100,
                 "Stats configurados do Bear Thief não foram aplicados.");
 
+            _playerA.GlobalPosition = WorldMaps.BearThiefBossBounds.GetCenter() + new Vector2(0, 160);
+            _playerA.BaseBattlePower = 810;
+            _playerA.Health.CurrentHealth = _playerA.MaxHealth;
+            ValidateLaneCombat(boss, 112);
+
             long xpA = _playerA.TotalXp;
             long xpB = _playerB.TotalXp;
             long xpC = _playerWithoutDamage.TotalXp;
@@ -178,18 +183,18 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
         foreach (string areaName in areaNames)
         {
             StageArea area = _stage.GetNode<StageArea>(areaName);
-            if (area.AreaId != WorldMaps.BearThiefBoss)
+            Assert(area.GetNodeOrNull<Sprite2D>("Lane")?.Texture is not null,
+                $"{areaName} precisa da trilha com profundidade.");
+            if (area.AreaId == WorldMaps.BearThiefBoss)
             {
-                Assert(area.GetNodeOrNull<Sprite2D>("Lane")?.Texture is not null,
-                    $"{areaName} precisa da trilha com profundidade.");
-                foreach (Marker2D point in area.GetNode("WolfSpawnPoints").GetChildren().OfType<Marker2D>())
-                    Assert(BearThiefLane.ClampPosition(point.GlobalPosition) == point.GlobalPosition,
-                        "Spawn de lobo fora da trilha.");
+                Vector2 spawn = area.GetNode<Marker2D>("BossSpawnPoint").GlobalPosition;
+                Assert(BearThiefLane.ClampPosition(spawn) == spawn, "Chefe fora da trilha.");
             }
             else
             {
-                Assert(area.GetNodeOrNull<Node2D>("CleanPath") is not null,
-                    $"{areaName} não reutiliza CleanPath.");
+                foreach (Marker2D point in area.GetNode("WolfSpawnPoints").GetChildren().OfType<Marker2D>())
+                    Assert(BearThiefLane.ClampPosition(point.GlobalPosition) == point.GlobalPosition,
+                        "Spawn de lobo fora da trilha.");
             }
             Assert(area.GetNodeOrNull<Marker2D>("LeftEntrySpawnPoint") is not null
                 && area.GetNodeOrNull<Marker2D>("RightEntrySpawnPoint") is not null,
@@ -219,7 +224,7 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
         ValidateLaneCombat(wolves[0], biteDamage);
     }
 
-    private void ValidateLaneCombat(StageEnemy wolf, int biteDamage = 1)
+    private void ValidateLaneCombat(StageEnemy enemy, int expectedDamage = 1)
     {
         Assert(BearThiefLane.CanPunch(new(80, -30), Vector2.Right, 80)
             && BearThiefLane.CanPunch(new(-80, 30), Vector2.Left, 80)
@@ -233,9 +238,9 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
         MethodInfo tick = typeof(Player).GetMethod("ProcessAuthoritativeTimers", flags)!;
         FieldInfo input = typeof(Player).GetField("_serverInputDirection", flags)!;
         Vector2 spawn = _playerA.GlobalPosition;
-        Vector2 wolfSpawn = wolf.GlobalPosition;
+        Vector2 enemySpawn = enemy.GlobalPosition;
 
-        int hp = wolf.Health.CurrentHealth;
+        int hp = enemy.Health.CurrentHealth;
         _playerA.GlobalPosition = new Vector2(spawn.X, 0);
         _playerA._PhysicsProcess(0.016);
         Assert(_playerA.GlobalPosition.Y + BearThiefLane.FootOffset == 540, "Limite do fundo.");
@@ -245,45 +250,58 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
         _playerA.GlobalPosition = spawn;
         _playerA.FacingDirection = Vector2.Right;
 
-        wolf.GlobalPosition = spawn + new Vector2(55, 0);
+        enemy.GlobalPosition = spawn + new Vector2(55, 0);
         int playerHp = _playerA.CurrentHealth;
-        wolf._PhysicsProcess(0.01);
-        Assert(wolf.IsAttacking && _playerA.CurrentHealth == playerHp,
-            "Mordida sem preparação.");
+        double contact = enemy.IsStageBoss ? 0.25 : 0.20;
+        enemy._PhysicsProcess(0.01);
+        enemy._PhysicsProcess(contact - 0.01);
+        Assert(enemy.IsAttacking && _playerA.CurrentHealth == playerHp,
+            $"Dano antes do impacto em {enemy.AreaId}.");
         _playerA.GlobalPosition = spawn + new Vector2(0, -36);
-        wolf._PhysicsProcess(0.21);
-        Assert(_playerA.CurrentHealth == playerHp, "Mordida acertou após esquiva.");
+        enemy._PhysicsProcess(0.01);
+        Assert(_playerA.CurrentHealth == playerHp, "Ataque acertou após esquiva.");
+        if (enemy.IsStageBoss)
+        {
+            _playerA.GlobalPosition = spawn;
+            enemy._PhysicsProcess(2.5);
+            Assert(enemy.MovementDirection == Vector2.Left, "Espada não virou para o jogador.");
+            _playerA.GlobalPosition = spawn + new Vector2(110, 0);
+            enemy._PhysicsProcess(contact);
+            Assert(_playerA.CurrentHealth == playerHp, "Espada acertou pelas costas.");
+        }
         _playerA.GlobalPosition = spawn;
-        wolf._PhysicsProcess(2.5);
-        wolf._PhysicsProcess(0.21);
-        Assert(_playerA.CurrentHealth == playerHp - biteDamage, $"Dano da mordida incorreto em {wolf.AreaId}.");
+        enemy._PhysicsProcess(2.5);
+        enemy._PhysicsProcess(contact);
+        enemy._PhysicsProcess(0.05);
+        Assert(_playerA.CurrentHealth == playerHp - expectedDamage,
+            $"Dano incorreto ou duplicado em {enemy.AreaId}.");
 
         // Resolve against the target's position at contact, not at the button press.
-        wolf.GlobalPosition = spawn + new Vector2(60, 0);
+        enemy.GlobalPosition = spawn + new Vector2(60, 0);
         start.Invoke(_playerA, new object[] { 2 });
         tick.Invoke(_playerA, new object[] { 0.08f });
-        Assert(wolf.Health.CurrentHealth == hp, "Dano antes do contato.");
-        wolf.GlobalPosition += new Vector2(0, 31);
+        Assert(enemy.Health.CurrentHealth == hp, "Dano antes do contato.");
+        enemy.GlobalPosition += new Vector2(0, 31);
         tick.Invoke(_playerA, new object[] { 0.55f });
-        Assert(wolf.Health.CurrentHealth == hp, "Acertou alvo fora da faixa no impacto.");
+        Assert(enemy.Health.CurrentHealth == hp, "Acertou alvo fora da faixa no impacto.");
 
-        wolf.GlobalPosition = spawn + new Vector2(60, 0);
+        enemy.GlobalPosition = spawn + new Vector2(60, 0);
         start.Invoke(_playerA, new object[] { 2 });
         input.SetValue(_playerA, Vector2.Up);
         _playerA._PhysicsProcess(0.05);
         Assert(_playerA.IsAttacking && _playerA.GlobalPosition == spawn, "Preparo cancelado cedo.");
         _playerA._PhysicsProcess(0.05);
-        Assert(wolf.Health.CurrentHealth < hp, "O contato não aplicou dano.");
-        int afterHit = wolf.Health.CurrentHealth;
+        Assert(enemy.Health.CurrentHealth < hp, "O contato não aplicou dano.");
+        int afterHit = enemy.Health.CurrentHealth;
         _playerA._PhysicsProcess(0.08);
         Assert(!_playerA.IsAttacking && _playerA.Velocity.Y < 0, "Movimento preso após contato.");
         input.SetValue(_playerA, Vector2.Zero);
         tick.Invoke(_playerA, new object[] { 0.60f });
-        Assert(wolf.Health.CurrentHealth == afterHit, "Golpe duplicado.");
+        Assert(enemy.Health.CurrentHealth == afterHit, "Golpe duplicado.");
         _playerA.GlobalPosition = spawn;
-        wolf.GlobalPosition = wolfSpawn;
+        enemy.GlobalPosition = enemySpawn;
 
-        wolf.Health.CurrentHealth = hp;
+        enemy.Health.CurrentHealth = hp;
     }
 
     private async Task ValidateAutoHuntAsync()

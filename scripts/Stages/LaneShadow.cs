@@ -5,7 +5,7 @@ public partial class LaneShadow : Node2D
 {
     private Node2D _visual = null!;
     private Player? _player;
-    private StageEnemy? _wolf;
+    private StageEnemy? _enemy;
     private Player? _localPlayer;
     private bool _inReach;
 
@@ -13,18 +13,18 @@ public partial class LaneShadow : Node2D
     {
         _visual = GetParent<Node2D>();
         _player = _visual.GetParent() as Player;
-        _wolf = _visual.GetParent() as StageEnemy;
+        _enemy = _visual.GetParent() as StageEnemy;
         ZAsRelative = false;
         ZIndex = -2;
         Position = new Vector2(0, BearThiefLane.FootOffset);
-        Scale = new Vector2(_wolf is null ? 32 : 35, 8);
+        Scale = new Vector2(_enemy is null ? 32 : _enemy.IsStageBoss ? 55 : 35, 8);
         ProcessPriority = 1; // Sort after network interpolation.
         Visible = false;
     }
 
     public override void _Process(double delta)
     {
-        bool inLane = WorldMaps.IsWolfRoom(_player?.MapId ?? _wolf?.AreaId);
+        bool inLane = WorldMaps.IsBearThiefArea(_player?.MapId ?? _enemy?.AreaId);
         if (!inLane)
         {
             if (Visible)
@@ -37,7 +37,7 @@ public partial class LaneShadow : Node2D
 
         Visible = true;
         _visual.ZIndex = Mathf.RoundToInt(GlobalPosition.Y - BearThiefLane.Back) + 1;
-        if (_wolf is null)
+        if (_enemy is null)
             return;
 
         if (!Multiplayer.HasMultiplayerPeer())
@@ -56,9 +56,9 @@ public partial class LaneShadow : Node2D
             }
         }
 
-        bool reachable = _localPlayer is { CanAct: true } && _wolf.CanAct
-            && _localPlayer.MapId == _wolf.AreaId
-            && BearThiefLane.CanPunch(_wolf.GlobalPosition - _localPlayer.GlobalPosition,
+        bool reachable = _localPlayer is { CanAct: true } && _enemy.CanAct
+            && _localPlayer.MapId == _enemy.AreaId
+            && BearThiefLane.CanPunch(_enemy.GlobalPosition - _localPlayer.GlobalPosition,
                 _localPlayer.FacingDirection, _localPlayer.AttackRange);
         if (_inReach != reachable)
         {

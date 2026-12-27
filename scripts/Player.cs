@@ -123,7 +123,7 @@ public partial class Player : CharacterBody2D, IDamageable
         get => _mapId;
         set
         {
-            bool changedLane = InLane != WorldMaps.IsWolfRoom(value);
+            bool changedLane = InLane != WorldMaps.IsBearThiefArea(value);
             bool changedMap = _mapId != value;
             if (changedMap && _impactPending)
                 IsAttacking = false;
@@ -553,7 +553,7 @@ public partial class Player : CharacterBody2D, IDamageable
             _combatStats.KiAttack);
     }
 
-    private bool InLane => IsWolfRoom;
+    private bool InLane => WorldMaps.IsBearThiefArea(MapId);
 
     private void ProcessAuthoritativeTimers(float delta)
     {

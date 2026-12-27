@@ -22,8 +22,9 @@ public partial class StageEnemy : NpcBase
     private Player? _target;
     private float _attackCooldownRemaining;
     private float _attackVisualRemaining;
-    private float _biteRemaining;
-    private bool InLane => WorldMaps.IsWolfRoom(AreaId);
+    private float _contactRemaining;
+    private Vector2 _attackFacing;
+    private bool InLane => WorldMaps.IsBearThiefArea(AreaId);
 
     public override void _Ready()
     {
@@ -48,10 +49,10 @@ public partial class StageEnemy : NpcBase
         base._Ready();
         if (InLane && NetworkManager.RunningAsServer)
         {
-            BearThiefLane.UseFootprint(GetNode<CollisionShape2D>("CollisionShape2D"), 48);
+            BearThiefLane.UseFootprint(GetNode<CollisionShape2D>("CollisionShape2D"), IsStageBoss ? 68 : 48);
             GlobalPosition = BearThiefLane.ClampPosition(GlobalPosition);
         }
-        if (!NetworkManager.RunningAsServer && !IsStageBoss)
+        if (!NetworkManager.RunningAsServer)
             GetNode<Node2D>("VisualRoot").AddChild(new LaneShadow());
         UpdateAnimation();
         if (CanRunServerAi())
@@ -76,14 +77,20 @@ public partial class StageEnemy : NpcBase
         if (!CanAct)
             return;
 
-        if (_biteRemaining > 0)
+        if (_contactRemaining > 0)
         {
-            _biteRemaining -= frameDelta;
-            if (_biteRemaining <= 0.0001f)
-                _biteRemaining = 0;
-            if (_biteRemaining == 0 && IsValidTarget(_target)
-                && BearThiefLane.InReach(_target!.GlobalPosition - GlobalPosition, Definition.AttackRange))
-                TryAttack(_target);
+            _contactRemaining -= frameDelta;
+            if (_contactRemaining <= 0.0001f)
+                _contactRemaining = 0;
+            if (_contactRemaining == 0 && IsValidTarget(_target))
+            {
+                Vector2 deltaToTarget = _target!.GlobalPosition - GlobalPosition;
+                bool hits = IsStageBoss
+                    ? BearThiefLane.CanPunch(deltaToTarget, _attackFacing, Definition.AttackRange)
+                    : BearThiefLane.InReach(deltaToTarget, Definition.AttackRange);
+                if (hits)
+                    TryAttack(_target);
+            }
             UpdateAnimation();
             return;
         }
@@ -113,7 +120,15 @@ public partial class StageEnemy : NpcBase
                 SetServerAttacking(true);
                 _attackVisualRemaining = Mathf.Min(Definition.AttackCooldown, 0.6f);
                 if (InLane)
-                    _biteRemaining = BearThiefLane.WolfContact;
+                {
+                    _contactRemaining = IsStageBoss ? BearThiefLane.SwordContact : BearThiefLane.WolfContact;
+                    if (IsStageBoss)
+                    {
+                        // Replicate the committed side throughout the swing, even while stationary.
+                        _attackFacing = offset.X < 0 ? Vector2.Left : Vector2.Right;
+                        UpdateServerMovementState(_attackFacing);
+                    }
+                }
                 else
                     TryAttack(_target);
             }
@@ -121,8 +136,9 @@ public partial class StageEnemy : NpcBase
         else
         {
             // Approach alongside the player instead of pushing into their body from behind.
-            if (InLane && Mathf.Abs(offset.X) < 48 && Mathf.Abs(offset.Y) > BearThiefLane.DepthTolerance)
-                offset.X -= offset.X < 0 ? -48 : 48;
+            float separation = IsStageBoss ? 60 : 48;
+            if (InLane && Mathf.Abs(offset.X) < separation && Mathf.Abs(offset.Y) > BearThiefLane.DepthTolerance)
+                offset.X -= offset.X < 0 ? -separation : separation;
             Vector2 direction = offset.Normalized();
             Velocity = direction * MoveSpeed;
             MoveAndSlide();
@@ -165,7 +181,7 @@ public partial class StageEnemy : NpcBase
 
     protected override void OnDied()
     {
-        _biteRemaining = 0;
+        _contactRemaining = 0;
         _target = null;
         Velocity = Vector2.Zero;
         ServerDied?.Invoke(this);
@@ -275,7 +291,7 @@ public partial class StageEnemy : NpcBase
         StringName animation = IsAttacking
             ? AttackAnimation
             : AiState == MovingAiState ? WalkAnimation : IdleAnimation;
-        if (AnimatedSprite.Animation != animation || !AnimatedSprite.IsPlaying())
+        if (AnimatedSprite.Animation != animation)
             AnimatedSprite.Play(animation);
     }
 }

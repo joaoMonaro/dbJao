@@ -7,15 +7,14 @@ compartilhado no mundo do servidor e usa quatro `MapId`s:
 bear_thief_01 -> bear_thief_02 -> bear_thief_03 -> bear_thief_boss
 ```
 
-As três salas de lobos usam a trilha `assets/maps/bear_thief_01.png` na cena
+As três salas de lobos e a arena usam a trilha `assets/maps/bear_thief_01.png` na cena
 `scenes/stages/BearThiefStage.tscn`. Cada sala tem posições de lobos próprias.
-A arena do chefe mantém o cenário `CleanPath.tscn`.
 Cada área possui `LeftEntrySpawnPoint` e `RightEntrySpawnPoint`; as três áreas
 normais também possuem cinco pontos explícitos para Wolves. `StageRoute` define a
 sequência e o lado de entrada, enquanto o `Player` detecta o limite do mapa no
 movimento autoritativo e aplica a transição.
 
-## Movimento e impacto nas salas 01, 02 e 03
+## Movimento e impacto nas salas de lobos e na arena
 
 No mapa, selecione **Bear Thief → Viajar**. Use WASD ou as setas. Cima e baixo
 mudam a profundidade na estrada. O servidor limita os pés a Y 540–760, com
@@ -29,6 +28,14 @@ após o primeiro contato. A mordida leva 0,20 s para atingir e permite esquiva.
 Avance pela direita até a sala 03 e retorne pela esquerda. Nas três salas, teste
 a esquiva e o soco em alturas diferentes da estrada.
 
+### Arena do Bear Thief
+
+Atravesse a saída direita da sala 03 para entrar na arena. O combate é manual.
+O soco do Goku acerta aos 0,10 s. O chefe fixa o lado do golpe quando levanta a
+espada. No terceiro quadro (0,25 s), ele atinge o alvo original se ainda estiver
+à frente, a até 82 px na horizontal e 30 px em profundidade. Saia dessa faixa com
+W/S ou as setas antes do contato para esquivar. O intervalo entre ataques é de 1,8 s.
+
 ## Caça automática de lobos
 
 Nas salas 01, 02 e 03, solte as direções e clique em **Iniciar caça [H]** abaixo
@@ -38,7 +45,7 @@ próximo spawn. XP e recuperação de vida seguem as regras normais do golpe fin
 
 Uma direção (WASD ou seta) desliga a caça e devolve o controle manual. Soltar a
 tecla mantém o modo manual. O botão **Caça ativa • Parar [H]** e o atalho H também desligam
-a caça. O soco nas três salas respeita o preparo até o contato. Ao trocar de sala,
+a caça. O soco em toda a fase respeita o preparo até o contato. Ao trocar de sala,
 morrer ou desconectar, o jogador precisa ativar a caça novamente. O personagem
 não atravessa saídas sozinho. O recurso funciona com o cliente conectado.
 

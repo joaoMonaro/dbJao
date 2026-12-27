@@ -247,7 +247,7 @@ Em VPS:
 
 Não considere `telnet` ou teste TCP como validação da porta ENet: o jogo usa UDP.
 
-## Movimento e contato nas três salas de lobos de Bear Thief
+## Movimento e contato nas salas de lobos e na arena de Bear Thief
 
 O teste headless da fase verifica as bordas da trilha, os spawns dos lobos,
 a transição de ida e volta, o golpe frontal e o desvio de uma mordida.
@@ -260,8 +260,10 @@ Para conferir a apresentação em rede:
 3. Segure cima após iniciar o soco. O personagem pode sair do eixo logo após o
    contato. Tentar golpear durante a recuperação ainda respeita o intervalo.
 4. Saia da faixa de 30 px durante a preparação da mordida e confira a vida.
-   Atravesse 01 → 02 → 03 e retorne. Confira a faixa e os indicadores em cada sala
-   e a ausência deles na arena do chefe.
+   Atravesse 01 → 02 → 03 → arena e retorne. Confira sombras e anel nas quatro áreas.
+5. Na arena, saia da faixa ou passe pelas costas do chefe enquanto ele ergue a espada.
+   Confira que a esquiva evita o dano e que ficar na frente gera um único acerto
+   no terceiro quadro. Confirme que o atalho H não inicia a caça.
 
 ## Equilíbrio da jornada inicial
 

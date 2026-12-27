@@ -1,6 +1,6 @@
 using Godot;
 
-// Player and Wolf both use the same foot anchor (96, 159) on a centered 192px frame.
+// Foot anchor relative to the actor origin. The taller boss sprite is offset in its scene.
 internal static class BearThiefLane
 {
     public const float FootOffset = 63f;
@@ -10,6 +10,7 @@ internal static class BearThiefLane
     public const float PunchContact = 0.10f; // First extended fist, frame 2 at 10 FPS.
     public const float ContactHold = 0.05f; // Keep the contact pose for one replication interval.
     public const float WolfContact = 0.20f;
+    public const float SwordContact = 0.25f; // Extended blade, frame 3 at 8 FPS.
 
     // A shallow footprint allows actors to pass one another in adjacent rows.
     public static void UseFootprint(CollisionShape2D body, float width)
