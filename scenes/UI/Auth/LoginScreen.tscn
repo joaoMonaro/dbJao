@@ -1,4 +1,5 @@
 [gd_scene load_steps=2 format=3]
 [ext_resource type="Script" path="res://scripts/UI/Auth/LoginScreen.cs" id="1"]
 [node name="LoginScreen" type="VBoxContainer"]
+theme_override_constants/separation = 10
 script = ExtResource("1")

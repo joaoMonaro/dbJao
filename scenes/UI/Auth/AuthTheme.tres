@@ -1,7 +1,88 @@
 [gd_resource type="Theme" format=3]
 
+[sub_resource type="SystemFont" id="Bold"]
+font_names = PackedStringArray("DejaVu Sans", "Arial")
+font_weight = 700
+
+[sub_resource type="SystemFont" id="Logo"]
+font_names = PackedStringArray("DejaVu Sans", "Arial")
+font_weight = 900
+font_italic = true
+
+[sub_resource type="StyleBoxFlat" id="Field"]
+content_margin_left = 14.0
+content_margin_right = 14.0
+bg_color = Color(0.1059, 0.1686, 0.2627, 1.0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2784, 0.3765, 0.4863, 1.0)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5216, 0.8078, 1.0, 1.0)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="Orange"]
+bg_color = Color(1.0, 0.6706, 0.2235, 1.0)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="Hover"]
+bg_color = Color(1.0, 0.7608, 0.3843, 1.0)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="Pressed"]
+bg_color = Color(0.9373, 0.5686, 0.1412, 1.0)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [resource]
 default_font_size = 18
 VBoxContainer/constants/separation = 12
 HBoxContainer/constants/separation = 8
 TitleLabel/font_sizes/font_size = 30
+GameLogo/base_type = &"Label"
+GameLogo/fonts/font = SubResource("Logo")
+GameLogo/font_sizes/font_size = 48
+GameLogo/colors/font_color = Color(1.0, 0.702, 0.2588, 1.0)
+LoginTitle/base_type = &"Label"
+LoginTitle/fonts/font = SubResource("Bold")
+LoginTitle/font_sizes/font_size = 26
+VersionLabel/base_type = &"Label"
+VersionLabel/font_sizes/font_size = 14
+LineEdit/styles/normal = SubResource("Field")
+LineEdit/styles/focus = SubResource("Focus")
+LineEdit/colors/font_placeholder_color = Color(0.6196, 0.6863, 0.7725, 1.0)
+Button/colors/font_color = Color(0.6235, 0.8627, 1.0, 1.0)
+Button/colors/font_hover_color = Color(1.0, 1.0, 1.0, 1.0)
+Button/styles/focus = SubResource("Focus")
+LoginButton/base_type = &"Button"
+LoginButton/fonts/font = SubResource("Bold")
+LoginButton/font_sizes/font_size = 20
+LoginButton/colors/font_color = Color(0.0627, 0.1098, 0.1882, 1.0)
+LoginButton/colors/font_hover_color = Color(0.0627, 0.1098, 0.1882, 1.0)
+LoginButton/colors/font_focus_color = Color(0.0627, 0.1098, 0.1882, 1.0)
+LoginButton/colors/font_pressed_color = Color(0.0627, 0.1098, 0.1882, 1.0)
+LoginButton/styles/normal = SubResource("Orange")
+LoginButton/styles/hover = SubResource("Hover")
+LoginButton/styles/pressed = SubResource("Pressed")

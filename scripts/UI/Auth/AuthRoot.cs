@@ -14,6 +14,7 @@ public partial class AuthRoot : Control
     private AuthManager _authManager = null!;
     private AuthService _authService = null!;
     private CharacterSelectionManager _characters = null!;
+    private PanelContainer _panel = null!;
     private Control _screenContainer = null!;
     private LoadingOverlay _loading = null!;
     private AcceptDialog _errorDialog = null!;
@@ -31,6 +32,8 @@ public partial class AuthRoot : Control
         _authManager = new AuthManager(_apiClient);
         _authService = new AuthService(_apiClient);
         _characters = new CharacterSelectionManager(_apiClient, _authManager);
+        _panel = GetNode<PanelContainer>("%Panel");
+        Resized += PositionPanel;
         _screenContainer = GetNode<Control>("%ScreenContainer");
         _loading = GetNode<LoadingOverlay>("%LoadingOverlay");
         _errorDialog = GetNode<AcceptDialog>("%ErrorDialog");
@@ -213,6 +216,15 @@ public partial class AuthRoot : Control
         foreach (Node child in _screenContainer.GetChildren())
             if (child is Control control) control.Visible = control == screen;
         _current = screen;
+        PositionPanel();
+    }
+
+    private void PositionPanel()
+    {
+        bool sideLayout = Size.X >= 1100 && _current == _login;
+        _panel.SizeFlagsHorizontal = sideLayout ? SizeFlags.ShrinkEnd : SizeFlags.ShrinkCenter;
+        _panel.GetParent<MarginContainer>().AddThemeConstantOverride(
+            "margin_right", sideLayout ? (int)(Size.X * 0.06f) : 0);
     }
 
     private bool BeginOperation(string message)
