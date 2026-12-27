@@ -1,19 +1,29 @@
 # Goku: conjunto visual integrado
 
-O jogador usa a nova pose frontal e as novas sequências de movimento e ataque,
-com canvas de 192×192 por quadro, alpha binário e paleta comum de 32 cores.
+A cena Player usa o Goku adulto em três quartos, com 192×192 por quadro,
+alpha binário e uma paleta compartilhada de 32 cores. A pose de repouso mede
+50×121 px e chega a 122 px na inspiração. Pilaf mantém 36×68 px. A linha de apoio
+é y = 159 em todas as poses, com âncora horizontal em x = 96.
 
 | Animação | Asset em uso | Quadros | Reprodução |
 |---|---|---|---|
-| Parado | [idle_front.png](../../../assets/frame/goku/idle/idle_front.png) | 1 | Estática |
+| Parado | [idle_front.png](../../../assets/frame/goku/idle/idle_front.png) e [idle_breath.png](../../../assets/frame/goku/idle/idle_breath.png) | 2 | 2 FPS, loop |
 | Movimento | [player_walk_sheet.png](../../../assets/sheets/goku/walk/player_walk_sheet.png) | 4 | 8 FPS, loop |
 | Ataque | [attack.png](../../../assets/sheets/goku/attack/attack.png) | 6 | 10 FPS, sem loop |
+
+A sequência de ataque representa dois socos em uma única ação de 0,6 s.
+O dano continua sob controle do servidor. Para conferir a cena após a importação,
+execute `godot --headless --path . --script res://output/imagegen/goku-complete/check_player.gd`.
+
+## Histórico da versão anterior
+
+Os arquivos de produção, medidas e prévias abaixo registram o conjunto anterior.
 
 - [Prévia animada com comparação de porte](preview.gif).
 - [Todos os quadros](overview.png).
 - [Medidas e paleta](manifest.json).
 
-O idle tem área visível de 64×128. As demais poses variam sua área visível
+O idle anterior tinha área visível de 64×128. As demais poses variam sua área visível
 conforme o movimento, com escala fixa por sheet. Todas apoiam os pés na linha
 159. As sequências são voltadas para a direita; a cena espelha para a esquerda.
 O movimento vertical reutiliza essa apresentação, conforme o comportamento atual.

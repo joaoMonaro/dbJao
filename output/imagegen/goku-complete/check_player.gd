@@ -24,8 +24,9 @@ func run_checks() -> void:
 	var player = spawn_player(Vector2(400, 300))
 	var sprite: AnimatedSprite2D = player.get_node("VisualRoot/AnimatedSprite2D")
 	var frames = sprite.sprite_frames
-	for animation in {"idle": 1, "walk": 4, "attack": 6}:
-		var count: int = {"idle": 1, "walk": 4, "attack": 6}[animation]
+	var counts = {"idle": 2, "walk": 4, "attack": 6}
+	for animation in counts:
+		var count: int = counts[animation]
 		expect(frames.get_frame_count(animation) == count, animation + ": contagem")
 		for index in count:
 			var texture = frames.get_frame_texture(animation, index)
@@ -34,6 +35,8 @@ func run_checks() -> void:
 			expect(bounds.end.y == 160, animation + ": pés na linha 159")
 	expect(sprite.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Filtro nearest")
 	expect(sprite.animation == &"idle", "Idle inicial")
+	expect(frames.get_animation_loop("idle") and frames.get_animation_speed("idle") == 2,
+		"Respiração em loop a 2 FPS")
 	expect(frames.get_animation_speed("walk") == 8, "Movimento a 8 FPS")
 	expect(frames.get_animation_speed("attack") == 10, "Ataque a 10 FPS")
 	expect(not frames.get_animation_loop("attack"), "Ataque sem loop")
@@ -63,14 +66,14 @@ func run_checks() -> void:
 	expect(low_idle.position == Vector2(64, 69), "Limite mínimo original em idle")
 	var low_attack = spawn_player(Vector2(-1000, -1000), true)
 	expect(low_attack.position == Vector2(64, 62), "Limite mínimo original no ataque")
-	var viewport_end = root.get_visible_rect().end
+	var map_end = Vector2(1600, 900) # WorldMaps.KameHouseBounds.end, independente da janela.
 	var high_idle = spawn_player(Vector2(10000, 10000))
-	expect(high_idle.position == viewport_end - Vector2(64, 69), "Limite máximo em idle")
+	expect(high_idle.position == map_end - Vector2(64, 69), "Limite máximo em idle")
 	var high_attack = spawn_player(Vector2(10000, 10000), true)
-	expect(high_attack.position == viewport_end - Vector2(64, 80), "Limite máximo no ataque")
+	expect(high_attack.position == map_end - Vector2(64, 80), "Limite máximo no ataque")
 	for node in [player, low_idle, low_attack, high_idle, high_attack]:
 		node.queue_free()
 	await process_frame
 	if failures.is_empty():
-		print("[PASS] Player: 11 quadros, alinhamento, playback, transições, espelhamento e limites.")
+		print("[PASS] Player: 12 quadros, alinhamento, playback, transições, espelhamento e limites.")
 	quit(0 if failures.is_empty() else 1)
