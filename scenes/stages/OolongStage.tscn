@@ -1,0 +1,137 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Stages/StageGroup.cs" id="1_stage"]
+[ext_resource type="Script" path="res://scripts/Stages/StageArea.cs" id="2_area"]
+[ext_resource type="Script" path="res://scripts/Stages/HuntSpawner.cs" id="3_hunt"]
+[ext_resource type="Script" path="res://scripts/Stages/BossSpawner.cs" id="4_boss_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/Boar.tscn" id="boar"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/GuardDog.tscn" id="dog"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/Oolong.tscn" id="oolong"]
+[ext_resource type="Texture2D" path="res://assets/maps/oolong_fields.png" id="fields"]
+[ext_resource type="Texture2D" path="res://assets/maps/oolong_village.png" id="village"]
+[ext_resource type="Texture2D" path="res://assets/maps/oolong_square.png" id="square"]
+
+[node name="OolongStage" type="Node2D"]
+script = ExtResource("1_stage")
+ExpectedAreas = 3
+
+[node name="Oolong01" type="Node2D" parent="."]
+position = Vector2(12288, 0)
+script = ExtResource("2_area")
+AreaId = "oolong_01"
+
+[node name="Lane" type="Sprite2D" parent="Oolong01"]
+z_index = -10
+position = Vector2(800, 450)
+scale = Vector2(0.956938, 0.956429)
+texture = ExtResource("fields")
+
+[node name="LeftEntrySpawnPoint" type="Marker2D" parent="Oolong01"]
+position = Vector2(140, 640)
+
+[node name="RightEntrySpawnPoint" type="Marker2D" parent="Oolong01"]
+position = Vector2(1460, 640)
+
+[node name="LeftBoundary" type="Marker2D" parent="Oolong01"]
+position = Vector2(64, 450)
+
+[node name="RightBoundary" type="Marker2D" parent="Oolong01"]
+position = Vector2(1536, 450)
+
+[node name="SpawnPoints" type="Node2D" parent="Oolong01"]
+
+[node name="SpawnPoint01" type="Marker2D" parent="Oolong01/SpawnPoints"]
+position = Vector2(340, 610)
+
+[node name="SpawnPoint02" type="Marker2D" parent="Oolong01/SpawnPoints"]
+position = Vector2(570, 690)
+
+[node name="SpawnPoint03" type="Marker2D" parent="Oolong01/SpawnPoints"]
+position = Vector2(800, 590)
+
+[node name="SpawnPoint04" type="Marker2D" parent="Oolong01/SpawnPoints"]
+position = Vector2(1040, 680)
+
+[node name="SpawnPoint05" type="Marker2D" parent="Oolong01/SpawnPoints"]
+position = Vector2(1280, 620)
+
+[node name="HuntSpawner" type="Node" parent="Oolong01"]
+script = ExtResource("3_hunt")
+AreaId = "oolong_01"
+EnemyScene = ExtResource("boar")
+
+[node name="Oolong02" type="Node2D" parent="."]
+position = Vector2(14336, 0)
+script = ExtResource("2_area")
+AreaId = "oolong_02"
+
+[node name="Lane" type="Sprite2D" parent="Oolong02"]
+z_index = -10
+position = Vector2(800, 450)
+scale = Vector2(0.956938, 0.956429)
+texture = ExtResource("village")
+
+[node name="LeftEntrySpawnPoint" type="Marker2D" parent="Oolong02"]
+position = Vector2(140, 640)
+
+[node name="RightEntrySpawnPoint" type="Marker2D" parent="Oolong02"]
+position = Vector2(1460, 640)
+
+[node name="LeftBoundary" type="Marker2D" parent="Oolong02"]
+position = Vector2(64, 450)
+
+[node name="RightBoundary" type="Marker2D" parent="Oolong02"]
+position = Vector2(1536, 450)
+
+[node name="SpawnPoints" type="Node2D" parent="Oolong02"]
+
+[node name="SpawnPoint01" type="Marker2D" parent="Oolong02/SpawnPoints"]
+position = Vector2(335, 666)
+
+[node name="SpawnPoint02" type="Marker2D" parent="Oolong02/SpawnPoints"]
+position = Vector2(580, 585)
+
+[node name="SpawnPoint03" type="Marker2D" parent="Oolong02/SpawnPoints"]
+position = Vector2(830, 680)
+
+[node name="SpawnPoint04" type="Marker2D" parent="Oolong02/SpawnPoints"]
+position = Vector2(1090, 586)
+
+[node name="SpawnPoint05" type="Marker2D" parent="Oolong02/SpawnPoints"]
+position = Vector2(1290, 647)
+
+[node name="HuntSpawner" type="Node" parent="Oolong02"]
+script = ExtResource("3_hunt")
+AreaId = "oolong_02"
+EnemyScene = ExtResource("dog")
+
+[node name="OolongBoss" type="Node2D" parent="."]
+position = Vector2(16384, 0)
+script = ExtResource("2_area")
+AreaId = "oolong_boss"
+
+[node name="Lane" type="Sprite2D" parent="OolongBoss"]
+z_index = -10
+position = Vector2(800, 450)
+scale = Vector2(0.956938, 0.956429)
+texture = ExtResource("square")
+
+[node name="LeftEntrySpawnPoint" type="Marker2D" parent="OolongBoss"]
+position = Vector2(140, 640)
+
+[node name="RightEntrySpawnPoint" type="Marker2D" parent="OolongBoss"]
+position = Vector2(1460, 640)
+
+[node name="LeftBoundary" type="Marker2D" parent="OolongBoss"]
+position = Vector2(64, 450)
+
+[node name="RightBoundary" type="Marker2D" parent="OolongBoss"]
+position = Vector2(1536, 450)
+
+[node name="BossSpawnPoint" type="Marker2D" parent="OolongBoss"]
+position = Vector2(960, 620)
+
+[node name="BossSpawner" type="Node" parent="OolongBoss"]
+script = ExtResource("4_boss_spawner")
+AreaId = "oolong_boss"
+BossScene = ExtResource("oolong")

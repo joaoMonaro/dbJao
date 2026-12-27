@@ -32,9 +32,9 @@ public partial class Hud : CanvasLayer
             "OOLONG",
             "O Terror da Vila",
             "Uma pequena comunidade vive com medo de uma criatura capaz de assumir diferentes formas.\n\n"
-                + "Descubra quem está por trás dos ataques e enfrente Oolong.",
+                + "Saia da faixa da investida e ataque quando Oolong voltar à forma normal.",
             "OOLONG",
-            null),
+            WorldMaps.Oolong01),
         new(
             "YAMCHA",
             "O Bandido do Deserto",
@@ -75,7 +75,7 @@ public partial class Hud : CanvasLayer
     private Button _autoHuntButton = null!;
     private Control _mapModal = null!;
     private Button _closeMapButton = null!;
-    private Button _cleanPathButton = null!;
+    private Button _stageTravelButton = null!;
     private Button _kameHouseButton = null!;
     private Button _lockedActionButton = null!;
     private Button[] _stageButtons = [];
@@ -130,7 +130,7 @@ public partial class Hud : CanvasLayer
         _closeMapButton = GetNode<Button>(
             "MapModal/MapPanel/MarginContainer/Content/Header/CloseButton"
         );
-        _cleanPathButton = GetNode<Button>(
+        _stageTravelButton = GetNode<Button>(
             "MapModal/MapPanel/MarginContainer/Content/DetailPanel/Margin/DetailContent/"
                 + "Footer/ActionArea/CleanPathButton"
         );
@@ -194,7 +194,7 @@ public partial class Hud : CanvasLayer
         _nextStageButton.Pressed += SelectStage01;
         _autoHuntButton.Pressed += ToggleAutoHunt;
         _closeMapButton.Pressed += CloseMapModal;
-        _cleanPathButton.Pressed += TravelToCleanPath;
+        _stageTravelButton.Pressed += TravelToSelectedStage;
         _kameHouseButton.Pressed += TravelToKameHouse;
         _stageButtons[0].Pressed += SelectSpawn;
         _stageButtons[1].Pressed += SelectStage01;
@@ -220,7 +220,7 @@ public partial class Hud : CanvasLayer
         _nextStageButton.Pressed -= SelectStage01;
         _autoHuntButton.Pressed -= ToggleAutoHunt;
         _closeMapButton.Pressed -= CloseMapModal;
-        _cleanPathButton.Pressed -= TravelToCleanPath;
+        _stageTravelButton.Pressed -= TravelToSelectedStage;
         _kameHouseButton.Pressed -= TravelToKameHouse;
         _stageButtons[0].Pressed -= SelectSpawn;
         _stageButtons[1].Pressed -= SelectStage01;
@@ -331,7 +331,7 @@ public partial class Hud : CanvasLayer
 
     private void RefreshAutoHunt()
     {
-        _autoHuntButton.Visible = _boundPlayer is { IsWolfRoom: true, CanAct: true };
+        _autoHuntButton.Visible = _boundPlayer is { IsHuntRoom: true, CanAct: true };
         bool active = _boundPlayer?.IsAutoHunting == true;
         _autoHuntButton.Text = active
             ? "Caça ativa   •   Parar [H]\nMova-se para assumir o controle"
@@ -496,13 +496,16 @@ public partial class Hud : CanvasLayer
         RefreshStageSelection();
     }
 
+    private bool IsLocked(StagePresentation stage) =>
+        stage.MapId is null || _boundPlayer?.CanAccessArea(stage.MapId) == false;
+
     private void RefreshStageSelection()
     {
         int currentStageIndex = GetCurrentStageIndex();
         for (int index = 0; index < Stages.Length; index++)
         {
             bool isCurrent = index == currentStageIndex && _boundPlayer is not null;
-            bool isLocked = Stages[index].MapId is null;
+            bool isLocked = IsLocked(Stages[index]);
             _stageSelectionLabels[index].Text = index == _selectedStageIndex ? "▲" : string.Empty;
             _stageStateLabels[index].Text = isLocked
                 ? "BLOQUEADA"
@@ -518,14 +521,16 @@ public partial class Hud : CanvasLayer
         StagePresentation selected = Stages[_selectedStageIndex];
         bool selectedIsCurrent = _boundPlayer is not null
             && IsSameStageLocation(selected.MapId, _boundPlayer.MapId);
-        bool selectedIsLocked = selected.MapId is null;
+        bool selectedIsLocked = IsLocked(selected);
 
         _phaseNumberLabel.Text = selected.IsSpawn
             ? "PONTO DE PARTIDA"
             : $"FASE {_selectedStageIndex:00}";
         _phaseBossTitle.Text = selected.Title;
         _phaseSubtitle.Text = selected.Subtitle;
-        _phaseDescription.Text = selected.Description;
+        _phaseDescription.Text = selectedIsLocked && selected.MapId == WorldMaps.Oolong01
+            ? "Para liberar a vila, cause dano ao Bear Thief e fique na arena até a vitória."
+            : selected.Description;
         _phaseEncounterLabel.Text = selected.IsSpawn ? "PRÓXIMA FASE" : "ADVERSÁRIO PRINCIPAL";
         _phaseBossName.Text = selected.BossName;
         _phaseStatus.GetParent<Control>().Visible = !selectedIsCurrent;
@@ -537,13 +542,14 @@ public partial class Hud : CanvasLayer
             : new Color("b8d7f2");
 
         _nextStageButton.Visible = selectedIsCurrent && selected.IsSpawn;
-        _cleanPathButton.Visible = !selectedIsCurrent && selected.MapId == WorldMaps.BearThief01;
+        _stageTravelButton.Visible = !selectedIsCurrent && !selectedIsLocked
+            && selected.MapId is WorldMaps.BearThief01 or WorldMaps.Oolong01;
         _kameHouseButton.Visible = !selectedIsCurrent && selected.MapId == WorldMaps.KameHouse;
         _lockedActionButton.Visible = selectedIsLocked;
 
         Button? travelButton = selected.MapId switch
         {
-            WorldMaps.BearThief01 => _cleanPathButton,
+            WorldMaps.BearThief01 or WorldMaps.Oolong01 => _stageTravelButton,
             WorldMaps.KameHouse => _kameHouseButton,
             _ => null,
         };
@@ -553,6 +559,8 @@ public partial class Hud : CanvasLayer
 
     private int GetCurrentStageIndex()
     {
+        if (WorldMaps.IsOolongArea(_boundPlayer?.MapId))
+            return 2;
         if (WorldMaps.IsBearThiefArea(_boundPlayer?.MapId))
             return 1;
         if (_boundPlayer?.MapId == WorldMaps.KameHouse)
@@ -562,11 +570,16 @@ public partial class Hud : CanvasLayer
 
     private static bool IsSameStageLocation(string? selectedMapId, string currentMapId) =>
         selectedMapId == currentMapId
-        || selectedMapId == WorldMaps.BearThief01 && WorldMaps.IsBearThiefArea(currentMapId);
+        || selectedMapId == WorldMaps.BearThief01 && WorldMaps.IsBearThiefArea(currentMapId)
+        || selectedMapId == WorldMaps.Oolong01 && WorldMaps.IsOolongArea(currentMapId);
 
-    private void TravelToCleanPath()
+    private void TravelToSelectedStage()
     {
-        _boundPlayer?.TravelToMap(WorldMaps.BearThief01);
+        string? destination = Stages[_selectedStageIndex].MapId;
+        if (destination is not (WorldMaps.BearThief01 or WorldMaps.Oolong01)
+            || _boundPlayer?.CanAccessArea(destination) != true)
+            return;
+        _boundPlayer.TravelToMap(destination);
         CloseMapModal();
     }
 

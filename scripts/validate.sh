@@ -177,29 +177,31 @@ if GODOT_EXECUTABLE="$(find_godot)"; then
       exit 1
     fi
 
-    : > "${GODOT_LOG}"
-    echo "[GODOT] Teste de integração da fase Bear Thief"
-    if ! "${GODOT_EXECUTABLE}" \
-      --headless \
-      --path "${PROJECT_DIR}" \
-      --fixed-fps 60 \
-      --quit-after 600 \
-      res://tests/godot/BearThiefStageIntegrationTest.tscn \
-      -- \
-      --server 2>&1 | tee "${GODOT_LOG}"; then
-      echo "[FAIL] Teste da fase Bear Thief encerrou com código de erro." >&2
-      exit 1
-    fi
+    for stage in BearThief Oolong; do
+      stage_name="${stage/BearThief/Bear Thief}"
+      : > "${GODOT_LOG}"
+      echo "[GODOT] Teste de integração: ${stage_name}"
+      if ! "${GODOT_EXECUTABLE}" \
+        --headless \
+        --path "${PROJECT_DIR}" \
+        --fixed-fps 60 \
+        --quit-after 600 \
+        "res://tests/godot/${stage}StageIntegrationTest.tscn" \
+        -- --server 2>&1 | tee "${GODOT_LOG}"; then
+        echo "[FAIL] Teste de ${stage_name} encerrou com erro." >&2
+        exit 1
+      fi
 
-    if rg -n 'ERROR:|SCRIPT ERROR:|Unhandled exception|Failed to load' "${GODOT_LOG}"; then
-      echo "[FAIL] Teste da fase Bear Thief registrou erro grave." >&2
-      exit 1
-    fi
+      if rg -n 'ERROR:|SCRIPT ERROR:|Unhandled exception|Failed to load' "${GODOT_LOG}"; then
+        echo "[FAIL] Teste de ${stage_name} registrou erro grave." >&2
+        exit 1
+      fi
 
-    if ! rg -F '[PASS] Fase Bear Thief validada.' "${GODOT_LOG}"; then
-      echo "[FAIL] Teste da fase Bear Thief não confirmou o fluxo esperado." >&2
-      exit 1
-    fi
+      if ! rg -F "[PASS] Fase ${stage_name} validada." "${GODOT_LOG}"; then
+        echo "[FAIL] Teste de ${stage_name} não confirmou o fluxo esperado." >&2
+        exit 1
+      fi
+    done
   fi
 else
   GODOT_STATUS=$?

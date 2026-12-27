@@ -3,6 +3,7 @@ using System;
 public static class StageIds
 {
     public const string BearThief = "bear_thief";
+    public const string Oolong = "oolong";
 
     public static bool IsValid(string? stageId)
     {

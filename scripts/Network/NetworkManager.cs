@@ -10,6 +10,7 @@ public partial class NetworkManager : Node2D
     [Export] public NodePath StageNpcsPath { get; set; } = new("StageNPCs");
     [Export] public NodePath StageNpcSpawnerPath { get; set; } = new("StageNpcSpawner");
     [Export] public NodePath BearThiefStagePath { get; set; } = new("BearThiefStage");
+    [Export] public NodePath OolongStagePath { get; set; } = new("OolongStage");
 
     public static bool RunningAsServer { get; private set; }
 
@@ -18,7 +19,8 @@ public partial class NetworkManager : Node2D
     private Node2D? _npcs;
     private Node2D? _stageNpcs;
     private MultiplayerSpawner? _stageNpcSpawner;
-    private BearThiefStage? _bearThiefStage;
+    private StageGroup? _bearThiefStage;
+    private StageGroup? _oolongStage;
     private ENetMultiplayerPeer? _clientPeer;
     private LineEdit? _addressInput;
     private Button? _connectButton;
@@ -38,7 +40,8 @@ public partial class NetworkManager : Node2D
         _npcs = GetNodeOrNull<Node2D>(NpcsPath);
         _stageNpcs = GetNodeOrNull<Node2D>(StageNpcsPath);
         _stageNpcSpawner = GetNodeOrNull<MultiplayerSpawner>(StageNpcSpawnerPath);
-        _bearThiefStage = GetNodeOrNull<BearThiefStage>(BearThiefStagePath);
+        _oolongStage = GetNodeOrNull<StageGroup>(OolongStagePath);
+        _bearThiefStage = GetNodeOrNull<StageGroup>(BearThiefStagePath);
 
         if (_players is null)
         {
@@ -270,7 +273,8 @@ public partial class NetworkManager : Node2D
         player.BaseBattlePower = character.BaseBattlePower;
         player.ActiveCharacterId = definition.Id;
         player.SetCompletedStages(character.CompletedStages);
-        bool knownMap = WorldMaps.TryGetBounds(character.MapId, out Rect2 mapBounds);
+        bool knownMap = WorldMaps.TryGetBounds(character.MapId, out Rect2 mapBounds)
+            && player.CanAccessArea(character.MapId);
         player.MapId = knownMap ? character.MapId : WorldMaps.KameHouse;
         if (!knownMap)
             mapBounds = WorldMaps.KameHouseBounds;
@@ -279,7 +283,7 @@ public partial class NetworkManager : Node2D
             float.IsFinite(character.PositionX) && float.IsFinite(character.PositionY)
                 && mapBounds.HasPoint(new Vector2(character.PositionX, character.PositionY))
                 ? new Vector2(character.PositionX, character.PositionY)
-                : WorldMaps.IsBearThiefArea(player.MapId)
+                : WorldMaps.IsLane(player.MapId)
                     ? ResolveStageArrivalPosition(player.MapId, StageEntrySide.Left)
                     : player.MapId == WorldMaps.CleanPath
                         ? WorldMaps.GetArrivalPosition(player.MapId)
@@ -314,9 +318,9 @@ public partial class NetworkManager : Node2D
 
     private bool ConfigureStageEnemyScenes()
     {
-        if (_stageNpcs is null || _stageNpcSpawner is null || _bearThiefStage is null)
+        if (_stageNpcs is null || _stageNpcSpawner is null || _bearThiefStage is null || _oolongStage is null)
         {
-            GD.PushError("[STAGE] Containers ou spawner da fase Bear Thief ausentes.");
+            GD.PushError("[STAGE] Áreas, contêineres ou spawner de inimigos ausentes.");
             return false;
         }
 
@@ -324,6 +328,9 @@ public partial class NetworkManager : Node2D
         {
             "res://scenes/enemies/Wolf.tscn",
             "res://scenes/enemies/BearThief.tscn",
+            "res://scenes/enemies/Boar.tscn",
+            "res://scenes/enemies/GuardDog.tscn",
+            "res://scenes/enemies/Oolong.tscn",
         };
         foreach (string scenePath in scenePaths)
         {
@@ -344,8 +351,9 @@ public partial class NetworkManager : Node2D
         StageEntrySide side,
         out Vector2 position)
     {
-        if (_bearThiefStage is not null)
-            return _bearThiefStage.TryGetEntryPosition(areaId, side, out position);
+        StageGroup? stage = WorldMaps.IsOolongArea(areaId) ? _oolongStage : _bearThiefStage;
+        if (stage is not null)
+            return stage.TryGetEntryPosition(areaId, side, out position);
 
         position = default;
         return false;

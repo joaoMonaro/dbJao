@@ -1,0 +1,29 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/frame/oolong/idle/idle_front.png" id="idle0"]
+[ext_resource type="Texture2D" path="res://assets/frame/oolong/walk/walk_01.png" id="walk0"]
+[ext_resource type="Texture2D" path="res://assets/frame/oolong/walk/walk_02.png" id="walk1"]
+[ext_resource type="Texture2D" path="res://assets/frame/oolong/walk/walk_03.png" id="walk2"]
+[ext_resource type="Texture2D" path="res://assets/frame/oolong/walk/walk_04.png" id="walk3"]
+[ext_resource type="Texture2D" path="res://assets/frame/oolong/attack/attack_01.png" id="attack0"]
+[ext_resource type="Texture2D" path="res://assets/frame/oolong/attack/attack_02.png" id="attack1"]
+[ext_resource type="Texture2D" path="res://assets/frame/oolong/attack/attack_03.png" id="attack2"]
+[ext_resource type="Texture2D" path="res://assets/frame/oolong/attack/attack_04.png" id="attack3"]
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("idle0")}],
+"loop": true,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("walk0")}, {"duration": 1.0, "texture": ExtResource("walk1")}, {"duration": 1.0, "texture": ExtResource("walk2")}, {"duration": 1.0, "texture": ExtResource("walk3")}],
+"loop": true,
+"name": &"walk",
+"speed": 8.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("attack0")}, {"duration": 1.0, "texture": ExtResource("attack1")}, {"duration": 1.0, "texture": ExtResource("attack2")}, {"duration": 1.0, "texture": ExtResource("attack3")}],
+"loop": false,
+"name": &"attack",
+"speed": 8.0
+}]

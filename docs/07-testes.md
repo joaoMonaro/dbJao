@@ -19,7 +19,7 @@ teste headless da integração Sidra → killer → progressão, quando Godot es
 teste headless do feedback visual de dano, quando Godot está disponível
 teste headless dos comandos de debug de XP, quando Godot está disponível
 teste headless do HUD compacto e modal de perfil, quando Godot está disponível
-teste headless da fase Bear Thief, quando Godot está disponível
+testes headless das fases Bear Thief e Oolong, quando Godot está disponível
 git diff --check e git diff --cached --check
 ```
 
@@ -287,3 +287,22 @@ nível e viaje à segunda área. Compare os valores com a tabela da fase.
    e na Ilha Kame o botão deve ficar oculto.
 5. Desconecte A em caça e confira que B continua normalmente. Ao reconectar,
    A deve estar em modo manual, inclusive após respawn.
+
+
+## Vila de Oolong
+
+O teste de integração `OolongStageIntegrationTest.tscn` cobre desbloqueio,
+entrada pela direita, caça e XP nas duas áreas, combate manual na praça, esquiva,
+dano único por investida, alternância de formas, vulnerabilidade e elegibilidade.
+
+1. Abra Fases com dois personagens, um com Bear Thief concluído e outro sem a vitória.
+   Confira que somente o primeiro viaja para a fase 02. Confira também a recusa do
+   servidor ao solicitar o destino diretamente com o segundo.
+2. Com dois participantes liberados, confira as cinco vagas compartilhadas por sala.
+   Ative a caça em um cliente e assuma o controle com uma direção. Cruze os limites
+   das salas nos dois sentidos. A caça deve permanecer desligada ao chegar.
+3. Entre na praça. Deixe um personagem na faixa vermelha e o outro fora dela.
+   Compare forma, direção e vida nas duas telas durante a investida. Apenas o
+   primeiro deve tomar dano, uma vez. Confira se a transformação seguinte alterna.
+4. Derrote Oolong e reconecte. Confira a conclusão `oolong` para quem causou dano
+   e ficou na praça, e a ausência de recompensa para quem apenas observou.

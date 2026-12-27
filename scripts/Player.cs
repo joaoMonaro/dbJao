@@ -123,7 +123,7 @@ public partial class Player : CharacterBody2D, IDamageable
         get => _mapId;
         set
         {
-            bool changedLane = InLane != WorldMaps.IsBearThiefArea(value);
+            bool changedLane = InLane != WorldMaps.IsLane(value);
             bool changedMap = _mapId != value;
             if (changedMap && _impactPending)
                 IsAttacking = false;
@@ -553,7 +553,7 @@ public partial class Player : CharacterBody2D, IDamageable
             _combatStats.KiAttack);
     }
 
-    private bool InLane => WorldMaps.IsBearThiefArea(MapId);
+    private bool InLane => WorldMaps.IsLane(MapId);
 
     private void ProcessAuthoritativeTimers(float delta)
     {
@@ -714,6 +714,9 @@ public partial class Player : CharacterBody2D, IDamageable
         EmitSignal(SignalName.DebugCommandResult, message, success);
     }
 
+    public bool CanAccessArea(string mapId) =>
+        !WorldMaps.IsOolongArea(mapId) || HasCompletedStage(StageIds.BearThief);
+
     public void TravelToMap(string mapId)
     {
         if (NetworkManager.RunningAsServer || OwnerPeerId != Multiplayer.GetUniqueId())
@@ -734,6 +737,7 @@ public partial class Player : CharacterBody2D, IDamageable
 
         if (mapId is null || mapId.Length > 32
             || !WorldMaps.IsSelectableDestination(mapId)
+            || !CanAccessArea(mapId)
             || !WorldMaps.TryGetBounds(mapId, out _) || mapId == MapId)
         {
             GD.PushWarning($"[SERVER] Destino inválido para o peer {senderId}.");
@@ -958,7 +962,7 @@ public partial class Player : CharacterBody2D, IDamageable
             damage = PhysicalDamageCalculator.Calculate(
                 attack,
                 target.Defense,
-                attackMultiplier);
+                attackMultiplier * target.IncomingPhysicalMultiplier);
         }
         catch (ArgumentOutOfRangeException exception)
         {
@@ -1278,7 +1282,7 @@ public partial class Player : CharacterBody2D, IDamageable
 
     private bool TryTransitionAtStageBoundary()
     {
-        if (!WorldMaps.IsBearThiefArea(MapId) || Mathf.Abs(_serverInputDirection.X) < 0.001f)
+        if (!WorldMaps.IsLane(MapId) || Mathf.Abs(_serverInputDirection.X) < 0.001f)
             return false;
 
         Rect2 viewportRect = GetMapBounds();

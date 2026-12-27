@@ -20,7 +20,7 @@ public partial class Player
         }
     }
 
-    public bool IsWolfRoom => WorldMaps.IsWolfRoom(MapId);
+    public bool IsHuntRoom => WorldMaps.IsHuntRoom(MapId);
 
     private bool _autoHunting;
     private StageEnemy? _huntTarget;
@@ -42,7 +42,7 @@ public partial class Player
     public void ToggleAutoHunt()
     {
         if (NetworkManager.RunningAsServer || OwnerPeerId != Multiplayer.GetUniqueId()
-            || !IsWolfRoom || !CanAct)
+            || !IsHuntRoom || !CanAct)
             return;
 
         RpcId(NetworkConstants.ServerPeerId, MethodName.RequestAutoHunt, !IsAutoHunting);
@@ -61,7 +61,7 @@ public partial class Player
         if (!NetworkManager.RunningAsServer || !Multiplayer.IsServer())
             return;
 
-        if (enabled && (!IsWolfRoom || !CanAct || _serverInputDirection != Vector2.Zero))
+        if (enabled && (!IsHuntRoom || !CanAct || _serverInputDirection != Vector2.Zero))
             return;
 
         IsAutoHunting = enabled;
@@ -69,7 +69,7 @@ public partial class Player
 
     private bool IsHuntTarget(StageEnemy? enemy) =>
         enemy is not null && GodotObject.IsInstanceValid(enemy) && !enemy.IsQueuedForDeletion()
-        && enemy.AreaId == MapId && enemy.EnemyId == EnemyRegistry.WolfId
+        && enemy.AreaId == MapId
         && !enemy.IsStageBoss && enemy.CanAct;
 
     private StageEnemy? FindHuntTarget()

@@ -8,12 +8,12 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
 {
     private Node2D _players = null!;
     private Node2D _stageNpcs = null!;
-    private BearThiefStage _stage = null!;
+    private StageGroup _stage = null!;
     private Player _playerA = null!;
     private Player _playerB = null!;
     private Player _playerWithoutDamage = null!;
     private Player _playerWhoLeft = null!;
-    private WolfSpawner _wolfSpawner = null!;
+    private HuntSpawner _wolfSpawner = null!;
     private BossSpawner _bossSpawner = null!;
 
     public override void _Ready()
@@ -29,8 +29,8 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
         _playerWhoLeft = CreatePlayer(5, "character-d", WorldMaps.KameHouse);
 
         _stage = GD.Load<PackedScene>("res://scenes/stages/BearThiefStage.tscn")
-            .Instantiate<BearThiefStage>();
-        _wolfSpawner = _stage.GetNode<WolfSpawner>("BearThief01/WolfSpawner");
+            .Instantiate<StageGroup>();
+        _wolfSpawner = _stage.GetNode<HuntSpawner>("BearThief01/WolfSpawner");
         _wolfSpawner.RespawnDelay = 0.08f;
         _bossSpawner = _stage.GetNode<BossSpawner>("BearThiefBoss/BossSpawner");
         _bossSpawner.RespawnCooldown = 0.12f;
@@ -218,7 +218,7 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
         _playerA.GlobalPosition = area.LeftEntryPosition;
         _playerA.BaseBattlePower = power;
         _playerA.Health.CurrentHealth = _playerA.MaxHealth;
-        area.GetNode<WolfSpawner>("WolfSpawner")._Process(0);
+        area.GetNode<HuntSpawner>("WolfSpawner")._Process(0);
         StageEnemy[] wolves = EnemiesInArea(area.AreaId);
         Assert(wolves.Length == 5, $"População incorreta em {room}.");
         ValidateLaneCombat(wolves[0], biteDamage);
@@ -345,7 +345,7 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
         _wolfSpawner.SetProcess(true);
 
         // Defeat the entire pack before allowing the spawner to refill the room.
-        WolfSpawner roomTwo = _stage.GetNode<WolfSpawner>("BearThief02/WolfSpawner");
+        HuntSpawner roomTwo = _stage.GetNode<HuntSpawner>("BearThief02/WolfSpawner");
         roomTwo.SetProcess(false);
         roomTwo._Process(0);
         foreach (StageEnemy wolf in EnemiesInArea(WorldMaps.BearThief02))

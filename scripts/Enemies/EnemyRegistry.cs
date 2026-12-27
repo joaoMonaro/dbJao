@@ -3,7 +3,10 @@ using System.Collections.Generic;
 public static class EnemyRegistry
 {
     public const string WolfId = "wolf";
-    public const string BearThiefId = "bear_thief";
+    public const string BearThiefId = StageIds.BearThief;
+    public const string BoarId = "wild_boar";
+    public const string DogId = "guard_dog";
+    public const string OolongId = StageIds.Oolong;
 
     // The first level raises Goku from 10 to 110 power. Each room has a fixed
     // tier so players sharing a spawn see the same enemy regardless of level.
@@ -24,12 +27,28 @@ public static class EnemyRegistry
         xpReward: 500, moveSpeed: 75, detectionRange: 620,
         attackRange: 82, attackCooldown: 1.8f);
 
+    private static readonly EnemyDefinition Boar = new(
+        BoarId, "Javali", 1010, 0.32m, 0.55m, 3.00m,
+        xpReward: 95, moveSpeed: 110, detectionRange: 195,
+        attackRange: 64, attackCooldown: 2.0f);
+    private static readonly EnemyDefinition Dog = new(
+        DogId, "Cão de guarda", 1410, 0.33m, 0.60m, 3.00m,
+        xpReward: 125, moveSpeed: 135, detectionRange: 220,
+        attackRange: 64, attackCooldown: 1.7f);
+    private static readonly EnemyDefinition Oolong = new(
+        OolongId, "Oolong", 1810, 0.44m, 0.60m, 8.00m,
+        xpReward: 850, moveSpeed: 125, detectionRange: 700,
+        attackRange: 74, attackCooldown: 1.8f);
+
     public static EnemyDefinition Get(string id, string? areaId = null) =>
         id?.Trim() switch
         {
             WolfId when areaId == StageAreaIds.BearThief02 => SecondWolf,
             WolfId when areaId == StageAreaIds.BearThief03 => ThirdWolf,
             WolfId => FirstWolf,
+            BoarId => Boar,
+            DogId => Dog,
+            OolongId => Oolong,
             BearThiefId => BearThief,
             _ => throw new KeyNotFoundException($"Inimigo desconhecido: '{id}'."),
         };

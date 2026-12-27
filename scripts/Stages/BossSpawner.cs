@@ -61,9 +61,8 @@ public partial class BossSpawner : Node
         }
 
         StageEnemy boss = BossScene.Instantiate<StageEnemy>();
-        boss.Name = $"bear_thief_{++_spawnSequence}";
+        boss.Name = $"{boss.EnemyId}_{++_spawnSequence}";
         boss.AreaId = AreaId;
-        boss.EnemyId = EnemyRegistry.BearThiefId;
         boss.IsStageBoss = true;
         boss.GlobalPosition = _spawnPoint.GlobalPosition;
         boss.ServerDied += OnBossDied;

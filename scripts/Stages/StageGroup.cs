@@ -1,8 +1,9 @@
 using Godot;
 using System.Collections.Generic;
 
-public partial class BearThiefStage : Node2D
+public partial class StageGroup : Node2D
 {
+    [Export] public int ExpectedAreas { get; set; } = 4;
     private readonly Dictionary<string, StageArea> _areas = new();
 
     public override void _Ready()
@@ -18,8 +19,8 @@ public partial class BearThiefStage : Node2D
             }
         }
 
-        if (_areas.Count != 4)
-            GD.PushError($"[STAGE] Bear Thief exige quatro áreas; encontradas {_areas.Count}.");
+        if (_areas.Count != ExpectedAreas)
+            GD.PushError($"[STAGE] {Name} exige {ExpectedAreas} áreas; encontradas {_areas.Count}.");
     }
 
     public bool TryGetEntryPosition(

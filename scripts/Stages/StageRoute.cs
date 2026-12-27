@@ -12,6 +12,9 @@ public static class StageAreaIds
     public const string BearThief02 = "bear_thief_02";
     public const string BearThief03 = "bear_thief_03";
     public const string BearThiefBoss = "bear_thief_boss";
+    public const string Oolong01 = "oolong_01";
+    public const string Oolong02 = "oolong_02";
+    public const string OolongBoss = "oolong_boss";
 }
 
 public static class StageRoute
@@ -33,6 +36,10 @@ public static class StageRoute
             (StageAreaIds.BearThief02, false) => StageAreaIds.BearThief01,
             (StageAreaIds.BearThief03, false) => StageAreaIds.BearThief02,
             (StageAreaIds.BearThiefBoss, false) => StageAreaIds.BearThief03,
+            (StageAreaIds.Oolong01, true) => StageAreaIds.Oolong02,
+            (StageAreaIds.Oolong02, false) => StageAreaIds.Oolong01,
+            (StageAreaIds.Oolong02, true) => StageAreaIds.OolongBoss,
+            (StageAreaIds.OolongBoss, false) => StageAreaIds.Oolong02,
             _ => null,
         };
 

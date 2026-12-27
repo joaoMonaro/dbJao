@@ -74,7 +74,7 @@ lobos são 2,4 / 2,0 / 1,8 s por sala. Os raios de detecção são 170 / 190 / 2
 A recuperação foi dimensionada para uma luta contínua contra um lobo por vez no
 nível indicado. Atacar vários juntos ou parar de revidar continua oferecendo risco.
 
-Cada `WolfSpawner` mantém no máximo cinco Wolves. A primeira população aparece
+Cada `HuntSpawner` mantém no máximo cinco Wolves. A primeira população aparece
 quando há jogador na área; depois de uma morte, cada vaga é reposta separadamente
 após três segundos. O timer de reposição não avança enquanto a área está vazia.
 
@@ -100,8 +100,7 @@ mesmo snapshot autoritativo do personagem e solicita o salvamento imediatamente
 quando uma nova conclusão ocorre. Repetir o boss continua concedendo XP, mas não
 adiciona outra conclusão.
 
-## Extensão
+## Próxima fase
 
-Uma fase futura pode reutilizar `StageArea`, `StageRoute`, os controladores de vagas,
-`EnemyDefinition` e o fluxo de conclusão. Seus dados próprios devem definir áreas,
-spawn points, inimigos, boss e recompensas sem condicionais na lógica de combate.
+Quem concluir Bear Thief pode viajar pelo seletor para a [Vila de Oolong](16-fase-oolong.md).
+A caça automática e o movimento em profundidade também funcionam nessa fase.

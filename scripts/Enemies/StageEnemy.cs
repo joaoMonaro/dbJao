@@ -24,7 +24,7 @@ public partial class StageEnemy : NpcBase
     private float _attackVisualRemaining;
     private float _contactRemaining;
     private Vector2 _attackFacing;
-    private bool InLane => WorldMaps.IsBearThiefArea(AreaId);
+    private bool InLane => WorldMaps.IsLane(AreaId);
 
     public override void _Ready()
     {
@@ -75,6 +75,9 @@ public partial class StageEnemy : NpcBase
             SetServerAttacking(false);
 
         if (!CanAct)
+            return;
+
+        if (AdvanceSpecialAttack(frameDelta))
             return;
 
         if (_contactRemaining > 0)
@@ -151,6 +154,8 @@ public partial class StageEnemy : NpcBase
         UpdateAnimation();
     }
 
+    protected virtual bool AdvanceSpecialAttack(float delta) => false;
+
     protected override void OnDamageApplied(DamageInfo damageInfo)
     {
         if (IsStageBoss && damageInfo.SourceType == DamageSourceType.Player
@@ -174,7 +179,7 @@ public partial class StageEnemy : NpcBase
         if (TryResolvePlayer(killingBlow.AttackerPeerId, out Player? killer))
         {
             GrantXp(killer);
-            if (EnemyId == EnemyRegistry.WolfId)
+            if (WorldMaps.IsHuntRoom(AreaId))
                 killer.Health.Heal(Math.Max(1, killer.MaxHealth / 5));
         }
     }
@@ -187,7 +192,7 @@ public partial class StageEnemy : NpcBase
         ServerDied?.Invoke(this);
     }
 
-    private Player? FindNearestTarget()
+    protected Player? FindNearestTarget()
     {
         Player? nearest = null;
         float nearestDistanceSquared = Definition.DetectionRange * Definition.DetectionRange;
@@ -212,7 +217,7 @@ public partial class StageEnemy : NpcBase
         && GlobalPosition.DistanceSquaredTo(player.GlobalPosition)
             <= Definition.DetectionRange * Definition.DetectionRange;
 
-    private void TryAttack(Player player)
+    protected void TryAttack(Player player)
     {
         long damage;
         try
@@ -244,14 +249,14 @@ public partial class StageEnemy : NpcBase
 
             GrantXp(player);
             if (GetTree().CurrentScene is not NetworkManager manager
-                || !manager.CompleteStageForPlayer(player, StageIds.BearThief))
+                || !manager.CompleteStageForPlayer(player, EnemyId))
             {
-                player.TryCompleteStage(StageIds.BearThief);
+                player.TryCompleteStage(EnemyId);
             }
         }
 
         GD.Print(
-            $"[STAGE] Bear Thief derrotado; {eligible.Count} participante(s) elegível(is).");
+            $"[STAGE] {Definition.Name} derrotado; {eligible.Count} participante(s) elegível(is).");
     }
 
     private void GrantXp(Player player)

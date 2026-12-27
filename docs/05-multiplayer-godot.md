@@ -98,10 +98,11 @@ O botão lateral `Fases` abre um seletor narrativo horizontal para o arco A Busc
 pelas Esferas. Um marcador `Kame House` aparece isolado no início da trilha como
 ponto de partida e destino de retorno; ele não recebe número de fase nem conector
 com a progressão de bosses. A Fase 01, Bear Thief, envia o jogador somente para
-`bear_thief_01`. Oolong, Yamcha, Monster Carrot e Imperador Pilaf aparecem como prévias
-bloqueadas, sem mapa ou regra nova. Selecionar um marcador somente atualiza a ficha
-da fase. A viagem continua exigindo o botão `VIAJAR` e usa os mesmos handlers e
-validações autoritativas anteriores.
+`bear_thief_01`. A Fase 02 permite viajar para `oolong_01` após a conclusão
+individual de `bear_thief`. O servidor verifica a conclusão na viagem e ao
+restaurar uma posição na vila. Uma sala salva sem esse requisito retorna à Ilha
+Kame. O seletor envia apenas o destino inicial ao clicar em **VIAJAR**. As salas
+seguintes exigem a travessia das bordas. As fases 03 a 05 continuam como prévias.
 
 ## NPCs
 
@@ -276,9 +277,13 @@ mundo do servidor. As quatro áreas usam a mesma trilha com profundidade. O sele
 Área 01; os limites laterais avançam ou retornam usando spawn points explícitos.
 
 `StageNPCs` possui um `MultiplayerSpawner` próprio. Somente o servidor instancia
-Wolves e Bear Thief, executa IA, resolve dano e controla os timers. Todos os jogadores
+inimigos das duas fases, executa IA, resolve dano e controla os timers. Todos os jogadores
 na mesma área observam as mesmas instâncias. O boss registra peers que causaram dano
 e filtra os participantes pelo `MapId` da arena no momento da morte.
+
+Oolong replica a forma e o animal pelo sincronizador da cena. Direção, transformação,
+colisões da investida, vulnerabilidade e recompensas são resolvidas no servidor.
+O cliente desenha a faixa do ataque no chão. Veja [Vila de Oolong](16-fase-oolong.md).
 
 Consulte [Fase Bear Thief](15-fase-bear-thief.md) para conteúdo, configurações e
 ciclo de respawn.

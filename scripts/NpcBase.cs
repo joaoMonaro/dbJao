@@ -100,6 +100,8 @@ public partial class NpcBase : CharacterBody2D, IDamageable
         _health.RespawnReady -= OnRespawnReady;
     }
 
+    public virtual decimal IncomingPhysicalMultiplier => 1m;
+
     public bool ApplyServerDamage(DamageInfo damageInfo)
     {
         if (!CanRunServerAi() || _health is null)

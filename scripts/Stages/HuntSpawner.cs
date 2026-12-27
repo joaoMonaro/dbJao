@@ -2,13 +2,13 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-public partial class WolfSpawner : Node
+public partial class HuntSpawner : Node
 {
     [Export] public string AreaId { get; set; } = string.Empty;
     [Export] public int MaxAlive { get; set; } = 5;
     [Export] public float RespawnDelay { get; set; } = 3.0f;
-    [Export] public PackedScene? WolfScene { get; set; }
-    [Export] public NodePath SpawnPointsPath { get; set; } = new("../WolfSpawnPoints");
+    [Export] public PackedScene? EnemyScene { get; set; }
+    [Export] public NodePath SpawnPointsPath { get; set; } = new("../SpawnPoints");
     [Export] public NodePath PlayersPath { get; set; } = new("../../../Players");
     [Export] public NodePath NpcContainerPath { get; set; } = new("../../../StageNPCs");
 
@@ -31,7 +31,7 @@ public partial class WolfSpawner : Node
         }
         catch (ArgumentOutOfRangeException exception)
         {
-            GD.PushError($"[WOLF SPAWNER] Configuração inválida: {exception.Message}");
+            GD.PushError($"[HUNT SPAWNER] Configuração inválida: {exception.Message}");
             SetProcess(false);
             return;
         }
@@ -48,9 +48,9 @@ public partial class WolfSpawner : Node
             }
         }
 
-        if (WolfScene is null || _players is null || _npcContainer is null || _markers.Count == 0)
+        if (EnemyScene is null || _players is null || _npcContainer is null || _markers.Count == 0)
         {
-            GD.PushError($"[WOLF SPAWNER] Dependências ausentes em {GetPath()}.");
+            GD.PushError($"[HUNT SPAWNER] Dependências ausentes em {GetPath()}.");
             SetProcess(false);
         }
     }
@@ -79,7 +79,7 @@ public partial class WolfSpawner : Node
 
     private bool TrySpawnOne()
     {
-        if (_rules is null || WolfScene is null || _npcContainer is null
+        if (_rules is null || EnemyScene is null || _npcContainer is null
             || _rules.AliveCount >= _rules.MaxAlive)
         {
             return false;
@@ -89,19 +89,18 @@ public partial class WolfSpawner : Node
         if (marker is null)
             return false;
 
-        StageEnemy wolf = WolfScene.Instantiate<StageEnemy>();
-        wolf.Name = $"{AreaId}_wolf_{++_spawnSequence}";
-        wolf.AreaId = AreaId;
-        wolf.EnemyId = EnemyRegistry.WolfId;
-        wolf.IsStageBoss = false;
-        wolf.GlobalPosition = marker.GlobalPosition;
-        wolf.ServerDied += OnWolfDied;
-        _npcContainer.AddChild(wolf, forceReadableName: true);
+        StageEnemy enemy = EnemyScene.Instantiate<StageEnemy>();
+        enemy.Name = $"{AreaId}_{enemy.EnemyId}_{++_spawnSequence}";
+        enemy.AreaId = AreaId;
+        enemy.IsStageBoss = false;
+        enemy.GlobalPosition = marker.GlobalPosition;
+        enemy.ServerDied += OnEnemyDied;
+        _npcContainer.AddChild(enemy, forceReadableName: true);
 
         if (!_rules.TryRegisterSpawn())
         {
-            wolf.ServerDied -= OnWolfDied;
-            wolf.QueueFree();
+            enemy.ServerDied -= OnEnemyDied;
+            enemy.QueueFree();
             return false;
         }
 
@@ -159,10 +158,10 @@ public partial class WolfSpawner : Node
         return false;
     }
 
-    private void OnWolfDied(StageEnemy wolf)
+    private void OnEnemyDied(StageEnemy enemy)
     {
-        wolf.ServerDied -= OnWolfDied;
+        enemy.ServerDied -= OnEnemyDied;
         _rules?.RegisterDeath();
-        wolf.CallDeferred(Node.MethodName.QueueFree);
+        enemy.CallDeferred(Node.MethodName.QueueFree);
     }
 }

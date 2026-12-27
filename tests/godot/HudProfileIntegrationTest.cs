@@ -205,6 +205,17 @@ public partial class HudProfileIntegrationTest : Node
             && _player.MapId == WorldMaps.KameHouse,
             "Fase futura não preservou seu estado apenas visual e bloqueado.");
 
+        _player.SetCompletedStages(new[] { StageIds.BearThief });
+        _hud.GetNode<Button>($"{track}/Stage02/Marker").EmitSignal(Button.SignalName.Pressed);
+        Assert(cleanPathAction.Visible && !cleanPathAction.Disabled && !lockedAction.Visible
+            && _hud.GetNode<Label>($"{track}/Stage02/State").Text == "DISPONÍVEL",
+            "Conclusão de Bear Thief não liberou a viagem para Oolong.");
+        _player.MapId = WorldMaps.Oolong02;
+        Assert(_hud.GetNode<Button>("AutoHuntButton").Visible, "Caça não apareceu na vila.");
+        _player.MapId = WorldMaps.OolongBoss;
+        Assert(!_hud.GetNode<Button>("AutoHuntButton").Visible, "Caça habilitada na praça.");
+        _player.MapId = WorldMaps.KameHouse;
+
         _hud.GetNode<Button>($"{track}/Stage05/Marker").EmitSignal(Button.SignalName.Pressed);
         Assert(_hud.GetNode<Label>($"{track}/Stage05/FinalBadge").Text == "FINAL"
             && _hud.GetNode<Label>($"{detail}/BossTitle").Text == "IMPERADOR PILAF"

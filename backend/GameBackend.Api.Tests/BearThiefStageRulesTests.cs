@@ -79,6 +79,10 @@ public sealed class BearThiefStageRulesTests
     }
 
     [Theory]
+    [InlineData(StageAreaIds.Oolong01, 1, StageAreaIds.Oolong02, StageEntrySide.Left)]
+    [InlineData(StageAreaIds.Oolong02, -1, StageAreaIds.Oolong01, StageEntrySide.Right)]
+    [InlineData(StageAreaIds.Oolong02, 1, StageAreaIds.OolongBoss, StageEntrySide.Left)]
+    [InlineData(StageAreaIds.OolongBoss, -1, StageAreaIds.Oolong02, StageEntrySide.Right)]
     [InlineData(StageAreaIds.BearThief01, 1, StageAreaIds.BearThief02, StageEntrySide.Left)]
     [InlineData(StageAreaIds.BearThief02, -1, StageAreaIds.BearThief01, StageEntrySide.Right)]
     [InlineData(StageAreaIds.BearThief02, 1, StageAreaIds.BearThief03, StageEntrySide.Left)]

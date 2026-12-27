@@ -1,0 +1,41 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/frame/oolong/animals.png" id="atlas"]
+
+[sub_resource type="AtlasTexture" id="pose0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 0, 442, 442)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose1"]
+atlas = ExtResource("atlas")
+region = Rect2(444, 0, 442, 442)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose2"]
+atlas = ExtResource("atlas")
+region = Rect2(888, 0, 442, 442)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="pose3"]
+atlas = ExtResource("atlas")
+region = Rect2(1332, 0, 442, 442)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("pose0")}, {"duration": 1.0, "texture": SubResource("pose1")}, {"duration": 1.0, "texture": SubResource("pose3")}, {"duration": 1.0, "texture": SubResource("pose0")}],
+"loop": false,
+"name": &"attack",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("pose0")}],
+"loop": true,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("pose0")}, {"duration": 1.0, "texture": SubResource("pose1")}, {"duration": 1.0, "texture": SubResource("pose2")}, {"duration": 1.0, "texture": SubResource("pose3")}],
+"loop": true,
+"name": &"walk",
+"speed": 10.0
+}]

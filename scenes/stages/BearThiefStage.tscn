@@ -1,8 +1,8 @@
 [gd_scene load_steps=8 format=3]
 
-[ext_resource type="Script" path="res://scripts/Stages/BearThiefStage.cs" id="1_stage"]
+[ext_resource type="Script" path="res://scripts/Stages/StageGroup.cs" id="1_stage"]
 [ext_resource type="Script" path="res://scripts/Stages/StageArea.cs" id="2_area"]
-[ext_resource type="Script" path="res://scripts/Stages/WolfSpawner.cs" id="3_wolf_spawner"]
+[ext_resource type="Script" path="res://scripts/Stages/HuntSpawner.cs" id="3_wolf_spawner"]
 [ext_resource type="Script" path="res://scripts/Stages/BossSpawner.cs" id="4_boss_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/Wolf.tscn" id="6_wolf"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/BearThief.tscn" id="7_bear"]
@@ -55,7 +55,8 @@ position = Vector2(1280, 620)
 [node name="WolfSpawner" type="Node" parent="BearThief01"]
 script = ExtResource("3_wolf_spawner")
 AreaId = "bear_thief_01"
-WolfScene = ExtResource("6_wolf")
+SpawnPointsPath = NodePath("../WolfSpawnPoints")
+EnemyScene = ExtResource("6_wolf")
 
 [node name="BearThief02" type="Node2D" parent="."]
 position = Vector2(6144, 0)
@@ -100,7 +101,8 @@ position = Vector2(1320, 670)
 [node name="WolfSpawner" type="Node" parent="BearThief02"]
 script = ExtResource("3_wolf_spawner")
 AreaId = "bear_thief_02"
-WolfScene = ExtResource("6_wolf")
+SpawnPointsPath = NodePath("../WolfSpawnPoints")
+EnemyScene = ExtResource("6_wolf")
 
 [node name="BearThief03" type="Node2D" parent="."]
 position = Vector2(8192, 0)
@@ -145,7 +147,8 @@ position = Vector2(1300, 600)
 [node name="WolfSpawner" type="Node" parent="BearThief03"]
 script = ExtResource("3_wolf_spawner")
 AreaId = "bear_thief_03"
-WolfScene = ExtResource("6_wolf")
+SpawnPointsPath = NodePath("../WolfSpawnPoints")
+EnemyScene = ExtResource("6_wolf")
 
 [node name="BearThiefBoss" type="Node2D" parent="."]
 position = Vector2(10240, 0)
