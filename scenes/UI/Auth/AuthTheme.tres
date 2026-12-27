@@ -1,8 +1,6 @@
 [gd_resource type="Theme" format=3]
 
-[sub_resource type="SystemFont" id="Bold"]
-font_names = PackedStringArray("DejaVu Sans", "Arial")
-font_weight = 700
+[ext_resource type="Font" path="res://scenes/ui/InterfaceBold.tres" id="bold"]
 
 [sub_resource type="SystemFont" id="Logo"]
 font_names = PackedStringArray("DejaVu Sans", "Arial")
@@ -66,7 +64,7 @@ GameLogo/fonts/font = SubResource("Logo")
 GameLogo/font_sizes/font_size = 48
 GameLogo/colors/font_color = Color(1.0, 0.702, 0.2588, 1.0)
 LoginTitle/base_type = &"Label"
-LoginTitle/fonts/font = SubResource("Bold")
+LoginTitle/fonts/font = ExtResource("bold")
 LoginTitle/font_sizes/font_size = 26
 VersionLabel/base_type = &"Label"
 VersionLabel/font_sizes/font_size = 14
@@ -77,7 +75,7 @@ Button/colors/font_color = Color(0.6235, 0.8627, 1.0, 1.0)
 Button/colors/font_hover_color = Color(1.0, 1.0, 1.0, 1.0)
 Button/styles/focus = SubResource("Focus")
 LoginButton/base_type = &"Button"
-LoginButton/fonts/font = SubResource("Bold")
+LoginButton/fonts/font = ExtResource("bold")
 LoginButton/font_sizes/font_size = 20
 LoginButton/colors/font_color = Color(0.0627, 0.1098, 0.1882, 1.0)
 LoginButton/colors/font_hover_color = Color(0.0627, 0.1098, 0.1882, 1.0)

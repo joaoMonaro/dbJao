@@ -13,11 +13,11 @@ public partial class Hud : CanvasLayer
     private static readonly StagePresentation[] Stages =
     [
         new(
-            "KAME HOUSE",
+            "ILHA KAME",
             "O Ponto de Partida",
             "A jornada começa na ilha do Mestre Kame.\n\n"
                 + "Use este local como ponto de encontro, preparação e retorno antes de partir para as fases.",
-            "KAME HOUSE",
+            "BEAR THIEF",
             WorldMaps.KameHouse,
             IsSpawn: true),
         new(
@@ -66,6 +66,8 @@ public partial class Hud : CanvasLayer
     private Label _experienceLabel = null!;
     private Label _healthLabel = null!;
     private Label _manaLabel = null!;
+    private Label _levelLabel = null!;
+    private Button _nextStageButton = null!;
     private Button _portraitButton = null!;
     private TextureRect _portrait = null!;
     private PlayerProfileModal _profileModal = null!;
@@ -117,6 +119,7 @@ public partial class Hud : CanvasLayer
         _portraitButton = GetNode<Button>(
             "PlayerHudMargin/PlayerHudPanel/InnerMargin/Content/PortraitButton"
         );
+        _levelLabel = _portraitButton.GetNode<Label>("Level");
         _portrait = GetNode<TextureRect>(
             "PlayerHudMargin/PlayerHudPanel/InnerMargin/Content/PortraitButton/Portrait"
         );
@@ -170,6 +173,7 @@ public partial class Hud : CanvasLayer
         ];
         string detail =
             "MapModal/MapPanel/MarginContainer/Content/DetailPanel/Margin/DetailContent";
+        _nextStageButton = GetNode<Button>($"{detail}/Footer/ActionArea/NextStageButton");
         _phaseNumberLabel = GetNode<Label>($"{detail}/PhaseNumber");
         _phaseBossTitle = GetNode<Label>($"{detail}/BossTitle");
         _phaseSubtitle = GetNode<Label>($"{detail}/Subtitle");
@@ -187,6 +191,7 @@ public partial class Hud : CanvasLayer
         );
 
         _mapButton.Pressed += OpenMapModal;
+        _nextStageButton.Pressed += SelectStage01;
         _autoHuntButton.Pressed += ToggleAutoHunt;
         _closeMapButton.Pressed += CloseMapModal;
         _cleanPathButton.Pressed += TravelToCleanPath;
@@ -212,6 +217,7 @@ public partial class Hud : CanvasLayer
         GetTree().NodeAdded -= OnNodeAdded;
         _portraitButton.Pressed -= OpenProfileModal;
         _mapButton.Pressed -= OpenMapModal;
+        _nextStageButton.Pressed -= SelectStage01;
         _autoHuntButton.Pressed -= ToggleAutoHunt;
         _closeMapButton.Pressed -= CloseMapModal;
         _cleanPathButton.Pressed -= TravelToCleanPath;
@@ -286,6 +292,8 @@ public partial class Hud : CanvasLayer
                 continue;
 
             _boundPlayer = player;
+            player.ProgressionChanged += OnProgressionChanged;
+            OnProgressionChanged(player.Level, player.Reset);
             player.AutoHuntChanged += RefreshAutoHunt;
             RefreshAutoHunt();
             player.HealthChanged += OnHealthChanged;
@@ -314,14 +322,23 @@ public partial class Hud : CanvasLayer
         UnbindPlayer();
     }
 
+    private void OnProgressionChanged(int level, long reset)
+    {
+        _levelLabel.Text = $"Nv. {level}";
+    }
+
     private void ToggleAutoHunt() => _boundPlayer?.ToggleAutoHunt();
 
     private void RefreshAutoHunt()
     {
         _autoHuntButton.Visible = _boundPlayer is { IsWolfRoom: true, CanAct: true };
         bool active = _boundPlayer?.IsAutoHunting == true;
-        _autoHuntButton.Text = active ? "Parar caça  [H]" : "Iniciar caça  [H]";
-        _autoHuntButton.Modulate = active ? new Color("ffde82") : Colors.White;
+        _autoHuntButton.Text = active
+            ? "Caça ativa   •   Parar [H]\nMova-se para assumir o controle"
+            : "Iniciar caça  [H]";
+        Color textColor = active ? new Color("ffb342") : Colors.White;
+        _autoHuntButton.AddThemeColorOverride("font_color", textColor);
+        _autoHuntButton.AddThemeColorOverride("font_hover_color", textColor);
     }
 
     private void UnbindPlayer()
@@ -337,6 +354,7 @@ public partial class Hud : CanvasLayer
         }
 
         _boundPlayer!.AutoHuntChanged -= RefreshAutoHunt;
+        _boundPlayer.ProgressionChanged -= OnProgressionChanged;
         _boundPlayer.HealthChanged -= OnHealthChanged;
         _boundPlayer.ManaChanged -= OnManaChanged;
         _boundPlayer.ExperienceChanged -= OnExperienceChanged;
@@ -485,16 +503,16 @@ public partial class Hud : CanvasLayer
         {
             bool isCurrent = index == currentStageIndex && _boundPlayer is not null;
             bool isLocked = Stages[index].MapId is null;
-            _stageSelectionLabels[index].Visible = index == _selectedStageIndex;
+            _stageSelectionLabels[index].Text = index == _selectedStageIndex ? "▲" : string.Empty;
             _stageStateLabels[index].Text = isLocked
                 ? "BLOQUEADA"
                 : isCurrent ? "ATUAL" : "DISPONÍVEL";
-            _stageStateLabels[index].Modulate = isLocked
-                ? new Color("777b85")
-                : isCurrent ? new Color("f4c23b") : new Color("b8d7f2");
+            _stageStateLabels[index].AddThemeColorOverride("font_color", isLocked
+                ? new Color("aac3df")
+                : isCurrent ? new Color("ffb342") : new Color("b8d7f2"));
             _stageButtons[index].Modulate = isLocked
-                ? new Color(0.46f, 0.48f, 0.54f)
-                : isCurrent ? new Color("f4c23b") : Colors.White;
+                ? new Color("ccdafa")
+                : isCurrent ? new Color("ffb342") : Colors.White;
         }
 
         StagePresentation selected = Stages[_selectedStageIndex];
@@ -508,19 +526,19 @@ public partial class Hud : CanvasLayer
         _phaseBossTitle.Text = selected.Title;
         _phaseSubtitle.Text = selected.Subtitle;
         _phaseDescription.Text = selected.Description;
-        _phaseEncounterLabel.Text = selected.IsSpawn
-            ? "LOCAL INICIAL"
-            : "ADVERSÁRIO PRINCIPAL";
+        _phaseEncounterLabel.Text = selected.IsSpawn ? "PRÓXIMA FASE" : "ADVERSÁRIO PRINCIPAL";
         _phaseBossName.Text = selected.BossName;
+        _phaseStatus.GetParent<Control>().Visible = !selectedIsCurrent;
         _phaseStatus.Text = selectedIsLocked
             ? "BLOQUEADA"
-            : selectedIsCurrent ? "LOCAL ATUAL" : "DISPONÍVEL";
+            : "DISPONÍVEL";
         _phaseStatus.Modulate = selectedIsLocked
-            ? new Color("858892")
-            : selectedIsCurrent ? new Color("f4c23b") : new Color("b8d7f2");
+            ? new Color("aac3df")
+            : new Color("b8d7f2");
 
-        _cleanPathButton.Visible = selected.MapId == WorldMaps.BearThief01;
-        _kameHouseButton.Visible = selected.MapId == WorldMaps.KameHouse;
+        _nextStageButton.Visible = selectedIsCurrent && selected.IsSpawn;
+        _cleanPathButton.Visible = !selectedIsCurrent && selected.MapId == WorldMaps.BearThief01;
+        _kameHouseButton.Visible = !selectedIsCurrent && selected.MapId == WorldMaps.KameHouse;
         _lockedActionButton.Visible = selectedIsLocked;
 
         Button? travelButton = selected.MapId switch
@@ -530,10 +548,7 @@ public partial class Hud : CanvasLayer
             _ => null,
         };
         if (travelButton is not null)
-        {
             travelButton.Disabled = _boundPlayer is null || selectedIsCurrent;
-            travelButton.Text = selectedIsCurrent ? "LOCAL ATUAL" : "VIAJAR";
-        }
     }
 
     private int GetCurrentStageIndex()

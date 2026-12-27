@@ -148,7 +148,7 @@ public partial class PlayerProfileModal : Control
 
     private void OnProgressionChanged(int level, long reset)
     {
-        _levelValue.Text = $"LEVEL {level}";
+        _levelValue.Text = $"NÍVEL {level}";
         _resetValue.Text = $"RESET {reset}";
     }
 

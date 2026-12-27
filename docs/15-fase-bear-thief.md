@@ -30,12 +30,12 @@ Atravesse a borda direita para comparar com a sala 02 e volte pela esquerda.
 ## Caça automática de lobos
 
 Nas salas 01, 02 e 03, solte as direções e clique em **Iniciar caça [H]** abaixo
-do mapa ou pressione **H**. O personagem procura o lobo vivo mais próximo da sala,
+das barras de vida, Ki e XP ou pressione **H**. O personagem procura o lobo vivo mais próximo da sala,
 alinha a posição, vira e ataca até o abate. Quando a sala fica vazia, ele espera o
 próximo spawn. XP e recuperação de vida seguem as regras normais do golpe final.
 
 Uma direção (WASD ou seta) desliga a caça e devolve o controle manual. Soltar a
-tecla mantém o modo manual. O botão **Parar caça [H]** e o atalho H também desligam
+tecla mantém o modo manual. O botão **Caça ativa • Parar [H]** e o atalho H também desligam
 a caça. O soco da sala 01 respeita o preparo até o contato. Ao trocar de sala,
 morrer ou desconectar, o jogador precisa ativar a caça novamente. O personagem
 não atravessa saídas sozinho. O recurso funciona com o cliente conectado.

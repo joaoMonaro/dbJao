@@ -139,7 +139,7 @@ Consulte [Comandos de debug de XP](13-comandos-debug-xp.md) para o procedimento
 manual e os resultados esperados.
 
 O teste `tests/godot/HudProfileIntegrationTest.tscn` valida o portrait configurável,
-as barras permanentes de HP/Ki/XP, ausência de stats detalhados no HUD, abertura pelo
+o nível junto ao retrato e as barras permanentes de HP/Ki/XP, ausência de stats detalhados no HUD, abertura pelo
 portrait, atualização do modal por signals, quatro multiplicadores, fechamento por X
 e Esc e ausência de pausa na árvore. Ele também cobre o spawn isolado da Kame House,
 o seletor horizontal de cinco fases, conteúdo narrativo, estados
@@ -274,7 +274,7 @@ nível e viaje à segunda área. Compare os valores com a tabela da fase.
 ## Caça de lobos com dois clientes
 
 1. Entre com A e B na sala 01. Ative a caça pelo botão de A. Confira que o
-   botão muda para Parar caça apenas em A e que ambos veem a perseguição e o dano.
+   botão muda para Caça ativa apenas em A e que ambos veem a perseguição e o dano.
 2. Durante a perseguição, toque em uma seta e solte. Confira a parada em ambos
    os clientes e aguarde o próximo lobo. A caça só deve voltar ao pressionar H.
 3. Deixe A abater dois lobos seguidos. Se B matar o alvo de A, confira que A

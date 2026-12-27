@@ -37,10 +37,17 @@ public partial class HudProfileIntegrationTest : Node
             Label xpLabel = _hud.GetNode<Label>($"{hudRoot}/Bars/ExperienceBar/Label");
             PlayerProfileModal modal = _hud.GetNode<PlayerProfileModal>("PlayerProfileModal");
 
+            Label level = _hud.GetNode<Label>($"{hudRoot}/PortraitButton/Level");
+            Assert(level.Text == "Nv. 0", "Nível inicial ausente no retrato.");
             Button hunt = _hud.GetNode<Button>("AutoHuntButton");
             Assert(!hunt.Visible, "Caça visível na Ilha Kame.");
             _player.MapId = WorldMaps.BearThief01;
             Assert(hunt.Visible && hunt.Text.Contains("Iniciar"), "Caça não apareceu na trilha.");
+            _player.Set(nameof(Player.IsAutoHunting), true);
+            Assert(hunt.Text.Contains("Caça ativa") && hunt.Text.Contains("Mova-se"),
+                "Caça confirmada sem indicação de controle manual.");
+            _player.Set(nameof(Player.IsAutoHunting), false);
+            Assert(hunt.Text.Contains("Iniciar"), "Indicador ativo após voltar ao manual.");
             _player.MapId = WorldMaps.BearThiefBoss;
             Assert(!hunt.Visible, "Caça visível na arena do chefe.");
             _player.MapId = WorldMaps.KameHouse;
@@ -69,6 +76,7 @@ public partial class HudProfileIntegrationTest : Node
 
             _player.TotalXp = 100;
             _player.Level = 1;
+            Assert(level.Text == "Nv. 1", "Nível do retrato desatualizado.");
             _player.Reset = 0;
             _player.BaseBattlePower = 110;
             _player.Health.CurrentHealth = 55;
@@ -77,7 +85,7 @@ public partial class HudProfileIntegrationTest : Node
                 "HUD de HP não reagiu ao sinal de vida.");
             Assert(ProfileLabel("Overview/Progression/BattlePowerValue").Text.Contains(
                     "110", StringComparison.Ordinal)
-                && ProfileLabel("Overview/Progression/LevelReset/LevelValue").Text == "LEVEL 1"
+                && ProfileLabel("Overview/Progression/LevelReset/LevelValue").Text == "NÍVEL 1"
                 && ProfileLabel("Attributes/AttackValue").Text.Contains(
                     "110", StringComparison.Ordinal)
                 && ProfileLabel("Attributes/DefenseValue").Text.Contains(
@@ -138,7 +146,7 @@ public partial class HudProfileIntegrationTest : Node
 
         (string NodeName, string DisplayName)[] expectedStages =
         {
-            ("Spawn", "SPAWN"),
+            ("Spawn", "ILHA KAME"),
             ("Stage01", "BEAR THIEF"),
             ("Stage02", "OOLONG"),
             ("Stage03", "YAMCHA"),
@@ -152,22 +160,25 @@ public partial class HudProfileIntegrationTest : Node
         }
 
         Assert(_hud.GetNode<Label>($"{track}/Spawn/State").Text == "ATUAL"
-            && _hud.GetNode<Label>($"{track}/Spawn/Selection").Visible
+            && _hud.GetNode<Label>($"{track}/Spawn/Selection").Text == "▲"
             && _hud.GetNodeOrNull<Control>($"{track}/SpawnGap") is not null
             && _hud.GetNodeOrNull<ColorRect>($"{track}/SpawnGap/Line") is null,
             "Spawn isolado não recebeu estado, seleção ou separação corretos.");
         Assert(_hud.GetNode<Label>($"{detail}/PhaseNumber").Text == "PONTO DE PARTIDA"
-            && _hud.GetNode<Label>($"{detail}/BossTitle").Text == "KAME HOUSE"
-            && _hud.GetNode<Label>($"{detail}/Footer/BossInfo/Label").Text == "LOCAL INICIAL"
-            && _hud.GetNode<Label>($"{detail}/Footer/BossInfo/BossName").Text == "KAME HOUSE",
+            && _hud.GetNode<Label>($"{detail}/BossTitle").Text == "ILHA KAME"
+            && _hud.GetNode<Label>($"{detail}/Footer/BossInfo/Label").Text == "PRÓXIMA FASE"
+            && _hud.GetNode<Label>($"{detail}/Footer/BossInfo/BossName").Text == "BEAR THIEF",
             "Ficha do ponto de partida não apresentou a Kame House.");
         Button kameHouseAction = _hud.GetNode<Button>(
             $"{detail}/Footer/ActionArea/KameHouseButton");
-        Assert(kameHouseAction.Visible && kameHouseAction.Disabled
-            && kameHouseAction.Text == "LOCAL ATUAL",
-            "Ação do spawn não preservou o bloqueio de viagem para o mapa atual.");
+        Button nextStage = _hud.GetNode<Button>($"{detail}/Footer/ActionArea/NextStageButton");
+        Assert(!kameHouseAction.Visible && nextStage.Visible
+            && !_hud.GetNode<Control>($"{detail}/Footer/StatusInfo").Visible,
+            "A ilha atual deve sugerir a próxima fase sem repetir o status.");
 
-        _hud.GetNode<Button>($"{track}/Stage01/Marker").EmitSignal(Button.SignalName.Pressed);
+        nextStage.EmitSignal(Button.SignalName.Pressed);
+        Assert(!nextStage.Visible && _hud.GetNode<Control>($"{detail}/Footer/StatusInfo").Visible,
+            "A prévia da próxima fase não restaurou o status.");
         Assert(_hud.GetNode<Label>($"{detail}/PhaseNumber").Text == "FASE 01"
             && _hud.GetNode<Label>($"{detail}/BossTitle").Text == "BEAR THIEF"
             && _hud.GetNode<Label>($"{detail}/Subtitle").Text == "O Ladrão da Estrada"

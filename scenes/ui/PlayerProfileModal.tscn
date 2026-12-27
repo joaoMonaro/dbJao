@@ -1,59 +1,61 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/PlayerProfileModal.cs" id="1_script"]
 
+[ext_resource type="Font" path="res://scenes/ui/InterfaceBold.tres" id="bold"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
-bg_color = Color(0.025, 0.04, 0.065, 0.98)
+bg_color = Color(0.0627, 0.1137, 0.1882, 1.0)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.68, 0.73, 0.82, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
+border_color = Color(0.2549, 0.3647, 0.502, 1.0)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_portrait"]
-bg_color = Color(0.055, 0.075, 0.11, 1)
+bg_color = Color(0.1059, 0.1686, 0.2627, 1.0)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(0.86, 0.67, 0.22, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+border_color = Color(0.2549, 0.3647, 0.502, 1.0)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab"]
-bg_color = Color(0.12, 0.15, 0.21, 1)
+bg_color = Color(0.1059, 0.1686, 0.2627, 1.0)
 border_width_bottom = 2
-border_color = Color(0.92, 0.72, 0.2, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
+border_color = Color(1.0, 0.6706, 0.2235, 1.0)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_background"]
-bg_color = Color(0.025, 0.025, 0.035, 1)
+bg_color = Color(0.0353, 0.0745, 0.1373, 1.0)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.18, 0.2, 0.25, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+border_color = Color(0.2549, 0.3647, 0.502, 1.0)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_experience"]
-bg_color = Color(0.92, 0.68, 0.08, 1)
+bg_color = Color(1.0, 0.6706, 0.2235, 1.0)
 corner_radius_top_left = 1
 corner_radius_top_right = 1
 corner_radius_bottom_right = 1
 corner_radius_bottom_left = 1
 
 [sub_resource type="LabelSettings" id="LabelSettings_bar"]
-font_size = 14
+font_size = 17
 font_color = Color(1, 1, 1, 1)
 outline_size = 3
 outline_color = Color(0, 0, 0, 0.95)
@@ -86,9 +88,9 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -300.0
+offset_left = -330.0
 offset_top = -300.0
-offset_right = 300.0
+offset_right = 330.0
 offset_bottom = 300.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -115,13 +117,14 @@ theme_override_constants/separation = 0
 [node name="CharacterName" type="Label" parent="ProfilePanel/MarginContainer/Content/Header/Identity"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 28
 text = "GOKU"
 
 [node name="ActiveLabel" type="Label" parent="ProfilePanel/MarginContainer/Content/Header/Identity"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.72, 0.8, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 15
 text = "PERSONAGEM ATIVO"
 
 [node name="Spacer" type="Control" parent="ProfilePanel/MarginContainer/Content/Header"]
@@ -133,7 +136,7 @@ custom_minimum_size = Vector2(38, 38)
 layout_mode = 2
 tooltip_text = "Fechar perfil"
 text = "X"
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 
 [node name="StatusTab" type="PanelContainer" parent="ProfilePanel/MarginContainer/Content"]
 custom_minimum_size = Vector2(110, 30)
@@ -143,7 +146,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_tab")
 
 [node name="Label" type="Label" parent="ProfilePanel/MarginContainer/Content/StatusTab"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.79, 0.32, 1)
+theme_override_colors/font_color = Color(1.0, 0.702, 0.2588, 1.0)
 text = "STATUS"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -177,14 +180,15 @@ theme_override_constants/separation = 8
 [node name="BattlePowerTitle" type="Label" parent="ProfilePanel/MarginContainer/Content/Overview/Progression"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.74, 0.77, 0.84, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 17
 text = "PODER DE LUTA"
 horizontal_alignment = 1
 
 [node name="BattlePowerValue" type="Label" parent="ProfilePanel/MarginContainer/Content/Overview/Progression"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.78, 0.2, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(1.0, 0.702, 0.2588, 1.0)
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 38
 text = "10"
 horizontal_alignment = 1
 
@@ -196,13 +200,15 @@ theme_override_constants/separation = 34
 [node name="LevelValue" type="Label" parent="ProfilePanel/MarginContainer/Content/Overview/Progression/LevelReset"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.92, 0.93, 0.96, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 18
 text = "LEVEL 0"
 
 [node name="ResetValue" type="Label" parent="ProfilePanel/MarginContainer/Content/Overview/Progression/LevelReset"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.92, 0.93, 0.96, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 18
 text = "RESET 0"
 
 [node name="AttributesSeparator" type="HSeparator" parent="ProfilePanel/MarginContainer/Content"]
@@ -210,8 +216,9 @@ layout_mode = 2
 
 [node name="AttributesTitle" type="Label" parent="ProfilePanel/MarginContainer/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.79, 0.32, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1.0, 0.702, 0.2588, 1.0)
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 18
 text = "ATRIBUTOS DO PERSONAGEM"
 
 [node name="Attributes" type="GridContainer" parent="ProfilePanel/MarginContainer/Content"]
@@ -223,20 +230,20 @@ columns = 3
 [node name="NameHeader" type="Label" parent="ProfilePanel/MarginContainer/Content/Attributes"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.58, 0.62, 0.7, 1)
+theme_override_colors/font_color = Color(0.6706, 0.7725, 0.8902, 1.0)
 text = "ATRIBUTO"
 
 [node name="ValueHeader" type="Label" parent="ProfilePanel/MarginContainer/Content/Attributes"]
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.58, 0.62, 0.7, 1)
+theme_override_colors/font_color = Color(0.6706, 0.7725, 0.8902, 1.0)
 text = "VALOR"
 horizontal_alignment = 2
 
 [node name="MultiplierHeader" type="Label" parent="ProfilePanel/MarginContainer/Content/Attributes"]
 custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.58, 0.62, 0.7, 1)
+theme_override_colors/font_color = Color(0.6706, 0.7725, 0.8902, 1.0)
 text = "MULT."
 horizontal_alignment = 2
 
@@ -251,7 +258,7 @@ horizontal_alignment = 2
 
 [node name="AttackMultiplier" type="Label" parent="ProfilePanel/MarginContainer/Content/Attributes"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.79, 0.32, 1)
+theme_override_colors/font_color = Color(1.0, 0.702, 0.2588, 1.0)
 text = "100%"
 horizontal_alignment = 2
 
@@ -266,7 +273,7 @@ horizontal_alignment = 2
 
 [node name="DefenseMultiplier" type="Label" parent="ProfilePanel/MarginContainer/Content/Attributes"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.79, 0.32, 1)
+theme_override_colors/font_color = Color(1.0, 0.702, 0.2588, 1.0)
 text = "100%"
 horizontal_alignment = 2
 
@@ -281,7 +288,7 @@ horizontal_alignment = 2
 
 [node name="KiAttackMultiplier" type="Label" parent="ProfilePanel/MarginContainer/Content/Attributes"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.79, 0.32, 1)
+theme_override_colors/font_color = Color(1.0, 0.702, 0.2588, 1.0)
 text = "100%"
 horizontal_alignment = 2
 
@@ -296,7 +303,7 @@ horizontal_alignment = 2
 
 [node name="MaxHealthMultiplier" type="Label" parent="ProfilePanel/MarginContainer/Content/Attributes"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.79, 0.32, 1)
+theme_override_colors/font_color = Color(1.0, 0.702, 0.2588, 1.0)
 text = "100%"
 horizontal_alignment = 2
 
@@ -305,8 +312,8 @@ layout_mode = 2
 
 [node name="ExperienceTitle" type="Label" parent="ProfilePanel/MarginContainer/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.79, 0.32, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1.0, 0.702, 0.2588, 1.0)
+theme_override_font_sizes/font_size = 18
 text = "PROGRESSÃO DE XP"
 
 [node name="ExperienceBar" type="ProgressBar" parent="ProfilePanel/MarginContainer/Content"]
