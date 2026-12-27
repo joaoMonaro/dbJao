@@ -24,7 +24,7 @@ public partial class LaneShadow : Node2D
 
     public override void _Process(double delta)
     {
-        bool inLane = (_player?.MapId ?? _wolf?.AreaId) == WorldMaps.BearThief01;
+        bool inLane = WorldMaps.IsWolfRoom(_player?.MapId ?? _wolf?.AreaId);
         if (!inLane)
         {
             if (Visible)

@@ -7,14 +7,15 @@ compartilhado no mundo do servidor e usa quatro `MapId`s:
 bear_thief_01 -> bear_thief_02 -> bear_thief_03 -> bear_thief_boss
 ```
 
-A primeira área usa a trilha `assets/maps/bear_thief_01.png` na cena
-`scenes/stages/BearThiefStage.tscn`. As outras três continuam usando `CleanPath.tscn`.
+As três salas de lobos usam a trilha `assets/maps/bear_thief_01.png` na cena
+`scenes/stages/BearThiefStage.tscn`. Cada sala tem posições de lobos próprias.
+A arena do chefe mantém o cenário `CleanPath.tscn`.
 Cada área possui `LeftEntrySpawnPoint` e `RightEntrySpawnPoint`; as três áreas
 normais também possuem cinco pontos explícitos para Wolves. `StageRoute` define a
 sequência e o lado de entrada, enquanto o `Player` detecta o limite do mapa no
 movimento autoritativo e aplica a transição.
 
-## Teste de profundidade em bear_thief_01
+## Movimento e impacto nas salas 01, 02 e 03
 
 No mapa, selecione **Bear Thief → Viajar**. Use WASD ou as setas. Cima e baixo
 mudam a profundidade na estrada. O servidor limita os pés a Y 540–760, com
@@ -25,7 +26,8 @@ quando jogadores e lobos pertencem a contêineres diferentes.
 Vire para um lobo. O anel dourado indica que o alvo está à frente, a até 80 px
 na horizontal e 30 px em profundidade. Aperte Ctrl e segure uma direção para sair
 após o primeiro contato. A mordida leva 0,20 s para atingir e permite esquiva.
-Atravesse a borda direita para comparar com a sala 02 e volte pela esquerda.
+Avance pela direita até a sala 03 e retorne pela esquerda. Nas três salas, teste
+a esquiva e o soco em alturas diferentes da estrada.
 
 ## Caça automática de lobos
 
@@ -36,7 +38,7 @@ próximo spawn. XP e recuperação de vida seguem as regras normais do golpe fin
 
 Uma direção (WASD ou seta) desliga a caça e devolve o controle manual. Soltar a
 tecla mantém o modo manual. O botão **Caça ativa • Parar [H]** e o atalho H também desligam
-a caça. O soco da sala 01 respeita o preparo até o contato. Ao trocar de sala,
+a caça. O soco nas três salas respeita o preparo até o contato. Ao trocar de sala,
 morrer ou desconectar, o jogador precisa ativar a caça novamente. O personagem
 não atravessa saídas sozinho. O recurso funciona com o cliente conectado.
 

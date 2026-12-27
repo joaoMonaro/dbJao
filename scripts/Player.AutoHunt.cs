@@ -13,10 +13,6 @@ public partial class Player
             if (_autoHunting == value)
                 return;
 
-            // Rooms 02/03 resolve the hit immediately. Release the recovery on
-            // manual takeover, but leave the server's attack cooldown untouched.
-            if (!value && NetworkManager.RunningAsServer && !InLane && IsAttacking)
-                IsAttacking = false;
             _autoHunting = value;
             _huntTarget = null;
             _huntSearchRemaining = 0;
@@ -24,8 +20,7 @@ public partial class Player
         }
     }
 
-    public bool IsWolfRoom => MapId is WorldMaps.BearThief01
-        or WorldMaps.BearThief02 or WorldMaps.BearThief03;
+    public bool IsWolfRoom => WorldMaps.IsWolfRoom(MapId);
 
     private bool _autoHunting;
     private StageEnemy? _huntTarget;

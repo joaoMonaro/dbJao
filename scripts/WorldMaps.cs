@@ -56,8 +56,11 @@ public static class WorldMaps
         return bounds.GetCenter();
     }
 
-    public static bool IsBearThiefArea(string? mapId) => mapId is
-        BearThief01 or BearThief02 or BearThief03 or BearThiefBoss;
+    public static bool IsWolfRoom(string? mapId) => mapId is
+        BearThief01 or BearThief02 or BearThief03;
+
+    public static bool IsBearThiefArea(string? mapId) =>
+        IsWolfRoom(mapId) || mapId == BearThiefBoss;
 
     public static bool IsSelectableDestination(string? mapId) => mapId is
         KameHouse or CleanPath or BearThief01;

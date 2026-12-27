@@ -23,7 +23,7 @@ public partial class StageEnemy : NpcBase
     private float _attackCooldownRemaining;
     private float _attackVisualRemaining;
     private float _biteRemaining;
-    private bool InLane => AreaId == WorldMaps.BearThief01;
+    private bool InLane => WorldMaps.IsWolfRoom(AreaId);
 
     public override void _Ready()
     {

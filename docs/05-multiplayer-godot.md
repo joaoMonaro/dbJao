@@ -251,7 +251,7 @@ Instruções de uso, respostas, validações e solução de problemas estão no 
 - morte bloqueia movimento, IA e ataque;
 - respawn é controlado pelo servidor.
 
-### Ataque em profundidade na primeira sala de Bear Thief
+### Ataque em profundidade nas três salas de lobos de Bear Thief
 
 O servidor guarda a direção recebida durante a preparação e fixa o lado do soco
 ao iniciar. No primeiro punho estendido (0,10 s), reavalia mapa, vida, alcance

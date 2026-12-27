@@ -109,6 +109,9 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
                 "Quatro lobos devem preparar o Goku para a área 02.");
             ValidatePlayerBoundaryTransitions();
 
+            ValidateWolfRoom("BearThief02", 110, 7);
+            ValidateWolfRoom("BearThief03", 410, 28);
+            _playerA.MapId = WorldMaps.BearThief01;
             _playerA.BaseBattlePower = 810;
             await ValidateAutoHuntAsync();
             MovePlayersToBossArea();
@@ -175,10 +178,10 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
         foreach (string areaName in areaNames)
         {
             StageArea area = _stage.GetNode<StageArea>(areaName);
-            if (area.AreaId == WorldMaps.BearThief01)
+            if (area.AreaId != WorldMaps.BearThiefBoss)
             {
                 Assert(area.GetNodeOrNull<Sprite2D>("Lane")?.Texture is not null,
-                    "A primeira área precisa da trilha com profundidade.");
+                    $"{areaName} precisa da trilha com profundidade.");
                 foreach (Marker2D point in area.GetNode("WolfSpawnPoints").GetChildren().OfType<Marker2D>())
                     Assert(BearThiefLane.ClampPosition(point.GlobalPosition) == point.GlobalPosition,
                         "Spawn de lobo fora da trilha.");
@@ -203,7 +206,20 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
             "Transição esquerda da Área 02 está incorreta.");
     }
 
-    private void ValidateLaneCombat(StageEnemy wolf)
+    private void ValidateWolfRoom(string room, long power, int biteDamage)
+    {
+        StageArea area = _stage.GetNode<StageArea>(room);
+        _playerA.MapId = area.AreaId;
+        _playerA.GlobalPosition = area.LeftEntryPosition;
+        _playerA.BaseBattlePower = power;
+        _playerA.Health.CurrentHealth = _playerA.MaxHealth;
+        area.GetNode<WolfSpawner>("WolfSpawner")._Process(0);
+        StageEnemy[] wolves = EnemiesInArea(area.AreaId);
+        Assert(wolves.Length == 5, $"População incorreta em {room}.");
+        ValidateLaneCombat(wolves[0], biteDamage);
+    }
+
+    private void ValidateLaneCombat(StageEnemy wolf, int biteDamage = 1)
     {
         Assert(BearThiefLane.CanPunch(new(80, -30), Vector2.Right, 80)
             && BearThiefLane.CanPunch(new(-80, 30), Vector2.Left, 80)
@@ -240,7 +256,7 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
         _playerA.GlobalPosition = spawn;
         wolf._PhysicsProcess(2.5);
         wolf._PhysicsProcess(0.21);
-        Assert(_playerA.CurrentHealth == playerHp - 1, "Mordida inicial deve causar 1 de dano.");
+        Assert(_playerA.CurrentHealth == playerHp - biteDamage, $"Dano da mordida incorreto em {wolf.AreaId}.");
 
         // Resolve against the target's position at contact, not at the button press.
         wolf.GlobalPosition = spawn + new Vector2(60, 0);
@@ -332,8 +348,16 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
         roomTwo.SetProcess(true);
 
         _playerA.MapId = WorldMaps.BearThief03;
+        _playerA.GlobalPosition = WorldMaps.GetArrivalPosition(_playerA.MapId);
+        long beforeThirdRoom = _playerA.TotalXp;
         _playerA.SetServerAutoHunt(true);
         Assert(_playerA.IsAutoHunting, "Terceira sala recusou a caça.");
+        for (int i = 0; i < 240 && _playerA.TotalXp == beforeThirdRoom; i++)
+            await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        Assert(_playerA.TotalXp > beforeThirdRoom && _playerA.IsAutoHunting,
+            "Caça não abateu um lobo com profundidade na sala 03.");
+        _playerA.SetServerAutoHunt(false);
+        Assert(!_playerA.IsAutoHunting, "Caça permaneceu ligada ao voltar ao manual.");
         _playerA.MapId = WorldMaps.BearThiefBoss;
         _playerA.SetServerAutoHunt(true);
         Assert(!_playerA.IsAutoHunting, "Caça ativada na arena do chefe.");
