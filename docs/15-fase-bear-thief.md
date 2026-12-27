@@ -7,11 +7,25 @@ compartilhado no mundo do servidor e usa quatro `MapId`s:
 bear_thief_01 -> bear_thief_02 -> bear_thief_03 -> bear_thief_boss
 ```
 
-`scenes/stages/BearThiefStage.tscn` instancia `CleanPath.tscn` nas quatro áreas.
+A primeira área usa a trilha `assets/maps/bear_thief_01.png` na cena
+`scenes/stages/BearThiefStage.tscn`. As outras três continuam usando `CleanPath.tscn`.
 Cada área possui `LeftEntrySpawnPoint` e `RightEntrySpawnPoint`; as três áreas
 normais também possuem cinco pontos explícitos para Wolves. `StageRoute` define a
 sequência e o lado de entrada, enquanto o `Player` detecta o limite do mapa no
 movimento autoritativo e aplica a transição.
+
+## Teste de profundidade em bear_thief_01
+
+No mapa, selecione **Bear Thief → Viajar**. Use WASD ou as setas. Cima e baixo
+mudam a profundidade na estrada. O servidor limita os pés a Y 540–760, com
+origem 63 px acima do chão. Goku e lobos usam colisão curta nos pés. As sombras
+acompanham a interpolação, e a ordem de desenho depende do Y dos pés, inclusive
+quando jogadores e lobos pertencem a contêineres diferentes.
+
+Vire para um lobo. O anel dourado indica que o alvo está à frente, a até 80 px
+na horizontal e 30 px em profundidade. Aperte Ctrl e segure uma direção para sair
+após o primeiro contato. A mordida leva 0,20 s para atingir e permite esquiva.
+Atravesse a borda direita para comparar com a sala 02 e volte pela esquerda.
 
 ## Inimigos e spawn
 

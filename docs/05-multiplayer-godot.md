@@ -244,11 +244,24 @@ Instruções de uso, respostas, validações e solução de problemas estão no 
 - morte bloqueia movimento, IA e ataque;
 - respawn é controlado pelo servidor.
 
+### Ataque em profundidade na primeira sala de Bear Thief
+
+O servidor guarda a direção recebida durante a preparação e fixa o lado do soco
+ao iniciar. No primeiro punho estendido (0,10 s), reavalia mapa, vida, alcance
+e profundidade. Um alvo recebe dano no máximo uma vez por ação. O segundo soco
+é visual. A partir de 0,15 s um passo interrompe a recuperação, preservando o
+intervalo mínimo de 0,60 s entre ataques. Morte ou troca de área cancela o impacto
+pendente. O lobo revalida o alvo original após 0,20 s de preparação.
+
+O anel de alcance usa a mesma regra geométrica do servidor sobre as últimas
+posições recebidas. É uma previsão local e pode divergir do contato por latência.
+Os RPCs e o estado replicado continuam iguais.
+
 ## Fases compartilhadas
 
 A primeira fase completa é Bear Thief. Os `MapId`s `bear_thief_01`,
 `bear_thief_02`, `bear_thief_03` e `bear_thief_boss` ocupam áreas distintas do mesmo
-mundo do servidor e reutilizam `CleanPath.tscn`. O seletor envia o jogador para a
+mundo do servidor. A primeira tem uma trilha própria e as demais usam `CleanPath.tscn`. O seletor envia o jogador para a
 Área 01; os limites laterais avançam ou retornam usando spawn points explícitos.
 
 `StageNPCs` possui um `MultiplayerSpawner` próprio. Somente o servidor instancia

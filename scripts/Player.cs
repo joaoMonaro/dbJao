@@ -123,7 +123,12 @@ public partial class Player : CharacterBody2D, IDamageable
         get => _mapId;
         set
         {
+            if (_mapId != value && _impactPending)
+                IsAttacking = false;
+            bool changedLane = InLane != (value == WorldMaps.BearThief01);
             _mapId = value;
+            if (changedLane)
+                UpdateBodyFootprint();
             UpdateLocalCameraLimits();
         }
     }
@@ -164,6 +169,8 @@ public partial class Player : CharacterBody2D, IDamageable
                 return;
 
             _isAttacking = value;
+            if (!value)
+                _impactPending = false;
             ApplyVisualState();
         }
     }
@@ -183,6 +190,8 @@ public partial class Player : CharacterBody2D, IDamageable
 
     private AnimatedSprite2D? _animatedSprite;
     private CollisionShape2D? _bodyShape;
+    private Shape2D? _normalShape;
+    private Vector2 _normalBodyPosition;
     private Area2D? _attackArea;
     private CollisionShape2D? _attackShape;
     private HealthComponent? _health;
@@ -205,6 +214,9 @@ public partial class Player : CharacterBody2D, IDamageable
     private float _inputHeartbeatElapsed;
     private float _attackCooldownRemaining;
     private float _attackActionRemaining;
+    private float _attackElapsed;
+    private bool _impactPending;
+
     private ulong _lastRejectionLogMsec;
     private ulong _nextTravelAllowedMsec;
     private ulong _nextDebugCommandAllowedMsec;
@@ -220,7 +232,15 @@ public partial class Player : CharacterBody2D, IDamageable
             OwnerPeerId = peerId;
 
         _animatedSprite = GetNodeOrNull<AnimatedSprite2D>("VisualRoot/AnimatedSprite2D");
+        if (!NetworkManager.RunningAsServer && _animatedSprite is not null)
+            _animatedSprite.GetParent().AddChild(new LaneShadow());
         _bodyShape = GetNodeOrNull<CollisionShape2D>("CollisionShape2D");
+        if (_bodyShape is not null)
+        {
+            _normalShape = _bodyShape.Shape;
+            _normalBodyPosition = _bodyShape.Position;
+            UpdateBodyFootprint();
+        }
         _attackArea = GetNodeOrNull<Area2D>("AttackArea");
         _attackShape = GetNodeOrNull<CollisionShape2D>("AttackArea/CollisionShape2D");
         _health = GetNodeOrNull<HealthComponent>("Health");
@@ -304,8 +324,8 @@ public partial class Player : CharacterBody2D, IDamageable
         if (!CanAct || OwnerPeerId != Multiplayer.GetUniqueId())
             return;
 
-        CaptureAndSendAttack();
         CaptureAndSendMovement(frameDelta);
+        CaptureAndSendAttack();
     }
 
     public bool ApplyServerDamage(DamageInfo damageInfo)
@@ -525,12 +545,23 @@ public partial class Player : CharacterBody2D, IDamageable
             _combatStats.KiAttack);
     }
 
+    private bool InLane => MapId == WorldMaps.BearThief01;
+
     private void ProcessAuthoritativeTimers(float delta)
     {
         _attackCooldownRemaining = Mathf.Max(_attackCooldownRemaining - delta, 0.0f);
 
         if (!IsAttacking)
             return;
+
+        if (InLane)
+            _attackElapsed += delta;
+        if (_impactPending && _attackElapsed + 0.0001f >= BearThiefLane.PunchContact)
+        {
+            _impactPending = false;
+            if (CanAct && InLane)
+                ApplyDamageToNpcsInRange();
+        }
 
         _attackActionRemaining = Mathf.Max(_attackActionRemaining - delta, 0.0f);
         if (_attackActionRemaining <= 0.0f)
@@ -544,6 +575,12 @@ public partial class Player : CharacterBody2D, IDamageable
             Velocity = Vector2.Zero;
             return;
         }
+
+        // Keep accepting direction during startup. A step cancels only the recovery.
+        if (IsAttacking && InLane && !_impactPending
+            && _attackElapsed + 0.0001f >= BearThiefLane.PunchContact + BearThiefLane.ContactHold
+            && _serverInputDirection != Vector2.Zero)
+            IsAttacking = false;
 
         if (IsAttacking)
         {
@@ -726,7 +763,7 @@ public partial class Player : CharacterBody2D, IDamageable
             return;
         }
 
-        if (!CanAct || IsAttacking)
+        if (!CanAct || (IsAttacking && !InLane))
         {
             _serverInputDirection = Vector2.Zero;
             return;
@@ -818,12 +855,26 @@ public partial class Player : CharacterBody2D, IDamageable
 
     private void StartServerAttack(int senderId)
     {
-        _serverInputDirection = Vector2.Zero;
+        if (!InLane)
+            _serverInputDirection = Vector2.Zero;
+        else if (Mathf.Abs(_serverInputDirection.X) > 0.001f)
+            FacingDirection = _serverInputDirection.X < 0 ? Vector2.Left : Vector2.Right;
+
         Velocity = Vector2.Zero;
         _attackCooldownRemaining = Mathf.Max(AttackCooldown, 0.05f);
         _attackActionRemaining = Mathf.Max(AttackActionDuration, 0.05f);
         IsAttacking = true;
         GD.Print($"[SERVER][COMBAT] Ataque aceito: peer {senderId}");
+
+        if (InLane)
+        {
+            // The second punch is visual. Moving after contact never shortens the cooldown.
+            _attackActionRemaining = Mathf.Max(_attackActionRemaining, BearThiefLane.PunchContact);
+            _attackCooldownRemaining = Mathf.Max(_attackCooldownRemaining, _attackActionRemaining);
+            _attackElapsed = 0;
+            _impactPending = true;
+            return;
+        }
 
         int hitCount = ApplyDamageToNpcsInRange();
         if (hitCount == 0)
@@ -845,12 +896,18 @@ public partial class Player : CharacterBody2D, IDamageable
                 continue;
 
             Vector2 toTarget = npc.GlobalPosition - GlobalPosition;
-            float distance = toTarget.Length();
-            if (distance > AttackRange)
-                continue;
-
-            if (distance > 0.001f && officialFacing.Dot(toTarget / distance) < MinimumFacingDot)
-                continue;
+            if (InLane)
+            {
+                if (!BearThiefLane.CanPunch(toTarget, officialFacing, AttackRange))
+                    continue;
+            }
+            else
+            {
+                float distance = toTarget.Length();
+                if (distance > AttackRange
+                    || (distance > 0.001f && officialFacing.Dot(toTarget / distance) < MinimumFacingDot))
+                    continue;
+            }
 
             ulong instanceId = npc.GetInstanceId();
             if (!hitInstanceIds.Add(instanceId))
@@ -1165,6 +1222,22 @@ public partial class Player : CharacterBody2D, IDamageable
         UpdateMovementPresentation(Velocity);
     }
 
+    private void UpdateBodyFootprint()
+    {
+        if (_bodyShape is null || _normalShape is null)
+            return;
+
+        if (InLane)
+        {
+            BearThiefLane.UseFootprint(_bodyShape, 32);
+            return;
+        }
+
+        _bodyShape.Shape = _normalShape;
+        _bodyShape.Position = _normalBodyPosition;
+        _bodyShape.Rotation = 0;
+    }
+
     private void ClampToViewport()
     {
         Rect2 viewportRect = GetMapBounds();
@@ -1178,6 +1251,8 @@ public partial class Player : CharacterBody2D, IDamageable
         Vector2 minimumPosition = viewportRect.Position - bounds.Position;
         Vector2 maximumPosition = viewportRect.End - bounds.End;
         GlobalPosition = GlobalPosition.Clamp(minimumPosition, maximumPosition);
+        if (InLane)
+            GlobalPosition = BearThiefLane.ClampPosition(GlobalPosition);
     }
 
     private Rect2 GetMapBounds() =>

@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/Stages/BearThiefStage.cs" id="1_stage"]
 [ext_resource type="Script" path="res://scripts/Stages/StageArea.cs" id="2_area"]
@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/Wolf.tscn" id="6_wolf"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/BearThief.tscn" id="7_bear"]
 
+[ext_resource type="Texture2D" path="res://assets/maps/bear_thief_01.png" id="8_lane"]
+
 [node name="BearThiefStage" type="Node2D"]
 script = ExtResource("1_stage")
 
@@ -16,7 +18,11 @@ position = Vector2(4096, 0)
 script = ExtResource("2_area")
 AreaId = "bear_thief_01"
 
-[node name="CleanPath" parent="BearThief01" instance=ExtResource("5_clean_path")]
+[node name="Lane" type="Sprite2D" parent="BearThief01"]
+z_index = -10
+position = Vector2(800, 450)
+scale = Vector2(0.956938, 0.956429)
+texture = ExtResource("8_lane")
 
 [node name="LeftEntrySpawnPoint" type="Marker2D" parent="BearThief01"]
 position = Vector2(140, 640)
@@ -42,7 +48,7 @@ position = Vector2(570, 690)
 position = Vector2(800, 590)
 
 [node name="WolfSpawnPoint04" type="Marker2D" parent="BearThief01/WolfSpawnPoints"]
-position = Vector2(1040, 700)
+position = Vector2(1040, 680)
 
 [node name="WolfSpawnPoint05" type="Marker2D" parent="BearThief01/WolfSpawnPoints"]
 position = Vector2(1280, 620)

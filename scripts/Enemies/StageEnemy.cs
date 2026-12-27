@@ -22,6 +22,8 @@ public partial class StageEnemy : NpcBase
     private Player? _target;
     private float _attackCooldownRemaining;
     private float _attackVisualRemaining;
+    private float _biteRemaining;
+    private bool InLane => AreaId == WorldMaps.BearThief01;
 
     public override void _Ready()
     {
@@ -44,6 +46,13 @@ public partial class StageEnemy : NpcBase
         }
 
         base._Ready();
+        if (InLane && NetworkManager.RunningAsServer)
+        {
+            BearThiefLane.UseFootprint(GetNode<CollisionShape2D>("CollisionShape2D"), 48);
+            GlobalPosition = BearThiefLane.ClampPosition(GlobalPosition);
+        }
+        if (!NetworkManager.RunningAsServer && !IsStageBoss)
+            GetNode<Node2D>("VisualRoot").AddChild(new LaneShadow());
         UpdateAnimation();
         if (CanRunServerAi())
             LogServerAiActive();
@@ -67,6 +76,18 @@ public partial class StageEnemy : NpcBase
         if (!CanAct)
             return;
 
+        if (_biteRemaining > 0)
+        {
+            _biteRemaining -= frameDelta;
+            if (_biteRemaining <= 0.0001f)
+                _biteRemaining = 0;
+            if (_biteRemaining == 0 && IsValidTarget(_target)
+                && BearThiefLane.InReach(_target!.GlobalPosition - GlobalPosition, Definition.AttackRange))
+                TryAttack(_target);
+            UpdateAnimation();
+            return;
+        }
+
         if (!IsValidTarget(_target))
             _target = FindNearestTarget();
 
@@ -78,20 +99,36 @@ public partial class StageEnemy : NpcBase
             return;
         }
 
-        float distance = GlobalPosition.DistanceTo(_target!.GlobalPosition);
-        if (distance <= Definition.AttackRange)
+        Vector2 offset = _target!.GlobalPosition - GlobalPosition;
+        bool inRange = InLane
+            ? BearThiefLane.InReach(offset, Definition.AttackRange)
+            : offset.Length() <= Definition.AttackRange;
+        if (inRange)
         {
             Velocity = Vector2.Zero;
             UpdateServerMovementState(Vector2.Zero);
             if (_attackCooldownRemaining <= 0)
-                TryAttack(_target);
+            {
+                _attackCooldownRemaining = Definition.AttackCooldown;
+                SetServerAttacking(true);
+                _attackVisualRemaining = Mathf.Min(Definition.AttackCooldown, 0.6f);
+                if (InLane)
+                    _biteRemaining = BearThiefLane.WolfContact;
+                else
+                    TryAttack(_target);
+            }
         }
         else
         {
-            Vector2 direction = GlobalPosition.DirectionTo(_target.GlobalPosition);
+            // Approach alongside the player instead of pushing into their body from behind.
+            if (InLane && Mathf.Abs(offset.X) < 48 && Mathf.Abs(offset.Y) > BearThiefLane.DepthTolerance)
+                offset.X -= offset.X < 0 ? -48 : 48;
+            Vector2 direction = offset.Normalized();
             Velocity = direction * MoveSpeed;
             MoveAndSlide();
             KeepInsideViewport();
+            if (InLane)
+                GlobalPosition = BearThiefLane.ClampPosition(GlobalPosition);
             UpdateServerMovementState(direction);
         }
 
@@ -124,6 +161,7 @@ public partial class StageEnemy : NpcBase
 
     protected override void OnDied()
     {
+        _biteRemaining = 0;
         _target = null;
         Velocity = Vector2.Zero;
         ServerDied?.Invoke(this);
@@ -156,7 +194,6 @@ public partial class StageEnemy : NpcBase
 
     private void TryAttack(Player player)
     {
-        _attackCooldownRemaining = Definition.AttackCooldown;
         long damage;
         try
         {
@@ -172,11 +209,7 @@ public partial class StageEnemy : NpcBase
         }
 
         DamageInfo damageInfo = new(DamageSourceType.Npc, EnemyId, damage, GlobalPosition);
-        if (!player.ApplyServerDamage(damageInfo))
-            return;
-
-        SetServerAttacking(true);
-        _attackVisualRemaining = Mathf.Min(Definition.AttackCooldown, 0.6f);
+        player.ApplyServerDamage(damageInfo);
     }
 
     private void ResolveBossRewards()

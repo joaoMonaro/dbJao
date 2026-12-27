@@ -241,3 +241,18 @@ Em VPS:
 - confirme persistência após desconexão real.
 
 Não considere `telnet` ou teste TCP como validação da porta ENet: o jogo usa UDP.
+
+## Movimento e contato na primeira sala de Bear Thief
+
+O teste headless da fase verifica as bordas da trilha, os spawns dos lobos,
+a transição de ida e volta, o golpe frontal e o desvio de uma mordida.
+Para conferir a apresentação em rede:
+
+1. Com dois clientes na área 01, cruze o outro personagem por cima e por baixo.
+   Ambos devem ver quem está na frente pela posição dos pés e das sombras.
+2. Vire apenas um jogador para um lobo ao alcance. O anel dourado é individual.
+   Dê um soco e confira se todos observam a mesma perda de vida.
+3. Segure cima após iniciar o soco. O personagem pode sair do eixo logo após o
+   contato. Tentar golpear durante a recuperação ainda respeita o intervalo.
+4. Saia da faixa de 30 px durante a preparação da mordida e confira a vida.
+   Passe à área 02 e volte. Confira se a faixa e os indicadores só aparecem na 01.
