@@ -3,16 +3,21 @@ using System.Collections.Generic;
 
 public enum GearAction { Talk, OpenBag, Buy, Equip, Remove }
 
-public sealed record GearItem(int Id, string Name, int Price, string Bonus);
+public enum GearStat { Attack, Defense, MaxHealth, KiAttack }
+
+public sealed record GearItem(int Id, string Name, int Price, GearStat Stat, int Percent, string AttributeName)
+{
+    public string Bonus => $"+{Percent}% {AttributeName}";
+}
 
 // Item ids are stable slot numbers in the save format, not client-supplied prices or stats.
 public sealed record InventoryState(long Zeni = 100, int OwnedItems = 0, int EquippedItems = 0, long Revision = 0)
 {
     public static readonly IReadOnlyList<GearItem> Catalog = Array.AsReadOnly<GearItem>(
     [
-        new(0, "Luvas de treino", 80, "+10% ataque físico"),
-        new(1, "Gi da Tartaruga", 140, "+10% defesa"),
-        new(2, "Botas de viagem", 110, "+20% vida máxima"),
+        new(0, "Luvas de treino", 80, GearStat.Attack, 10, "ataque físico"),
+        new(1, "Gi da Tartaruga", 140, GearStat.Defense, 10, "defesa"),
+        new(2, "Botas de viagem", 110, GearStat.MaxHealth, 20, "vida máxima"),
     ]);
 
     public bool IsValid => Zeni >= 0 && Revision >= 0 && OwnedItems is >= 0 and <= 7
@@ -80,13 +85,22 @@ public sealed record InventoryState(long Zeni = 100, int OwnedItems = 0, int Equ
         return true;
     }
 
+    public static GearItem? EquippedFor(int slots, GearStat stat)
+    {
+        foreach (var item in Catalog)
+            if (item.Stat == stat && (slots & (1 << item.Id)) != 0)
+                return item;
+        return null;
+    }
+
     public static CombatStats Apply(CombatStats stats, int slots) => stats with
     {
-        Attack = (slots & 1) != 0 ? Boost(stats.Attack, 10) : stats.Attack,
-        Defense = (slots & 2) != 0 ? Boost(stats.Defense, 10) : stats.Defense,
-        MaxHealth = (slots & 4) != 0 ? Boost(stats.MaxHealth, 20) : stats.MaxHealth,
+        Attack = Boost(stats.Attack, EquippedFor(slots, GearStat.Attack)),
+        Defense = Boost(stats.Defense, EquippedFor(slots, GearStat.Defense)),
+        MaxHealth = Boost(stats.MaxHealth, EquippedFor(slots, GearStat.MaxHealth)),
+        KiAttack = Boost(stats.KiAttack, EquippedFor(slots, GearStat.KiAttack))
     };
 
-    private static long Boost(long value, int percent) =>
-        (long)Math.Min(long.MaxValue, decimal.Floor(value * (100m + percent) / 100m));
+    private static long Boost(long value, GearItem? item) => item is null ? value :
+        (long)Math.Min(long.MaxValue, decimal.Floor(value * (100m + item.Percent) / 100m));
 }

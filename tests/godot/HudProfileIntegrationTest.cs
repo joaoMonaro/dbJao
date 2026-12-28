@@ -95,6 +95,17 @@ public partial class HudProfileIntegrationTest : Node
                     "99", StringComparison.Ordinal)
                 && ProfileLabel("Attributes/MaxHealthValue").Text == "115",
                 "Modal aberto não atualizou progressão e atributos em tempo real.");
+            Assert(ProfileLabel("Attributes/AttackGearMultiplier").Text == "—", "Bônus sem equipamento.");
+            _player.Set(nameof(Player.EquippedItems), 7);
+            Assert(ProfileLabel("Attributes/AttackGearMultiplier").Text == "×1,10"
+                && ProfileLabel("Attributes/DefenseGearMultiplier").Text == "×1,10"
+                && ProfileLabel("Attributes/MaxHealthGearMultiplier").Text == "×1,20"
+                && ProfileLabel("Attributes/KiAttackGearMultiplier").Text == "—"
+                && ProfileLabel("Attributes/AttackValue").Text == "133"
+                && ProfileLabel("Attributes/AttackMultiplier").Text == "110%", "Multiplicadores da mochila no perfil.");
+            _player.Set(nameof(Player.EquippedItems), 0);
+            Assert(ProfileLabel("Attributes/AttackGearMultiplier").Text == "—"
+                && ProfileLabel("Attributes/AttackValue").Text == "121", "Bônus permaneceu após desequipar.");
             Assert(!GetTree().Paused, "Abrir o perfil pausou a árvore multiplayer.");
 
             Button closeButton = _hud.GetNode<Button>(
@@ -139,7 +150,7 @@ public partial class HudProfileIntegrationTest : Node
         Assert(!collection.Visible, "Conversa fora do alcance.");
         _player.Position = bulma.Position;
         Reply("goku", "oolong", "oolong", "unknown");
-        var grid = collection.FindChildren("*", "GridContainer", true, false).OfType<GridContainer>().Single(g => g.Columns == 4);
+        var grid = collection.FindChildren("*", "GridContainer", true, false).OfType<GridContainer>().Single(g => g.Columns == 4 && g.GetChildCount() == 8);
         Assert(collection.Visible && _player.InventoryOpen && grid.GetChildCount() == 8, "Catálogo incompleto.");
         var labels = collection.FindChildren("*", "Label", true, false).OfType<Label>().ToArray();
         grid.GetChild<Button>(7).EmitSignal(Button.SignalName.Pressed);
@@ -147,6 +158,13 @@ public partial class HudProfileIntegrationTest : Node
             && labels.Any(l => l.Text.Contains("440%")), "Projeção da Bulma incorreta.");
         Assert(collection.FindChildren("*", "Button", true, false).OfType<Button>()
             .Any(b => b.Disabled && b.Text == "Ainda não coletado"), "Troca de lutador bloqueado habilitada.");
+        _player.Set(nameof(Player.EquippedItems), 5);
+        Assert(labels.Any(label => label.Name == "GearRate0" && label.Text == "×1,10")
+            && labels.Any(label => label.Name == "GearRate1" && label.Text == "—")
+            && labels.Any(label => label.Name == "GearRate2" && label.Text == "×1,20")
+            && labels.Any(label => label.Name == "GearRate3" && label.Text == "—")
+            && labels.Any(label => label.Text == "78"), "Prévia com luvas e botas para a Bulma.");
+        _player.Set(nameof(Player.EquippedItems), 0);
         var controls = collection.FindChildren("*", "Button", true, false).OfType<Button>().ToArray();
         void Press(string name) => controls.Single(b => b.Text == name).EmitSignal(Button.SignalName.Pressed);
         Press("Coletados");

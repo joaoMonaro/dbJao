@@ -13,6 +13,10 @@ public partial class PlayerProfileModal : Control
     private Label _defenseValue = null!;
     private Label _kiAttackValue = null!;
     private Label _maxHealthValue = null!;
+    private Label _attackGear = null!;
+    private Label _defenseGear = null!;
+    private Label _kiAttackGear = null!;
+    private Label _maxHealthGear = null!;
     private Label _attackMultiplier = null!;
     private Label _defenseMultiplier = null!;
     private Label _kiAttackMultiplier = null!;
@@ -46,6 +50,10 @@ public partial class PlayerProfileModal : Control
             "ProfilePanel/MarginContainer/Content/Attributes/KiAttackValue");
         _maxHealthValue = GetNode<Label>(
             "ProfilePanel/MarginContainer/Content/Attributes/MaxHealthValue");
+        _attackGear = GetNode<Label>("ProfilePanel/MarginContainer/Content/Attributes/AttackGearMultiplier");
+        _defenseGear = GetNode<Label>("ProfilePanel/MarginContainer/Content/Attributes/DefenseGearMultiplier");
+        _kiAttackGear = GetNode<Label>("ProfilePanel/MarginContainer/Content/Attributes/KiAttackGearMultiplier");
+        _maxHealthGear = GetNode<Label>("ProfilePanel/MarginContainer/Content/Attributes/MaxHealthGearMultiplier");
         _attackMultiplier = GetNode<Label>(
             "ProfilePanel/MarginContainer/Content/Attributes/AttackMultiplier");
         _defenseMultiplier = GetNode<Label>(
@@ -176,6 +184,10 @@ public partial class PlayerProfileModal : Control
         _defenseMultiplier.Text = FormatMultiplier(definition.DefenseMultiplier);
         _kiAttackMultiplier.Text = FormatMultiplier(definition.KiAttackMultiplier);
         _maxHealthMultiplier.Text = FormatMultiplier(definition.MaxHealthMultiplier);
+        GearMultiplier.Show(_attackGear, _player.EquippedItems, GearStat.Attack);
+        GearMultiplier.Show(_defenseGear, _player.EquippedItems, GearStat.Defense);
+        GearMultiplier.Show(_kiAttackGear, _player.EquippedItems, GearStat.KiAttack);
+        GearMultiplier.Show(_maxHealthGear, _player.EquippedItems, GearStat.MaxHealth);
         LoadPortrait(definition);
     }
 

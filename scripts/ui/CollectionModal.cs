@@ -13,6 +13,7 @@ public partial class CollectionModal : ColorRect
     private readonly Label _power = TextLabel(21, "ffcd60");
     private readonly Label _rarity = TextLabel(21, "ffcd60");
     private readonly Label[] _values = new Label[4];
+    private readonly Label[] _gearRates = new Label[4];
     private readonly Label[] _rates = new Label[4];
     private int _selected;
     private bool _saving;
@@ -92,10 +93,17 @@ public partial class CollectionModal : ColorRect
         _story.SizeFlagsVertical = SizeFlags.ExpandFill;
         info.AddChild(_story);
         info.AddChild(_power);
-        var table = new GridContainer { Columns = 3 };
-        table.AddThemeConstantOverride("h_separation", 22);
+        var table = new GridContainer { Columns = 4 };
+        table.AddThemeConstantOverride("h_separation", 12);
         table.AddThemeConstantOverride("v_separation", 3);
         info.AddChild(table);
+        foreach (string headingText in new[] { "ATRIBUTO", "LUTADOR", "ITENS", "FINAL" })
+        {
+            var caption = TextLabel(15, "a1b8d5");
+            caption.Text = headingText;
+            caption.HorizontalAlignment = headingText == "ATRIBUTO" ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+            table.AddChild(caption);
+        }
         string[] attributes = ["Ataque", "Defesa", "Vida máxima", "Ataque mágico"];
         for (int i = 0; i < attributes.Length; i++)
         {
@@ -107,6 +115,10 @@ public partial class CollectionModal : ColorRect
             _rates[i].HorizontalAlignment = HorizontalAlignment.Right;
             _values[i].HorizontalAlignment = HorizontalAlignment.Right;
             table.AddChild(_rates[i]);
+            _gearRates[i] = TextLabel(19, "67e6c9");
+            _gearRates[i].Name = $"GearRate{i}";
+            _gearRates[i].HorizontalAlignment = HorizontalAlignment.Right;
+            table.AddChild(_gearRates[i]);
             table.AddChild(_values[i]);
             label.Text = attributes[i];
         }
@@ -130,6 +142,7 @@ public partial class CollectionModal : ColorRect
         if (IsInstanceValid(_hero))
         {
             _hero!.CollectionReceived -= Present;
+            _hero.CombatStatsChanged -= OnCombatStatsChanged;
             _hero.FighterSelectionReply -= OnSelection;
             Close();
         }
@@ -138,6 +151,7 @@ public partial class CollectionModal : ColorRect
         if (hero != null)
         {
             hero.CollectionReceived += Present;
+            hero.CombatStatsChanged += OnCombatStatsChanged;
             hero.FighterSelectionReply += OnSelection;
         }
     }
@@ -284,6 +298,12 @@ public partial class CollectionModal : ColorRect
         RefreshDetails();
     }
 
+    private void OnCombatStatsChanged(string name, long attack, long defense, long magic)
+    {
+        if (Visible && !_saving)
+            RefreshDetails();
+    }
+
     private void RefreshDetails()
     {
         if (_hero is null)
@@ -299,15 +319,16 @@ public partial class CollectionModal : ColorRect
         _rarity.AddThemeColorOverride("font_color", new Color(tier.Color));
         _power.Text = $"Poder da conta   {_hero.BaseBattlePower:N0}";
         var stats = _hero.PreviewStats(entry);
-        void Stat(int row, decimal multiplier, long final)
+        void Stat(int row, GearStat attribute, decimal multiplier, long final)
         {
             _rates[row].Text = $"{multiplier * 100m:0}%";
+            GearMultiplier.Show(_gearRates[row], _hero.EquippedItems, attribute);
             _values[row].Text = final.ToString("N0");
         }
-        Stat(0, entry.AttackMultiplier, stats.Attack);
-        Stat(1, entry.DefenseMultiplier, stats.Defense);
-        Stat(2, entry.MaxHealthMultiplier, stats.MaxHealth);
-        Stat(3, entry.KiAttackMultiplier, stats.KiAttack);
+        Stat(0, GearStat.Attack, entry.AttackMultiplier, stats.Attack);
+        Stat(1, GearStat.Defense, entry.DefenseMultiplier, stats.Defense);
+        Stat(2, GearStat.MaxHealth, entry.MaxHealthMultiplier, stats.MaxHealth);
+        Stat(3, GearStat.KiAttack, entry.KiAttackMultiplier, stats.KiAttack);
         var skill = entry.Skill;
         _ability.Text = $"{skill.Name}   •   {skill.Cost} Ki   •   {skill.Cooldown:0} s\n{skill.Description}";
         _ability.AddThemeColorOverride("font_color", new Color(skill.Tint));

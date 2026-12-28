@@ -18,6 +18,13 @@ O servidor verifica proximidade, conversa, saldo e posse. Cada peça pode ser co
 uma vez. Os bônus incidem sobre os atributos calculados para o lutador ativo.
 As botas preservam a vida faltante. Para retirá-las, o jogador precisa sobreviver à redução.
 
+Na ficha do jogador e na coleção da Bulma, **Lutador** mostra o percentual do
+poder da conta e **Itens** mostra o fator do equipamento ativo. Passe o mouse
+sobre o fator para ver a peça e o bônus. O traço indica que nenhuma peça equipada
+altera aquele atributo. **Final** mostra o resultado com os dois multiplicadores,
+com arredondamento para baixo a cada etapa. Por exemplo, com poder 1.000, Goku
+(110% de ataque) e luvas (×1,10), o ataque final é 1.210.
+
 A migração AddEquipmentInventory inicializa os personagens existentes com 100 Zeni.
 O servidor salva compras e trocas imediatamente e inclui o saldo nas gravações de
 progresso. Cada mudança incrementa a revisão da mochila. Os bits 0, 1 e 2 representam
