@@ -74,6 +74,13 @@ public partial class Hud : CanvasLayer
     private readonly EquipmentModal _gear = new();
     private PlayerProfileModal _profileModal = null!;
     private TextureButton _mapButton = null!;
+    private readonly Button _skillButton = new()
+    {
+        Name = "SkillButton", Visible = false, FocusMode = Control.FocusModeEnum.None,
+        OffsetLeft = 20, OffsetRight = 406, OffsetTop = 360, OffsetBottom = 426
+    };
+    private int _lastSkillTick = -1;
+    private double _missFeedback;
     private Button _autoHuntButton = null!;
     private Control _mapModal = null!;
     private Button _closeMapButton = null!;
@@ -194,6 +201,14 @@ public partial class Hud : CanvasLayer
 
         _mapButton.Pressed += OpenMapModal;
         _nextStageButton.Pressed += SelectStage01;
+        _skillButton.Theme = new Theme { DefaultFont = GD.Load<Font>("res://scenes/ui/InterfaceBold.tres"), DefaultFontSize = 18 };
+        _skillButton.AddThemeStyleboxOverride("normal", _autoHuntButton.GetThemeStylebox("normal"));
+        _skillButton.AddThemeStyleboxOverride("hover", _autoHuntButton.GetThemeStylebox("hover"));
+        _skillButton.AddThemeStyleboxOverride("disabled", _autoHuntButton.GetThemeStylebox("normal"));
+        _skillButton.AddThemeColorOverride("font_disabled_color", new Color("b7cce7"));
+        _skillButton.Pressed += UseSkill;
+        AddChild(_skillButton);
+        MoveChild(_skillButton, _autoHuntButton.GetIndex());
         _autoHuntButton.Pressed += ToggleAutoHunt;
         _closeMapButton.Pressed += CloseMapModal;
         _stageTravelButton.Pressed += TravelToSelectedStage;
@@ -225,6 +240,7 @@ public partial class Hud : CanvasLayer
         _portraitButton.Pressed -= OpenProfileModal;
         _mapButton.Pressed -= OpenMapModal;
         _nextStageButton.Pressed -= SelectStage01;
+        _skillButton.Pressed -= UseSkill;
         _autoHuntButton.Pressed -= ToggleAutoHunt;
         _closeMapButton.Pressed -= CloseMapModal;
         _stageTravelButton.Pressed -= TravelToSelectedStage;
@@ -247,6 +263,15 @@ public partial class Hud : CanvasLayer
 
         if (!_mapModal.Visible && !_debugCommandInput.HasFocus() && (_gear.Handle(input) || _collection.Handle(input)))
         {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
+        if (_skillButton.Visible && !_mapModal.Visible && !_skillButton.Disabled
+            && GetViewport().GuiGetFocusOwner() is not LineEdit
+            && input is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Q })
+        {
+            UseSkill();
             GetViewport().SetInputAsHandled();
             return;
         }
@@ -311,6 +336,7 @@ public partial class Hud : CanvasLayer
             RefreshAutoHunt();
             player.HealthChanged += OnHealthChanged;
             player.ManaChanged += OnManaChanged;
+            player.SkillMissed += OnSkillMissed;
             player.ExperienceChanged += OnExperienceChanged;
             player.CombatStatsChanged += OnCombatStatsChanged;
             player.DebugCommandResult += OnDebugCommandResult;
@@ -342,6 +368,44 @@ public partial class Hud : CanvasLayer
         _levelLabel.Text = $"Nv. {level}";
     }
 
+    private void UseSkill()
+    {
+        if (!_profileModal.IsOpen && !_mapModal.Visible && !_debugCommandInput.HasFocus())
+            _boundPlayer?.CastSkill();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!GodotObject.IsInstanceValid(_boundPlayer))
+            return;
+        var hero = _boundPlayer!;
+        _skillButton.Visible = hero.CanAct && hero.MapId != WorldMaps.KameHouse;
+        bool wasMissing = _missFeedback > 0;
+        _missFeedback = System.Math.Max(0, _missFeedback - delta);
+        if (_skillButton.Visible && (_lastSkillTick != hero.SkillTicks || (wasMissing && _missFeedback == 0)))
+            RefreshSkill();
+    }
+
+    private void OnSkillMissed()
+    {
+        _missFeedback = 1.1;
+        RefreshSkill();
+    }
+
+    private void RefreshSkill()
+    {
+        if (_boundPlayer is not { } hero || !GodotObject.IsInstanceValid(hero))
+            return;
+        var skill = hero.ActiveCharacterDefinition.Skill;
+        _lastSkillTick = hero.SkillTicks;
+        _skillButton.Disabled = hero.CurrentMana < skill.Cost || hero.SkillTicks > 0;
+        string state = hero.SkillTicks > 0 ? $"Recarga {hero.SkillTicks / 10f:0.0} s"
+            : hero.CurrentMana < skill.Cost ? "Ki insuficiente" : _missFeedback > 0 ? "Sem alvo ao alcance" : "Pronta";
+        _skillButton.Text = $"[Q]  {skill.Name}   •   {skill.Cost} Ki\n{state}";
+        _skillButton.TooltipText = $"{skill.Description}   Recarga de {skill.Cooldown:0} s.";
+        _skillButton.AddThemeColorOverride("font_color", new Color(skill.Tint));
+    }
+
     private void ToggleAutoHunt() => _boundPlayer?.ToggleAutoHunt();
 
     private void RefreshAutoHunt()
@@ -358,6 +422,9 @@ public partial class Hud : CanvasLayer
 
     private void UnbindPlayer()
     {
+        _skillButton.Visible = false;
+        _missFeedback = 0;
+        _lastSkillTick = -1;
         _autoHuntButton.Visible = false;
         if (!GodotObject.IsInstanceValid(_boundPlayer))
         {
@@ -374,6 +441,7 @@ public partial class Hud : CanvasLayer
         _boundPlayer.ProgressionChanged -= OnProgressionChanged;
         _boundPlayer.HealthChanged -= OnHealthChanged;
         _boundPlayer.ManaChanged -= OnManaChanged;
+        _boundPlayer.SkillMissed -= OnSkillMissed;
         _boundPlayer.ExperienceChanged -= OnExperienceChanged;
         _boundPlayer.CombatStatsChanged -= OnCombatStatsChanged;
         _boundPlayer.DebugCommandResult -= OnDebugCommandResult;
@@ -396,6 +464,7 @@ public partial class Hud : CanvasLayer
 
     private void OnManaChanged(int current, int maximum)
     {
+        RefreshSkill();
         _manaBar.MaxValue = Mathf.Max(maximum, 1);
         _manaBar.Value = current;
         _manaLabel.Text = $"KI {current:N0} / {maximum:N0}";
@@ -415,7 +484,10 @@ public partial class Hud : CanvasLayer
         long kiAttack)
     {
         if (GodotObject.IsInstanceValid(_boundPlayer))
+        {
             LoadPortrait(_boundPlayer!.ActiveCharacterDefinition);
+            RefreshSkill();
+        }
     }
 
     private void LoadPortrait(CharacterDefinition definition)

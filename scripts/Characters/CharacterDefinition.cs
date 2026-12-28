@@ -4,6 +4,7 @@ public enum FighterRarity { Common, Uncommon, Rare, Epic, Legendary }
 
 public sealed class CharacterDefinition
 {
+    public FighterSkill Skill { get; }
     public FighterRarity Rarity { get; }
     public string Style { get; }
     public int PortraitIndex { get; }
@@ -33,7 +34,8 @@ public sealed class CharacterDefinition
         string style = "",
         int portraitIndex = 0,
         string region = "",
-        string story = "")
+        string story = "",
+        FighterSkill? skill = null)
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException("Id do personagem é obrigatório.", nameof(id));
@@ -56,6 +58,7 @@ public sealed class CharacterDefinition
                 nameof(portraitTexturePath));
         }
 
+        Skill = skill ?? new("Pulso de Ki", SkillPattern.Pulse, 20, 4, 200, 1m, "66dfff", "Explode perto do usuário.");
         Rarity = rarity;
         Style = style;
         PortraitIndex = portraitIndex;

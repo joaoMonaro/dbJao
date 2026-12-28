@@ -187,7 +187,21 @@ public partial class Player : CharacterBody2D, IDamageable
     }
 
     public int CurrentHealth => _health?.CurrentHealth ?? MaxHealth;
-    public int CurrentMana { get; private set; }
+    private int _mana;
+
+    [Export]
+    public int CurrentMana
+    {
+        get => _mana;
+        private set
+        {
+            int updated = Mathf.Clamp(value, 0, MaxMana);
+            if (updated == _mana)
+                return;
+            _mana = updated;
+            EmitSignal(SignalName.ManaChanged, _mana, MaxMana);
+        }
+    }
     public long CurrentExperience => Progression.FromTotalXp(TotalXp).XpIntoLevel;
     public long MaxExperience => Progression.FromTotalXp(TotalXp).XpRequiredForNextLevel;
     public CombatStats CurrentCombatStats => _combatStats;
@@ -273,7 +287,8 @@ public partial class Player : CharacterBody2D, IDamageable
             GD.PushError($"[CLIENT][INTERPOLATION] Componente ausente: {GetPath()}");
         }
 
-        CurrentMana = Mathf.Max(MaxMana, 0);
+        if (NetworkManager.RunningAsServer || !Multiplayer.HasMultiplayerPeer() || Multiplayer.IsServer())
+            CurrentMana = Mathf.Max(MaxMana, 0);
 
         _health.HealthChanged += OnComponentHealthChanged;
         _health.StateChanged += OnHealthStateChanged;
@@ -328,6 +343,7 @@ public partial class Player : CharacterBody2D, IDamageable
         if (NetworkManager.RunningAsServer)
         {
             ProcessAuthoritativeTimers(frameDelta);
+            TickSkill(frameDelta);
             ProcessAuthoritativeMovement(frameDelta);
             return;
         }
@@ -639,8 +655,9 @@ public partial class Player : CharacterBody2D, IDamageable
 
     private void CaptureAndSendAttack()
     {
-        if (!InventoryOpen && GetViewport().GuiGetFocusOwner() is not LineEdit
-            && Input.IsActionJustPressed("attack"))
+        if (InventoryOpen || GetViewport().GuiGetFocusOwner() is LineEdit)
+            return;
+        if (Input.IsActionJustPressed("attack"))
             RpcId(NetworkConstants.ServerPeerId, MethodName.RequestAttack);
     }
 
@@ -966,20 +983,24 @@ public partial class Player : CharacterBody2D, IDamageable
             return false;
         }
 
-        // A Ki specialist channels the basic hit through the magic attribute.
-        long attack = ActiveCharacterDefinition.KiAttackMultiplier > ActiveCharacterDefinition.AttackMultiplier
-            ? CurrentCombatStats.KiAttack : CurrentCombatStats.Attack;
+        return ApplyStrike(target, CurrentCombatStats.Attack, target.Defense,
+            attackMultiplier * target.IncomingPhysicalMultiplier, out damage);
+    }
+
+    private bool ApplyStrike(NpcBase target, long attack, long defense, decimal attackMultiplier, out long damage)
+    {
+        damage = 0;
         try
         {
             damage = PhysicalDamageCalculator.Calculate(
                 attack,
-                target.Defense,
-                attackMultiplier * target.IncomingPhysicalMultiplier);
+                defense,
+                attackMultiplier);
         }
         catch (ArgumentOutOfRangeException exception)
         {
             GD.PushError(
-                $"[SERVER][COMBAT] Stats físicos inválidos no ataque de {CharacterId}: "
+                $"[SERVER][COMBAT] Atributos inválidos no ataque de {CharacterId}: "
                 + exception.Message);
             return false;
         }
@@ -987,7 +1008,7 @@ public partial class Player : CharacterBody2D, IDamageable
 #if DEBUG
         GD.Print(
             $"[COMBAT] Atacante {CharacterId} | Attack: {attack} | "
-            + $"Defense do alvo: {target.Defense} | Multiplicador: {attackMultiplier} | "
+            + $"Defense do alvo: {defense} | Multiplicador: {attackMultiplier} | "
             + $"Dano: {damage}");
 #endif
 
@@ -1113,6 +1134,7 @@ public partial class Player : CharacterBody2D, IDamageable
 
     private void OnDied()
     {
+        _kiRegenTimer = 0;
         IsAutoHunting = false;
         _serverInputDirection = Vector2.Zero;
         Velocity = Vector2.Zero;

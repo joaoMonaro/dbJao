@@ -107,6 +107,8 @@ public partial class Player
 
         Vector2 offset = _huntTarget!.GlobalPosition - GlobalPosition;
         Vector2 facing = offset.X < 0 ? Vector2.Left : Vector2.Right;
+        if (TryCastSkill(_huntTarget))
+            return Vector2.Zero;
         if (CanReachWithPunch(offset, facing))
         {
             FacingDirection = facing;

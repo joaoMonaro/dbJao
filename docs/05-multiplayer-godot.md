@@ -151,6 +151,28 @@ mesmo snapshot de persistência do personagem e é replicado pelo
 `MultiplayerSynchronizer`. O sinal `BattlePowerChanged` atualiza o HUD do jogador
 local. Sincronização, reconexão e eventos de apresentação não concedem poder.
 
+### Magias e caça automática
+
+**Q** ou o botão no HUD solicita a magia do lutador atual. Na ficha da Bulma,
+confira o nome, o efeito, o custo de Ki e o tempo de recarga. O soco usa Ataque
+e a magia usa Ataque mágico (`KiAttack`). A barra de Ki tem 100 pontos por padrão
+e recupera 5 por segundo enquanto o jogador está vivo. A troca na coleção mantém
+o Ki e a recarga da sessão. Uma sessão nova começa com a barra cheia.
+
+O RPC `RequestSkill` recebe apenas a intenção. O servidor valida o dono do peer,
+a posição oficial, a sala, o estado da ação, a recarga e os alvos vivos no alcance.
+A mira prioriza o inimigo mais próximo da mesma faixa nas fases com profundidade.
+O Disparo do Radar também alcança faixas vizinhas. A magia só consome Ki após o
+primeiro impacto aceito. Os golpes adicionais respeitam o limite da técnica, a
+sala e a participação na luta. A caça automática usa a magia disponível contra
+monstros comuns e mantém o ataque básico durante a recarga. Chefes exigem uso manual.
+
+A ficha de cada forma fica em `scripts/Characters/CharacterRegistry.cs`. Adicione
+uma técnica com custo, recarga, distância, multiplicador de dano, cor e padrão.
+O servidor seleciona as vítimas e envia apenas os impactos para os efeitos visuais.
+`SkillIntegrationTest` verifica as oito técnicas. O teste da fase Bear Thief valida
+também o consumo de Ki na caça automática.
+
 ### Personagem jogável ativo e atributos derivados
 
 `scripts/Characters/CharacterRegistry.cs` é a fonte central das definições jogáveis.
@@ -182,7 +204,7 @@ vida aumenta, o componente preserva a quantidade de HP que estava faltando.
 a mesma definição e exibe os detalhes no modal de perfil. O BattlePower permanece no
 Player e não é copiado para a definição.
 
-O HUD permanente mostra somente o portrait clicável e as barras de HP, Ki e XP. O
+O HUD mostra o retrato, HP, Ki, XP e a técnica ativa nas áreas de combate. O
 portrait vem de `CharacterDefinition.PortraitTexturePath`; sua moldura usa estilos
 separados para normal, hover e pressionado, permitindo trocar a aparência futuramente.
 O clique abre `PlayerProfileModal.tscn`, uma camada de UI centralizada que não pausa a

@@ -20,6 +20,12 @@ Selecione **Jogar com** perto da Bulma para usar um lutador coletado. O servidor
 os pontos de vida faltantes e impede trocas que deixariam a vida em zero.
 A troca é salva imediatamente e replicada aos demais jogadores.
 
+## Magia exclusiva
+
+Selecione uma carta para conferir sua técnica, custo e tempo de recarga. As fichas
+mostram o ataque mágico com os bônus do save. Na luta, use **Q** ou o botão da
+magia. Detalhes de alcance e execução em [combate](05-multiplayer-godot.md#magias-e-caça-automática).
+
 ## Balanceamento e formas
 
 `scripts/Characters/CharacterRegistry.cs` define o elenco. Atributos recebem

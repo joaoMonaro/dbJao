@@ -9,6 +9,7 @@ public partial class CollectionModal : ColorRect
     private Player? _hero;
     private readonly HashSet<string> _owned = new();
     private readonly Button _choose = ActionButton("Jogar com este lutador");
+    private readonly Label _ability = TextLabel(18, "ffffff");
     private readonly Label _power = TextLabel(21, "ffcd60");
     private readonly Label _rarity = TextLabel(21, "ffcd60");
     private readonly Label[] _values = new Label[4];
@@ -20,7 +21,7 @@ public partial class CollectionModal : ColorRect
     private readonly Label _place = TextLabel(19, "74dedd");
     private readonly Label _story = TextLabel(17, "d1e1f5");
     private readonly Label _state = TextLabel(20, "ffffff");
-    private readonly TextureRect _portrait = Portrait(155);
+    private readonly TextureRect _portrait = Portrait(130);
     private readonly GridContainer _grid = new() { Columns = 4 };
     private readonly Button[] _filters = new Button[3];
     private readonly List<(int Index, Button Card)> _shown = new();
@@ -74,7 +75,7 @@ public partial class CollectionModal : ColorRect
         gallery.AddChild(_grid);
         _grid.AddThemeConstantOverride("h_separation", 12);
         _grid.AddThemeConstantOverride("v_separation", 12);
-        var detail = new PanelContainer { CustomMinimumSize = new Vector2(460, 640) };
+        var detail = new PanelContainer { CustomMinimumSize = new Vector2(478, 692) };
         detail.AddThemeStyleboxOverride("panel", Box("192e4a", "345376", 22));
         body.AddChild(detail);
         var info = new VBoxContainer();
@@ -109,6 +110,8 @@ public partial class CollectionModal : ColorRect
             table.AddChild(_values[i]);
             label.Text = attributes[i];
         }
+        _ability.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        info.AddChild(_ability);
         info.AddChild(_state);
         info.AddChild(_choose);
         _choose.Pressed += () =>
@@ -215,6 +218,8 @@ public partial class CollectionModal : ColorRect
                 continue;
             int index = i;
             var card = new Button { CustomMinimumSize = new Vector2(200, 246) };
+            var ability = Roster[i].Skill;
+            card.TooltipText = $"{ability.Name}   •   {ability.Cost} Ki   •   {ability.Cooldown:0} s\n{ability.Description}";
             card.Pressed += () => Select(index);
             _grid.AddChild(card);
             _shown.Add((index, card));
@@ -303,6 +308,9 @@ public partial class CollectionModal : ColorRect
         Stat(1, entry.DefenseMultiplier, stats.Defense);
         Stat(2, entry.MaxHealthMultiplier, stats.MaxHealth);
         Stat(3, entry.KiAttackMultiplier, stats.KiAttack);
+        var skill = entry.Skill;
+        _ability.Text = $"{skill.Name}   •   {skill.Cost} Ki   •   {skill.Cooldown:0} s\n{skill.Description}";
+        _ability.AddThemeColorOverride("font_color", new Color(skill.Tint));
         bool active = _hero.ActiveCharacterId == entry.Id;
         _choose.Disabled = !Owned(entry) || active || _saving;
         _choose.Text = active ? "Em campo" : Owned(entry) ? "Jogar com " + entry.Name : "Ainda não coletado";

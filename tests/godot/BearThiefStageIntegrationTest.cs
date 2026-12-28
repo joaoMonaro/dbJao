@@ -324,6 +324,7 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
         }
 
         long before = _playerA.TotalXp;
+        int beforeKi = _playerA.CurrentMana;
         _playerA.SetServerAutoHunt(true);
         Assert(_playerA.IsAutoHunting && !_playerB.IsAutoHunting, "Caça não é individual.");
         bool approachedLeft = false;
@@ -333,6 +334,7 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
             approachedLeft |= _playerA.GlobalPosition.X < start.X - 30
                 && _playerA.GlobalPosition.Y < start.Y - 10;
         }
+        Assert(_playerA.CurrentMana < beforeKi, "A caça não usou a magia do lutador.");
         Assert(approachedLeft && _playerA.TotalXp >= before + 50
             && _playerA.GlobalPosition.X > start.X && _playerA.MapId == WorldMaps.BearThief01,
             "Caça não atravessou a pista, virou ou escolheu outro lobo após o abate.");
