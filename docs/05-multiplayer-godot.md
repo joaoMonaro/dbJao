@@ -94,7 +94,7 @@ Quando o jogador morre, o servidor aguarda o tempo de respawn, restaura a vida e
 define `MapId` e posição para o ponto de chegada oficial de `kame_house`, que é o
 spawn global. O cliente apenas recebe esse estado replicado.
 
-O botão lateral `Fases` abre um seletor narrativo horizontal para o arco A Busca
+O radar e o atalho **M** abrem um seletor narrativo horizontal para o arco A Busca
 pelas Esferas. Um marcador `Kame House` aparece isolado no início da trilha como
 ponto de partida e destino de retorno; ele não recebe número de fase nem conector
 com a progressão de bosses. A Fase 01, Bear Thief, envia o jogador somente para
@@ -203,6 +203,12 @@ vida aumenta, o componente preserva a quantidade de HP que estava faltando.
 `ActiveCharacterId` é replicado pelo `MultiplayerSynchronizer`; cada cliente resolve
 a mesma definição e exibe os detalhes no modal de perfil. O BattlePower permanece no
 Player e não é copiado para a definição.
+
+O perfil, a mochila e as fases compartilham molduras, títulos e botões de
+`ModalArt`. A mochila destaca o equipamento em uso com a faixa EQUIPADO.
+O seletor reaproveita o sprite de cada chefe no marcador e na prévia da fase.
+`StagePreview` usa o cenário quando disponível e centraliza a arte dos chefes
+das fases futuras. A seleção é local até o jogador confirmar a viagem.
 
 O HUD usa o retrato do lutador ativo, o nível, HP e Ki no canto superior.
 O retrato ou **P** abre o perfil. O radar mostra posições replicadas da área

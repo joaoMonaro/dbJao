@@ -1,4 +1,5 @@
 using Godot;
+using static HudArt;
 using System;
 
 public partial class PlayerProfileModal : Control
@@ -67,6 +68,7 @@ public partial class PlayerProfileModal : Control
         _experienceLabel = GetNode<Label>(
             "ProfilePanel/MarginContainer/Content/ExperienceBar/Label");
 
+        StyleProfile();
         _closeButton.Pressed += Close;
         Visible = false;
     }
@@ -191,6 +193,51 @@ public partial class PlayerProfileModal : Control
         LoadPortrait(definition);
     }
 
+    private void StyleProfile()
+    {
+        var panel = GetNode<PanelContainer>("ProfilePanel");
+        var content = panel.GetNode<VBoxContainer>("MarginContainer/Content");
+        ModalArt.Frame(panel);
+        content.AddThemeConstantOverride("separation", 14);
+        ModalArt.Heading(content.GetNode<HBoxContainer>("Header"), Sphere);
+        ModalArt.ButtonStyle(_closeButton);
+        _closeButton.CustomMinimumSize = new Vector2(52, 48);
+        ModalArt.Text(_characterName, Colors.White, 34);
+        ModalArt.Text(content.GetNode<Label>("Header/Identity/ActiveLabel"), Gold, 16);
+        var frame = content.GetNode<PanelContainer>("Overview/PortraitFrame");
+        ModalArt.Showcase(frame, true);
+        frame.AddThemeStyleboxOverride("panel", ModalArt.Box(Colors.Transparent, Colors.Transparent, 10, 0));
+        _portrait.TextureFilter = TextureFilterEnum.Linear;
+        ModalArt.Text(_battlePowerValue, Gold, 42);
+        ModalArt.Text(_levelValue, Paper, 20);
+        ModalArt.Text(_resetValue, ModalArt.Blue, 20);
+        var grid = content.GetNode<GridContainer>("Attributes");
+        grid.AddThemeConstantOverride("v_separation", 10);
+        for (int i = 0; i < grid.GetChildCount(); i++)
+        {
+            var label = grid.GetChild<Label>(i);
+            Color color = (i % 4) switch { 1 => Gold, 2 => ModalArt.Blue, _ => Colors.White };
+            ModalArt.Text(label, i < 4 ? Paper : color, i < 4 ? 16 : 19);
+        }
+        grid.Draw += () =>
+        {
+            for (int i = 0; i < grid.GetChildCount(); i += 4)
+            {
+                var label = grid.GetChild<Label>(i);
+                var row = new Rect2(-6, label.Position.Y-3, grid.Size.X+12, label.Size.Y+6);
+                grid.DrawRect(row, i == 0 ? Ink : i % 8 == 0 ? new Color("20385b") : new Color("192f50"));
+                grid.DrawRect(new Rect2(row.Position, new Vector2(3, row.Size.Y)), i == 0 ? Gold : Orange);
+            }
+        };
+        ModalArt.Text(content.GetNode<Label>("AttributesTitle"), Gold, 18);
+        ModalArt.Text(content.GetNode<Label>("ExperienceTitle"), Gold, 17);
+        _experienceBar.AddThemeStyleboxOverride("background", ModalArt.Box(Ink, Orange, 0, 2));
+        _experienceBar.AddThemeStyleboxOverride("fill", ModalArt.Box(Orange, Gold, 0, 2));
+        ModalArt.Text(_experienceLabel, Colors.White, 17);
+        _experienceLabel.AddThemeColorOverride("font_outline_color", Ink);
+        _experienceLabel.AddThemeConstantOverride("outline_size", 5);
+    }
+
     private void LoadPortrait(CharacterDefinition definition)
     {
         if (_portraitCharacterId == definition.Id && _portrait.Texture is not null)
@@ -206,7 +253,8 @@ public partial class PlayerProfileModal : Control
             return;
         }
 
-        _portrait.Texture = FighterPortrait.Load(definition);
+        _portrait.Texture = definition.Id == CharacterRegistry.DefaultCharacterId
+            ? Icon(Face) : FighterPortrait.Load(definition);
     }
 
     private void OnPlayerExiting()

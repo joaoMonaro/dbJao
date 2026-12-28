@@ -123,6 +123,7 @@ public partial class HudProfileIntegrationTest : Node
             });
             Assert(!modal.Visible, "Tecla Esc não fechou o modal.");
 
+            ValidateBag();
             ValidateCollection();
             ValidateStageSelector();
 
@@ -139,6 +140,21 @@ public partial class HudProfileIntegrationTest : Node
     private Label ProfileLabel(string relativePath) =>
         _hud.GetNode<Label>(
             $"PlayerProfileModal/ProfilePanel/MarginContainer/Content/{relativePath}");
+
+    private void ValidateBag()
+    {
+        EquipmentModal bag = _hud.GetChildren().OfType<EquipmentModal>().Single();
+        bag.Show();
+        _player.EmitSignal(Player.SignalName.InventoryReply, (int)GearAction.OpenBag, "", true);
+        var icons = bag.FindChildren("*", "TextureRect", true, false).OfType<TextureRect>()
+            .Where(icon => icon.Texture is AtlasTexture atlas && atlas.Region.Size.X == 724).ToArray();
+        Assert(icons.Length == InventoryState.Catalog.Count && icons.All(icon => icon.IsVisibleInTree()),
+            "Ilustrações da mochila ausentes.");
+        Assert(bag.FindChildren("*", "Label", true, false).OfType<Label>()
+            .Any(label => label.Text == InventoryState.Catalog[0].Bonus), "Bônus da luva ausente.");
+        bag.Handle(new InputEventKey { Keycode = Key.Escape, Pressed = true });
+        Assert(!bag.Visible, "Esc não fechou a mochila.");
+    }
 
     private void ValidateCollection()
     {
@@ -215,6 +231,8 @@ public partial class HudProfileIntegrationTest : Node
         };
         foreach ((string nodeName, string displayName) in expectedStages)
         {
+            Assert(_hud.GetNode<Button>($"{track}/{nodeName}/Marker").AccessibilityName == displayName,
+                $"Marcador sem identificação: {displayName}.");
             Assert(_hud.GetNode<Label>($"{track}/{nodeName}/Name").Text == displayName,
                 $"Destino {nodeName} não apresentou o nome esperado.");
         }

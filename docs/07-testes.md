@@ -142,6 +142,7 @@ O teste `tests/godot/HudProfileIntegrationTest.tscn` valida o portrait configur�
 o nível junto ao retrato e as barras permanentes de HP/Ki/XP, ausência de stats detalhados no HUD, abertura pelo
 portrait, atualização do modal por signals, quatro multiplicadores, fechamento por X
 e Esc e ausência de pausa na árvore. Ele também cobre o spawn isolado da Kame House,
+os ícones e bônus da mochila, fechamento com Esc, a identificação dos marcadores,
 a abertura das fases pelo radar e pelo botão do mapa, o seletor horizontal de cinco fases, conteúdo narrativo, estados
 atual/disponível/bloqueada, destaque do final da saga e garante que selecionar um
 destino não inicia a viagem.

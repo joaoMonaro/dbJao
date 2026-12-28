@@ -1,4 +1,5 @@
 using Godot;
+using static HudArt;
 
 public partial class EquipmentModal : ColorRect
 {
@@ -7,42 +8,47 @@ public partial class EquipmentModal : ColorRect
     private bool _busy;
     private readonly Label _title = Caption(36, "ffffff");
     private readonly Label _wallet = Caption(26, "ffcd60");
-    private readonly Label _note = Caption(20, "bad3e9");
+    private readonly Label _note = Caption(19, "bad3e9");
     private readonly HBoxContainer _cards = new();
     private readonly Button _switch = new();
 
     public override void _Ready()
     {
         Hide();
-        Color = new Color("041025cf");
+        Color = new Color("040a19af");
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        Theme = new Theme { DefaultFont = GD.Load<Font>("res://scenes/ui/InterfaceBold.tres") };
+        Theme = new Theme { DefaultFont = Bold };
         var center = new CenterContainer();
         AddChild(center);
         center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var panel = new PanelContainer();
-        panel.AddThemeStyleboxOverride("panel", Box("101e35", "476181", 30));
+        ModalArt.Frame(panel, 25);
         center.AddChild(panel);
         var content = new VBoxContainer();
-        content.AddThemeConstantOverride("separation", 22);
+        content.AddThemeConstantOverride("separation", 27);
         panel.AddChild(content);
         var header = new HBoxContainer();
         content.AddChild(header);
+        ModalArt.Heading(header, Bag);
+        ModalArt.Text(_title, Paper, 36);
+        ModalArt.Text(_wallet, Gold, 24);
         _title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         header.AddChild(_title);
         header.AddChild(_wallet);
         var close = new Button { Text = "Fechar   [Esc]" };
-        StyleButton(close, "304461");
+        ModalArt.ButtonStyle(close, true);
         close.Pressed += Close;
         header.AddChild(close);
-        header.AddThemeConstantOverride("separation", 26);
+
         content.AddChild(_cards);
         _cards.AddThemeConstantOverride("separation", 16);
         var footer = new HBoxContainer();
         content.AddChild(footer);
         _note.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _note.CustomMinimumSize = new Vector2(560, 0);
         footer.AddChild(_note);
-        StyleButton(_switch, "304461");
+        ModalArt.ButtonStyle(_switch, true);
         _switch.Pressed += () => Open(!_shop);
         footer.AddChild(_switch);
     }
@@ -53,26 +59,6 @@ public partial class EquipmentModal : ColorRect
         label.AddThemeFontSizeOverride("font_size", size);
         label.AddThemeColorOverride("font_color", new Color(color));
         return label;
-    }
-
-    private static StyleBoxFlat Box(string fill, string border, int padding)
-    {
-        var box = new StyleBoxFlat { BgColor = new Color(fill), BorderColor = new Color(border) };
-        box.SetCornerRadiusAll(14);
-        box.SetBorderWidthAll(2);
-        box.SetContentMarginAll(padding);
-        return box;
-    }
-
-    private static void StyleButton(Button button, string color)
-    {
-        button.CustomMinimumSize = new Vector2(164, 50);
-        button.AddThemeFontSizeOverride("font_size", 19);
-        button.AddThemeStyleboxOverride("normal", Box(color, color, 10));
-        button.AddThemeStyleboxOverride("hover", Box(color, "ffffff", 10));
-        button.AddThemeStyleboxOverride("pressed", Box("152740", "ffcd60", 10));
-        button.AddThemeStyleboxOverride("disabled", Box("13243c", "314766", 10));
-        button.AddThemeColorOverride("font_disabled_color", new Color("aabed5"));
     }
 
     public void Bind(Player? hero)
@@ -195,13 +181,15 @@ public partial class EquipmentModal : ColorRect
         {
             bool owned = bag.Owns(item);
             bool worn = bag.Wears(item);
-            var card = new PanelContainer { CustomMinimumSize = new Vector2(288, 344) };
-            card.AddThemeStyleboxOverride("panel", Box("1c304c", worn ? "58dfc2" : "324966", 20));
+            var card = new PanelContainer { CustomMinimumSize = new Vector2(308, 382) };
+            card.AddThemeStyleboxOverride("panel", ModalArt.Box(worn ? new Color("372237") : new Color("0d1931"), worn ? Gold : new Color("385780"), 20, 4));
             _cards.AddChild(card);
             var stack = new VBoxContainer();
             stack.AddThemeConstantOverride("separation", 10);
             card.AddChild(stack);
-            var state = Caption(17, worn ? "58dfc2" : "ffcd60");
+            var state = new Label();
+            ModalArt.Text(state, worn ? Gold : owned ? ModalArt.Blue : Paper, 18);
+            state.HorizontalAlignment = HorizontalAlignment.Center;
             state.Text = worn ? "EQUIPADO" : owned ? "NA MOCHILA" : _shop ? $"{item.Price} Zeni" : "ESPAÇO LIVRE";
             stack.AddChild(state);
             var icon = new TextureRect
@@ -214,20 +202,28 @@ public partial class EquipmentModal : ColorRect
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
                 SizeFlagsVertical = SizeFlags.ExpandFill,
-                Modulate = !_shop && !owned ? new Color(1, 1, 1, .28f) : Colors.White,
+                Modulate = !_shop && !owned ? new Color(.93f, .94f, 1, .9f) : Colors.White,
             };
-            stack.AddChild(icon);
-            var name = Caption(23, "ffffff");
+            var display = new Control { SizeFlagsVertical = SizeFlags.ExpandFill };
+            ModalArt.Showcase(display, worn);
+            stack.AddChild(display);
+            display.AddChild(icon);
+            icon.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            var name = new Label();
+            ModalArt.Text(name, Colors.White, 24);
+            name.HorizontalAlignment = HorizontalAlignment.Center;
             name.Text = item.Name;
             stack.AddChild(name);
-            var bonus = Caption(19, "91d9ff");
+            var bonus = new Label();
+            ModalArt.Text(bonus, ModalArt.Blue, 20);
+            bonus.HorizontalAlignment = HorizontalAlignment.Center;
             bonus.Text = item.Bonus;
             stack.AddChild(bonus);
             GearAction action = !owned ? GearAction.Buy : worn ? GearAction.Remove : GearAction.Equip;
             var button = new Button { Disabled = _busy || (!owned && (!_shop || bag.Zeni < item.Price)) };
             button.Text = owned ? worn ? "Retirar" : "Equipar" : !_shop ? "Na loja do Kame"
                 : bag.Zeni < item.Price ? $"Faltam {item.Price - bag.Zeni} Zeni" : "Comprar";
-            StyleButton(button, owned ? "146859" : "ae4b1b");
+            ModalArt.ButtonStyle(button, worn);
             button.Pressed += () => Request(action, item.Id);
             stack.AddChild(button);
         }

@@ -1,4 +1,5 @@
 using Godot;
+using static HudArt;
 
 public partial class Hud : CanvasLayer
 {
@@ -8,6 +9,8 @@ public partial class Hud : CanvasLayer
         string Description,
         string BossName,
         string? MapId,
+        string? Landscape,
+        string? EnemyArt,
         bool IsSpawn = false);
 
     private static readonly StagePresentation[] Stages =
@@ -15,47 +18,47 @@ public partial class Hud : CanvasLayer
         new(
             "ILHA KAME",
             "O Ponto de Partida",
-            "A jornada começa na ilha do Mestre Kame.\n\n"
+            "A jornada começa na ilha do Mestre Kame.\n"
                 + "Use este local como ponto de encontro, preparação e retorno antes de partir para as fases.",
             "BEAR THIEF",
-            WorldMaps.KameHouse,
+            WorldMaps.KameHouse, "kame_house", null,
             IsSpawn: true),
         new(
             "BEAR THIEF",
             "O Ladrão da Estrada",
-            "A jornada de Goku começa a ficar perigosa.\n\n"
-                + "Um enorme ladrão bloqueia o caminho e ataca qualquer viajante que se aproxima.\n\n"
+            "A jornada de Goku começa a ficar perigosa.\n"
+                + "Um enorme ladrão bloqueia o caminho e ataca qualquer viajante que se aproxima.\n"
                 + "Derrote Bear Thief e continue sua aventura.",
             "BEAR THIEF",
-            WorldMaps.BearThief01),
+            WorldMaps.BearThief01, "bear_thief_01", "bear_thief"),
         new(
             "OOLONG",
             "O Terror da Vila",
-            "Uma pequena comunidade vive com medo de uma criatura capaz de assumir diferentes formas.\n\n"
+            "Uma pequena comunidade vive com medo de uma criatura capaz de assumir diferentes formas.\n"
                 + "Saia da faixa da investida e ataque quando Oolong voltar à forma normal.",
             "OOLONG",
-            WorldMaps.Oolong01),
+            WorldMaps.Oolong01, "oolong_village", "oolong"),
         new(
             "YAMCHA",
             "O Bandido do Deserto",
-            "No caminho pelas terras áridas, Goku encontra um adversário muito mais habilidoso.\n\n"
+            "No caminho pelas terras áridas, Goku encontra um adversário muito mais habilidoso.\n"
                 + "Yamcha domina o deserto e não pretende deixar os viajantes passarem facilmente.",
             "YAMCHA",
-            null),
+            null, null, "yamcha"),
         new(
             "MONSTER CARROT",
             "A Gangue dos Coelhos",
-            "Uma gangue peculiar domina a região e todos parecem temer seu líder.\n\n"
+            "Uma gangue peculiar domina a região e todos parecem temer seu líder.\n"
                 + "Atravesse seus capangas e enfrente Monster Carrot.",
             "MONSTER CARROT",
-            null),
+            null, null, "monster_carrot"),
         new(
             "IMPERADOR PILAF",
             "O Castelo de Pilaf",
-            "A busca pelas Esferas do Dragão leva Goku ao esconderijo do Imperador Pilaf.\n\n"
+            "A busca pelas Esferas do Dragão leva Goku ao esconderijo do Imperador Pilaf.\n"
                 + "Supere seus servos e avance pelo castelo até o confronto final desta jornada.",
             "IMPERADOR PILAF",
-            null),
+            null, null, "pilaf"),
     ];
 
     [Export] public StringName PlayerGroup { get; set; } = new("player");
@@ -78,6 +81,8 @@ public partial class Hud : CanvasLayer
     private Button _stageTravelButton = null!;
     private Button _kameHouseButton = null!;
     private Button _lockedActionButton = null!;
+    private readonly StagePreview _preview = new();
+    private readonly Texture2D?[] _stageArt = new Texture2D?[Stages.Length];
     private Button[] _stageButtons = [];
     private Label[] _stageStateLabels = [];
     private Label[] _stageSelectionLabels = [];
@@ -163,6 +168,7 @@ public partial class Hud : CanvasLayer
         _phaseEncounterLabel = GetNode<Label>($"{detail}/Footer/BossInfo/Label");
         _phaseBossName = GetNode<Label>($"{detail}/Footer/BossInfo/BossName");
         _phaseStatus = GetNode<Label>($"{detail}/Footer/StatusInfo/Status");
+        StyleMap();
         _debugCommandsToggle = GetNode<Button>("DebugCommandsToggle");
         _debugCommandsPanel = GetNode<PanelContainer>("DebugCommands");
         _debugCommandOutput = GetNode<Label>(
@@ -521,6 +527,69 @@ public partial class Hud : CanvasLayer
             _debugCommandInput.ReleaseFocus();
     }
 
+    private void StyleMap()
+    {
+        var panel = _mapModal.GetNode<PanelContainer>("MapPanel");
+        var content = panel.GetNode<VBoxContainer>("MarginContainer/Content");
+        ModalArt.Frame(panel);
+        ModalArt.Heading(content.GetNode<HBoxContainer>("Header"), Map);
+        ModalArt.Text(content.GetNode<Label>("Header/Titles/Title"), Gold, 16);
+        ModalArt.Text(content.GetNode<Label>("Header/Titles/Saga"), Colors.White, 31);
+        ModalArt.ButtonStyle(_closeMapButton);
+        _closeMapButton.CustomMinimumSize = new Vector2(52, 48);
+
+        var detail = content.GetNode<PanelContainer>("DetailPanel");
+        detail.AddThemeStyleboxOverride("panel", ModalArt.Box(new Color("0b1427"), new Color("395e8a"), 0));
+        detail.GetNode<MarginContainer>("Margin").AddThemeConstantOverride("margin_left", 336);
+        detail.AddChild(_preview);
+        _preview.MouseFilter = Control.MouseFilterEnum.Ignore;
+        _preview.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        _preview.CustomMinimumSize = new Vector2(312, 0);
+        ModalArt.Text(_phaseNumberLabel, Gold, 16);
+        ModalArt.Text(_phaseBossTitle, Colors.White, 33);
+        ModalArt.Text(_phaseSubtitle, ModalArt.Blue, 20);
+        _phaseDescription.AddThemeFontSizeOverride("font_size", 19);
+        _phaseDescription.AddThemeConstantOverride("line_spacing", 6);
+        ModalArt.Text(_phaseBossName, Gold, 19);
+        ModalArt.Text(_phaseStatus, Colors.White, 18);
+        foreach (Button button in new[] { _nextStageButton, _stageTravelButton, _kameHouseButton, _lockedActionButton })
+            ModalArt.ButtonStyle(button);
+        for (int i = 0; i < _stageButtons.Length; i++)
+        {
+            var marker = _stageButtons[i];
+            if (Stages[i].EnemyArt is { } enemy)
+                _stageArt[i] = StagePreview.EnemyTexture(enemy);
+            Texture2D icon = _stageArt[i] ?? Icon(Scope);
+            string number = Stages[i].IsSpawn ? "" : marker.Text;
+            Rect2 region = StagePreview.Fit(icon, new Vector2(39, 39), Stages[i].IsSpawn ? 78 : 61);
+            marker.AccessibilityName = Stages[i].Title;
+            marker.Text = "";
+            marker.Draw += () =>
+            {
+                marker.DrawTextureRect(icon, region, false);
+                if (!string.IsNullOrEmpty(number))
+                    Badge(marker, new Rect2(43, 52, 46, 26), number, 14, true);
+            };
+            var stop = marker.GetParent<VBoxContainer>();
+            ModalArt.Text(stop.GetNode<Label>("Name"), Colors.White, 17);
+            ModalArt.Text(stop.GetNode<Label>("State"), Paper, 14);
+            ModalArt.Text(stop.GetNode<Label>("Selection"), Gold, 14);
+            marker.CustomMinimumSize = new Vector2(78, 78);
+            marker.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
+            marker.AddThemeStyleboxOverride("hover", Orb(Paper, Orange));
+            marker.AddThemeStyleboxOverride("pressed", Orb(Orange, Gold));
+        }
+    }
+
+    private static StyleBoxFlat Orb(Color fill, Color edge)
+    {
+        var orb = ModalArt.Box(fill, edge, 0, 5);
+        orb.SetCornerRadiusAll(40);
+        orb.ShadowColor = Ink;
+        orb.ShadowSize = 4;
+        return orb;
+    }
+
     private void OpenMapModal()
     {
         _selectedStageIndex = Mathf.Max(GetCurrentStageIndex(), 0);
@@ -568,15 +637,18 @@ public partial class Hud : CanvasLayer
             _stageStateLabels[index].Text = isLocked
                 ? "BLOQUEADA"
                 : isCurrent ? "ATUAL" : "DISPONÍVEL";
-            _stageStateLabels[index].AddThemeColorOverride("font_color", isLocked
-                ? new Color("aac3df")
-                : isCurrent ? new Color("ffb342") : new Color("b8d7f2"));
-            _stageButtons[index].Modulate = isLocked
-                ? new Color("ccdafa")
-                : isCurrent ? new Color("ffb342") : Colors.White;
+            bool selectedStop = index == _selectedStageIndex;
+            Color status = isLocked ? new Color("a4b5cd") : isCurrent ? Gold : ModalArt.Blue;
+            _stageStateLabels[index].AddThemeColorOverride("font_color", status);
+            var marker = _stageButtons[index];
+            marker.AddThemeStyleboxOverride("normal", Orb(isLocked ? new Color("8799af") : isCurrent ? Gold : ModalArt.Blue,
+                selectedStop ? Orange : Ink));
+            marker.GetParent().GetNode<Label>("Name").AddThemeColorOverride("font_color",
+                selectedStop ? Gold : Colors.White);
         }
 
         StagePresentation selected = Stages[_selectedStageIndex];
+        _preview.Select(selected.Landscape, _stageArt[_selectedStageIndex]);
         bool selectedIsCurrent = _boundPlayer is not null
             && IsSameStageLocation(selected.MapId, _boundPlayer.MapId);
         bool selectedIsLocked = IsLocked(selected);

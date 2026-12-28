@@ -1,6 +1,6 @@
 using Godot;
 
-// Shared ink, lettering and region coordinates for the three in-game HUD components.
+// Shared ink, lettering and region coordinates for the HUD and its dialogs.
 internal static class HudArt
 {
     public const int Face = 0, Scope = 1, Coins = 2, Punch = 3, Ki = 4, Hunt = 5, Bag = 6, Map = 7, Sphere = 8;
@@ -10,7 +10,7 @@ internal static class HudArt
     public static readonly Color Gold = new("ffce54");
     public static readonly Color Steel = new("1c2740");
     private static readonly Texture2D Atlas = GD.Load<Texture2D>("res://assets/hud/martial.png");
-    private static readonly Font Bold = GD.Load<Font>("res://scenes/ui/InterfaceBold.tres");
+    public static readonly Font Bold = GD.Load<Font>("res://scenes/ui/InterfaceBold.tres");
     public static readonly Font Display = new FontVariation
     {
         BaseFont = Bold,
