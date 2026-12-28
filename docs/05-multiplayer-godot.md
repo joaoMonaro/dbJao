@@ -204,9 +204,12 @@ vida aumenta, o componente preserva a quantidade de HP que estava faltando.
 a mesma definição e exibe os detalhes no modal de perfil. O BattlePower permanece no
 Player e não é copiado para a definição.
 
-O HUD mostra o retrato, HP, Ki, XP e a técnica ativa nas áreas de combate. O
-portrait vem de `CharacterDefinition.PortraitTexturePath`; sua moldura usa estilos
-separados para normal, hover e pressionado, permitindo trocar a aparência futuramente.
+O HUD usa o retrato do lutador ativo, o nível, HP e Ki no canto superior.
+O retrato ou **P** abre o perfil. O radar mostra posições replicadas da área
+atual, com inimigos em vermelho e aliados em azul. Clique no radar ou use **M**
+para abrir as fases. Na base ficam XP e os atalhos de ataque (**Ctrl**),
+técnica (**Q**), caça (**H**), mochila (**B**) e fases (**M**). A técnica e
+a caça ficam escurecidas nas áreas onde estão indisponíveis.
 O clique abre `PlayerProfileModal.tscn`, uma camada de UI centralizada que não pausa a
 árvore. O modal mostra Level, Reset, BattlePower, XP, CombatStats, MaxHealth e os
 multiplicadores da definição ativa. HUD e modal reagem aos signals do Player, sem

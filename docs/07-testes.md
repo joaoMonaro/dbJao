@@ -18,7 +18,7 @@ importação de assets e cena principal em Godot headless, quando disponível
 teste headless da integração Sidra → killer → progressão, quando Godot está disponível
 teste headless do feedback visual de dano, quando Godot está disponível
 teste headless dos comandos de debug de XP, quando Godot está disponível
-teste headless do HUD compacto e modal de perfil, quando Godot está disponível
+teste headless do HUD de combate e modal de perfil, quando Godot está disponível
 testes headless das fases Bear Thief e Oolong, quando Godot está disponível
 git diff --check e git diff --cached --check
 ```
@@ -142,7 +142,7 @@ O teste `tests/godot/HudProfileIntegrationTest.tscn` valida o portrait configur�
 o nível junto ao retrato e as barras permanentes de HP/Ki/XP, ausência de stats detalhados no HUD, abertura pelo
 portrait, atualização do modal por signals, quatro multiplicadores, fechamento por X
 e Esc e ausência de pausa na árvore. Ele também cobre o spawn isolado da Kame House,
-o seletor horizontal de cinco fases, conteúdo narrativo, estados
+a abertura das fases pelo radar e pelo botão do mapa, o seletor horizontal de cinco fases, conteúdo narrativo, estados
 atual/disponível/bloqueada, destaque do final da saga e garante que selecionar um
 destino não inicia a viagem.
 

@@ -28,8 +28,10 @@ public partial class HudProfileIntegrationTest : Node
     {
         try
         {
-            const string hudRoot =
-                "PlayerHudMargin/PlayerHudPanel/InnerMargin/Content";
+            const string hudRoot = "Status";
+            var radar = _hud.GetNode<DragonRadar>("Radar");
+            var dock = _hud.GetNode<ActionDock>("Actions");
+            Assert(radar.Visible && dock.Visible && !dock.Attack.Disabled, "HUD local incompleto.");
             Button portraitButton = _hud.GetNode<Button>($"{hudRoot}/PortraitButton");
             TextureRect portrait = _hud.GetNode<TextureRect>(
                 $"{hudRoot}/PortraitButton/Portrait");
@@ -40,7 +42,7 @@ public partial class HudProfileIntegrationTest : Node
 
             Label level = _hud.GetNode<Label>($"{hudRoot}/PortraitButton/Level");
             Assert(level.Text == "Nv. 0", "Nível inicial ausente no retrato.");
-            Button hunt = _hud.GetNode<Button>("AutoHuntButton");
+            Button hunt = _hud.GetNode<Button>("Actions/AutoHuntButton");
             Assert(!hunt.Visible, "Caça visível na Ilha Kame.");
             _player.MapId = WorldMaps.BearThief01;
             Assert(hunt.Visible && hunt.Text.Contains("Iniciar"), "Caça não apareceu na trilha.");
@@ -189,12 +191,12 @@ public partial class HudProfileIntegrationTest : Node
         const string track = $"{modalRoot}/StageScroll/StageTrackCenter/StageTrack";
         const string detail = $"{modalRoot}/DetailPanel/Margin/DetailContent";
 
-        TextureButton phaseButton = _hud.GetNode<TextureButton>("MapButton");
+        TextureButton phaseButton = _hud.GetNode<TextureButton>("Actions/MapButton");
         Control phaseModal = _hud.GetNode<Control>("MapModal");
         Assert(phaseButton.TooltipText == "Fases" && !phaseModal.Visible,
-            "Acesso lateral de fases está inconsistente.");
+            "Atalho de fases inconsistente.");
 
-        phaseButton.EmitSignal(TextureButton.SignalName.Pressed);
+        _hud.GetNode<DragonRadar>("Radar").EmitSignal(TextureButton.SignalName.Pressed);
         Assert(phaseModal.Visible && !GetTree().Paused,
             "Seletor de fases não abriu como camada de UI multiplayer.");
         Assert(_hud.GetNode<Label>($"{modalRoot}/Header/Titles/Title").Text == "FASES"
@@ -269,9 +271,9 @@ public partial class HudProfileIntegrationTest : Node
             && _hud.GetNode<Label>($"{track}/Stage02/State").Text == "DISPONÍVEL",
             "Conclusão de Bear Thief não liberou a viagem para Oolong.");
         _player.MapId = WorldMaps.Oolong02;
-        Assert(_hud.GetNode<Button>("AutoHuntButton").Visible, "Caça não apareceu na vila.");
+        Assert(_hud.GetNode<Button>("Actions/AutoHuntButton").Visible, "Caça não apareceu na vila.");
         _player.MapId = WorldMaps.OolongBoss;
-        Assert(!_hud.GetNode<Button>("AutoHuntButton").Visible, "Caça habilitada na praça.");
+        Assert(!_hud.GetNode<Button>("Actions/AutoHuntButton").Visible, "Caça habilitada na praça.");
         _player.MapId = WorldMaps.KameHouse;
 
         _hud.GetNode<Button>($"{track}/Stage05/Marker").EmitSignal(Button.SignalName.Pressed);

@@ -60,25 +60,16 @@ public partial class Hud : CanvasLayer
 
     [Export] public StringName PlayerGroup { get; set; } = new("player");
 
-    private ProgressBar _healthBar = null!;
-    private ProgressBar _manaBar = null!;
-    private ProgressBar _experienceBar = null!;
-    private Label _experienceLabel = null!;
-    private Label _healthLabel = null!;
-    private Label _manaLabel = null!;
-    private Label _levelLabel = null!;
+    private FighterStatus _status = null!;
+    private ActionDock _actions = null!;
+    private DragonRadar _radar = null!;
     private Button _nextStageButton = null!;
     private Button _portraitButton = null!;
-    private TextureRect _portrait = null!;
     private readonly CollectionModal _collection = new();
     private readonly EquipmentModal _gear = new();
     private PlayerProfileModal _profileModal = null!;
     private TextureButton _mapButton = null!;
-    private readonly Button _skillButton = new()
-    {
-        Name = "SkillButton", Visible = false, FocusMode = Control.FocusModeEnum.None,
-        OffsetLeft = 20, OffsetRight = 406, OffsetTop = 360, OffsetBottom = 426
-    };
+    private Button _skillButton = null!;
     private int _lastSkillTick = -1;
     private double _missFeedback;
     private Button _autoHuntButton = null!;
@@ -102,39 +93,21 @@ public partial class Hud : CanvasLayer
     private Label _debugCommandOutput = null!;
     private LineEdit _debugCommandInput = null!;
     private Player? _boundPlayer;
-    private string _portraitCharacterId = string.Empty;
     private int _selectedStageIndex;
 
     public override void _Ready()
     {
-        _healthBar = GetNode<ProgressBar>(
-            "PlayerHudMargin/PlayerHudPanel/InnerMargin/Content/Bars/HealthBar"
-        );
-        _manaBar = GetNode<ProgressBar>(
-            "PlayerHudMargin/PlayerHudPanel/InnerMargin/Content/Bars/ManaBar"
-        );
-        _experienceBar = GetNode<ProgressBar>(
-            "PlayerHudMargin/PlayerHudPanel/InnerMargin/Content/Bars/ExperienceBar"
-        );
-        _experienceLabel = GetNode<Label>(
-            "PlayerHudMargin/PlayerHudPanel/InnerMargin/Content/Bars/ExperienceBar/Label"
-        );
-        _healthLabel = GetNode<Label>(
-            "PlayerHudMargin/PlayerHudPanel/InnerMargin/Content/Bars/HealthBar/Label"
-        );
-        _manaLabel = GetNode<Label>(
-            "PlayerHudMargin/PlayerHudPanel/InnerMargin/Content/Bars/ManaBar/Label"
-        );
-        _portraitButton = GetNode<Button>(
-            "PlayerHudMargin/PlayerHudPanel/InnerMargin/Content/PortraitButton"
-        );
-        _levelLabel = _portraitButton.GetNode<Label>("Level");
-        _portrait = GetNode<TextureRect>(
-            "PlayerHudMargin/PlayerHudPanel/InnerMargin/Content/PortraitButton/Portrait"
-        );
+        _status = GetNode<FighterStatus>("Status");
+        _actions = GetNode<ActionDock>("Actions");
+        _radar = GetNode<DragonRadar>("Radar");
+        _portraitButton = _status.Profile;
+        _skillButton = _actions.Skill;
+        _status.Hide();
+        _actions.Hide();
+        _radar.Hide();
         _profileModal = GetNode<PlayerProfileModal>("PlayerProfileModal");
-        _mapButton = GetNode<TextureButton>("MapButton");
-        _autoHuntButton = GetNode<Button>("AutoHuntButton");
+        _mapButton = _actions.Stages;
+        _autoHuntButton = _actions.Auto;
         _mapModal = GetNode<Control>("MapModal");
         _closeMapButton = GetNode<Button>(
             "MapModal/MapPanel/MarginContainer/Content/Header/CloseButton"
@@ -201,14 +174,9 @@ public partial class Hud : CanvasLayer
 
         _mapButton.Pressed += OpenMapModal;
         _nextStageButton.Pressed += SelectStage01;
-        _skillButton.Theme = new Theme { DefaultFont = GD.Load<Font>("res://scenes/ui/InterfaceBold.tres"), DefaultFontSize = 18 };
-        _skillButton.AddThemeStyleboxOverride("normal", _autoHuntButton.GetThemeStylebox("normal"));
-        _skillButton.AddThemeStyleboxOverride("hover", _autoHuntButton.GetThemeStylebox("hover"));
-        _skillButton.AddThemeStyleboxOverride("disabled", _autoHuntButton.GetThemeStylebox("normal"));
-        _skillButton.AddThemeColorOverride("font_disabled_color", new Color("b7cce7"));
+        _radar.Pressed += OpenMapModal;
+        _actions.Attack.Pressed += Punch;
         _skillButton.Pressed += UseSkill;
-        AddChild(_skillButton);
-        MoveChild(_skillButton, _autoHuntButton.GetIndex());
         _autoHuntButton.Pressed += ToggleAutoHunt;
         _closeMapButton.Pressed += CloseMapModal;
         _stageTravelButton.Pressed += TravelToSelectedStage;
@@ -222,7 +190,7 @@ public partial class Hud : CanvasLayer
         _portraitButton.Pressed += OpenProfileModal;
         AddChild(_gear);
         AddChild(_collection);
-        var bag = GetNode<TextureButton>("BagButton");
+        var bag = _actions.Backpack;
         bag.TooltipText = "Mochila [B]";
         bag.Pressed += () => _gear.Open(false);
         _debugCommandsToggle.Pressed += ToggleDebugCommands;
@@ -237,6 +205,8 @@ public partial class Hud : CanvasLayer
     public override void _ExitTree()
     {
         GetTree().NodeAdded -= OnNodeAdded;
+        _radar.Pressed -= OpenMapModal;
+        _actions.Attack.Pressed -= Punch;
         _portraitButton.Pressed -= OpenProfileModal;
         _mapButton.Pressed -= OpenMapModal;
         _nextStageButton.Pressed -= SelectStage01;
@@ -263,6 +233,18 @@ public partial class Hud : CanvasLayer
 
         if (!_mapModal.Visible && !_debugCommandInput.HasFocus() && (_gear.Handle(input) || _collection.Handle(input)))
         {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
+        if (!_mapModal.Visible && !_collection.Visible && _boundPlayer is { InventoryOpen: false }
+            && GetViewport().GuiGetFocusOwner() is not LineEdit
+            && input is InputEventKey { Pressed: true, Echo: false, Keycode: Key.M or Key.P } shortcut)
+        {
+            if (shortcut.Keycode == Key.M)
+                OpenMapModal();
+            else
+                OpenProfileModal();
             GetViewport().SetInputAsHandled();
             return;
         }
@@ -330,6 +312,12 @@ public partial class Hud : CanvasLayer
                 continue;
 
             _boundPlayer = player;
+            _status.Show();
+            _actions.Show();
+            _radar.Bind(player);
+            if (!NetworkManager.RunningAsServer && Multiplayer.MultiplayerPeer is ENetMultiplayerPeer peer
+                && peer.GetConnectionStatus() == MultiplayerPeer.ConnectionStatus.Connected)
+                player.SendGearRequest(GearAction.OpenBag);
             player.ProgressionChanged += OnProgressionChanged;
             OnProgressionChanged(player.Level, player.Reset);
             player.AutoHuntChanged += RefreshAutoHunt;
@@ -365,7 +353,13 @@ public partial class Hud : CanvasLayer
 
     private void OnProgressionChanged(int level, long reset)
     {
-        _levelLabel.Text = $"Nv. {level}";
+        _status.SetLevel(level);
+    }
+
+    private void Punch()
+    {
+        if (!_profileModal.IsOpen && !_mapModal.Visible && !_debugCommandInput.HasFocus())
+            _boundPlayer?.AttackOnce();
     }
 
     private void UseSkill()
@@ -401,9 +395,7 @@ public partial class Hud : CanvasLayer
         _skillButton.Disabled = hero.CurrentMana < skill.Cost || hero.SkillTicks > 0;
         string state = hero.SkillTicks > 0 ? $"Recarga {hero.SkillTicks / 10f:0.0} s"
             : hero.CurrentMana < skill.Cost ? "Ki insuficiente" : _missFeedback > 0 ? "Sem alvo ao alcance" : "Pronta";
-        _skillButton.Text = $"[Q]  {skill.Name}   •   {skill.Cost} Ki\n{state}";
-        _skillButton.TooltipText = $"{skill.Description}   Recarga de {skill.Cooldown:0} s.";
-        _skillButton.AddThemeColorOverride("font_color", new Color(skill.Tint));
+        _actions.UpdateSkill(skill, hero.SkillTicks, state);
     }
 
     private void ToggleAutoHunt() => _boundPlayer?.ToggleAutoHunt();
@@ -415,13 +407,16 @@ public partial class Hud : CanvasLayer
         _autoHuntButton.Text = active
             ? "Caça ativa   •   Parar [H]\nMova-se para assumir o controle"
             : "Iniciar caça  [H]";
-        Color textColor = active ? new Color("ffb342") : Colors.White;
-        _autoHuntButton.AddThemeColorOverride("font_color", textColor);
-        _autoHuntButton.AddThemeColorOverride("font_hover_color", textColor);
+        _actions.SetHunt(active);
+        _actions.Attack.Disabled = _boundPlayer?.CanAct != true;
+        _radar.UpdateZone();
     }
 
     private void UnbindPlayer()
     {
+        _status.Clear();
+        _actions.Hide();
+        _radar.Bind(null);
         _skillButton.Visible = false;
         _missFeedback = 0;
         _lastSkillTick = -1;
@@ -431,8 +426,6 @@ public partial class Hud : CanvasLayer
             _collection.Bind(null);
             _gear.Bind(null);
             _profileModal.Bind(null);
-            _portrait.Texture = null;
-            _portraitCharacterId = string.Empty;
             _boundPlayer = null;
             return;
         }
@@ -449,32 +442,24 @@ public partial class Hud : CanvasLayer
         _collection.Bind(null);
         _gear.Bind(null);
         _profileModal.Bind(null);
-        _portrait.Texture = null;
-        _portraitCharacterId = string.Empty;
         _boundPlayer = null;
     }
 
     private void OnHealthChanged(int current, int maximum)
     {
         RefreshAutoHunt();
-        _healthBar.MaxValue = Mathf.Max(maximum, 1);
-        _healthBar.Value = current;
-        _healthLabel.Text = $"HP {current:N0} / {maximum:N0}";
+        _status.SetHealth(current, maximum);
     }
 
     private void OnManaChanged(int current, int maximum)
     {
         RefreshSkill();
-        _manaBar.MaxValue = Mathf.Max(maximum, 1);
-        _manaBar.Value = current;
-        _manaLabel.Text = $"KI {current:N0} / {maximum:N0}";
+        _status.SetMana(current, maximum);
     }
 
     private void OnExperienceChanged(long current, long maximum)
     {
-        _experienceBar.MaxValue = maximum > 0 ? maximum : 1;
-        _experienceBar.Value = current;
-        _experienceLabel.Text = $"XP {current:N0} / {maximum:N0}";
+        _status.SetExperience(current, maximum);
     }
 
     private void OnCombatStatsChanged(
@@ -485,27 +470,9 @@ public partial class Hud : CanvasLayer
     {
         if (GodotObject.IsInstanceValid(_boundPlayer))
         {
-            LoadPortrait(_boundPlayer!.ActiveCharacterDefinition);
+            _status.SetFighter(_boundPlayer!.ActiveCharacterDefinition);
             RefreshSkill();
         }
-    }
-
-    private void LoadPortrait(CharacterDefinition definition)
-    {
-        if (_portraitCharacterId == definition.Id && _portrait.Texture is not null)
-            return;
-
-        _portraitCharacterId = definition.Id;
-        if (!ResourceLoader.Exists(definition.PortraitTexturePath))
-        {
-            GD.PushError(
-                $"[HUD] Portrait não encontrado para {definition.Id}: "
-                + definition.PortraitTexturePath);
-            _portrait.Texture = null;
-            return;
-        }
-
-        _portrait.Texture = FighterPortrait.Load(definition);
     }
 
     private void OpenProfileModal()

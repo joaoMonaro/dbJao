@@ -1,11 +1,15 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/Hud.cs" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/player_hub/bag_icon.png" id="2_bag_icon"]
-[ext_resource type="Texture2D" path="res://assets/player_hub/map_icon.png" id="3_map_icon"]
 [ext_resource type="PackedScene" path="res://scenes/ui/PlayerProfileModal.tscn" id="4_profile"]
 
 [ext_resource type="Font" path="res://scenes/ui/InterfaceBold.tres" id="bold"]
+
+[ext_resource type="Script" path="res://scripts/ui/FighterStatus.cs" id="status"]
+[ext_resource type="Script" path="res://scripts/ui/DragonRadar.cs" id="radar"]
+[ext_resource type="Script" path="res://scripts/ui/ActionDock.cs" id="dock"]
+
+[sub_resource type="StyleBoxEmpty" id="Blank"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.0627, 0.1137, 0.1882, 0.9608)
@@ -18,78 +22,6 @@ corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_portrait"]
-bg_color = Color(0.1059, 0.1686, 0.2627, 1.0)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.2549, 0.3647, 0.502, 1.0)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_background"]
-bg_color = Color(0.0353, 0.0745, 0.1373, 1.0)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.2549, 0.3647, 0.502, 1.0)
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_right = 7
-corner_radius_bottom_left = 7
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_portrait_hover"]
-bg_color = Color(0.149, 0.2471, 0.3725, 1.0)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1.0, 0.6706, 0.2235, 1.0)
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_right = 7
-corner_radius_bottom_left = 7
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_portrait_pressed"]
-bg_color = Color(0.0863, 0.149, 0.2353, 1.0)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1.0, 0.6706, 0.2235, 1.0)
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_right = 7
-corner_radius_bottom_left = 7
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health"]
-bg_color = Color(0.82, 0.08, 0.1, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mana"]
-bg_color = Color(0.08, 0.3, 0.9, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_experience"]
-bg_color = Color(1.0, 0.6706, 0.2235, 1.0)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
-[sub_resource type="LabelSettings" id="LabelSettings_bar"]
-font = ExtResource("bold")
-font_size = 17
-font_color = Color(1, 1, 1, 1)
-outline_size = 3
-outline_color = Color(0, 0, 0, 0.9)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_phase_panel"]
 bg_color = Color(0.0627, 0.1137, 0.1882, 1.0)
@@ -187,182 +119,166 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hunt"]
-bg_color = Color(0.0706, 0.149, 0.251, 0.9608)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.4078, 0.6118, 0.7922, 1.0)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_script")
 
-[node name="PlayerHudMargin" type="MarginContainer" parent="."]
-offset_right = 406.0
-offset_bottom = 134.0
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 20
-
-[node name="PlayerHudPanel" type="PanelContainer" parent="PlayerHudMargin"]
-custom_minimum_size = Vector2(386, 114)
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="InnerMargin" type="MarginContainer" parent="PlayerHudMargin/PlayerHudPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
-
-[node name="Content" type="HBoxContainer" parent="PlayerHudMargin/PlayerHudPanel/InnerMargin"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="PortraitButton" type="Button" parent="PlayerHudMargin/PlayerHudPanel/InnerMargin/Content"]
-custom_minimum_size = Vector2(90, 94)
-layout_mode = 2
-size_flags_vertical = 4
-tooltip_text = "Abrir perfil do personagem"
-theme_override_styles/normal = SubResource("StyleBoxFlat_portrait")
-theme_override_styles/hover = SubResource("StyleBoxFlat_portrait_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_portrait_pressed")
-
-[node name="Portrait" type="TextureRect" parent="PlayerHudMargin/PlayerHudPanel/InnerMargin/Content/PortraitButton"]
-layout_mode = 1
+[node name="Status" type="Control" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 4.0
-offset_top = 4.0
-offset_right = -4.0
-offset_bottom = -25.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
-texture_filter = 1
-expand_mode = 1
-stretch_mode = 5
+script = ExtResource("status")
 
-[node name="Level" type="Label" parent="PlayerHudMargin/PlayerHudPanel/InnerMargin/Content/PortraitButton"]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+[node name="Bars" type="Control" parent="Status"]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -27.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1.0, 0.702, 0.2588, 1.0)
-theme_override_fonts/font = ExtResource("bold")
-theme_override_font_sizes/font_size = 17
-text = "Nv. 0"
-horizontal_alignment = 1
 
-[node name="Bars" type="VBoxContainer" parent="PlayerHudMargin/PlayerHudPanel/InnerMargin/Content"]
-custom_minimum_size = Vector2(250, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-alignment = 1
-theme_override_constants/separation = 5
-
-[node name="HealthBar" type="ProgressBar" parent="PlayerHudMargin/PlayerHudPanel/InnerMargin/Content/Bars"]
-custom_minimum_size = Vector2(264, 28)
-layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_bar_background")
-theme_override_styles/fill = SubResource("StyleBoxFlat_health")
-value = 100.0
+[node name="HealthBar" type="ProgressBar" parent="Status/Bars"]
+offset_left = 101.0
+offset_top = 62.0
+offset_right = 462.0
+offset_bottom = 99.0
+mouse_filter = 2
 show_percentage = false
 
-[node name="Label" type="Label" parent="PlayerHudMargin/PlayerHudPanel/InnerMargin/Content/Bars/HealthBar"]
-layout_mode = 1
+[node name="Label" type="Label" parent="Status/Bars/HealthBar"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-text = "HP 100 / 100"
-label_settings = SubResource("LabelSettings_bar")
+mouse_filter = 2
+text = "HP 10 / 10"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ManaBar" type="ProgressBar" parent="PlayerHudMargin/PlayerHudPanel/InnerMargin/Content/Bars"]
-custom_minimum_size = Vector2(264, 28)
-layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_bar_background")
-theme_override_styles/fill = SubResource("StyleBoxFlat_mana")
-value = 100.0
+[node name="ManaBar" type="ProgressBar" parent="Status/Bars"]
+offset_left = 102.0
+offset_top = 94.0
+offset_right = 430.0
+offset_bottom = 126.0
+mouse_filter = 2
 show_percentage = false
 
-[node name="Label" type="Label" parent="PlayerHudMargin/PlayerHudPanel/InnerMargin/Content/Bars/ManaBar"]
-layout_mode = 1
+[node name="Label" type="Label" parent="Status/Bars/ManaBar"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+mouse_filter = 2
 text = "KI 100 / 100"
-label_settings = SubResource("LabelSettings_bar")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ExperienceBar" type="ProgressBar" parent="PlayerHudMargin/PlayerHudPanel/InnerMargin/Content/Bars"]
-custom_minimum_size = Vector2(264, 28)
-layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_bar_background")
-theme_override_styles/fill = SubResource("StyleBoxFlat_experience")
+[node name="ExperienceBar" type="ProgressBar" parent="Status/Bars"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -408.0
+offset_top = -37.0
+offset_right = 408.0
+offset_bottom = -7.0
+mouse_filter = 2
 show_percentage = false
 
-[node name="Label" type="Label" parent="PlayerHudMargin/PlayerHudPanel/InnerMargin/Content/Bars/ExperienceBar"]
-layout_mode = 1
+[node name="Label" type="Label" parent="Status/Bars/ExperienceBar"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+mouse_filter = 2
 text = "XP 0 / 100"
-label_settings = SubResource("LabelSettings_bar")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BagButton" type="TextureButton" parent="."]
-offset_left = 20.0
-offset_top = 214.0
-offset_right = 84.0
-offset_bottom = 278.0
-tooltip_text = "Mochila"
-texture_normal = ExtResource("2_bag_icon")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="MapButton" type="TextureButton" parent="."]
-offset_left = 20.0
-offset_top = 288.0
-offset_right = 84.0
-offset_bottom = 352.0
-tooltip_text = "Fases"
-texture_normal = ExtResource("3_map_icon")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="AutoHuntButton" type="Button" parent="."]
-visible = false
-offset_left = 20.0
-offset_top = 144.0
-offset_right = 406.0
-offset_bottom = 204.0
+[node name="PortraitButton" type="Button" parent="Status"]
+offset_left = 10.0
+offset_top = 6.0
+offset_right = 154.0
+offset_bottom = 166.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-tooltip_text = "Caçar inimigos nesta sala (H). Use WASD ou as setas para voltar ao manual."
-theme_override_fonts/font = ExtResource("bold")
-theme_override_font_sizes/font_size = 17
-theme_override_styles/normal = SubResource("StyleBoxFlat_hunt")
-theme_override_styles/hover = SubResource("StyleBoxFlat_portrait_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_portrait_pressed")
-text = "Iniciar caça  [H]"
+theme_override_styles/normal = SubResource("Blank")
+theme_override_styles/hover = SubResource("Blank")
+theme_override_styles/pressed = SubResource("Blank")
+
+[node name="Portrait" type="TextureRect" parent="Status/PortraitButton"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 145.0
+offset_bottom = 145.0
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Level" type="Label" parent="Status/PortraitButton"]
+offset_left = -2.0
+offset_top = 117.0
+offset_right = 130.0
+offset_bottom = 156.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.04,0.04,0.08,1)
+theme_override_font_sizes/font_size = 19
+text = "Nv. 0"
+vertical_alignment = 1
+horizontal_alignment = 1
+
+[node name="Radar" type="TextureButton" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -202.0
+offset_right = -20.0
+offset_top = 0.0
+offset_bottom = 186.0
+focus_mode = 0
+script = ExtResource("radar")
+
+[node name="Actions" type="Control" parent="."]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -238.0
+offset_top = -146.0
+offset_right = 238.0
+offset_bottom = -44.0
+mouse_filter = 2
+script = ExtResource("dock")
+
+[node name="AttackButton" type="Button" parent="Actions"]
+offset_left = 0.0
+offset_right = 92.0
+offset_bottom = 92.0
+mouse_default_cursor_shape = 2
+tooltip_text = "Ataque básico [Ctrl]"
+
+[node name="SkillButton" type="Button" parent="Actions"]
+offset_left = 96.0
+offset_right = 188.0
+offset_bottom = 92.0
+mouse_default_cursor_shape = 2
+visible = false
+
+[node name="AutoHuntButton" type="Button" parent="Actions"]
+offset_left = 192.0
+offset_right = 284.0
+offset_bottom = 92.0
+mouse_default_cursor_shape = 2
+visible = false
+
+[node name="BagButton" type="TextureButton" parent="Actions"]
+offset_left = 288.0
+offset_right = 380.0
+offset_bottom = 92.0
+mouse_default_cursor_shape = 2
+
+[node name="MapButton" type="TextureButton" parent="Actions"]
+offset_left = 384.0
+offset_right = 476.0
+offset_bottom = 92.0
+mouse_default_cursor_shape = 2
+tooltip_text = "Fases"
 
 [node name="DebugCommandsToggle" type="Button" parent="."]
 visible = false
@@ -371,9 +287,12 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -64.0
-offset_top = 16.0
-offset_right = -20.0
-offset_bottom = 52.0
+offset_top = 198.0
+offset_right = -22.0
+offset_bottom = 234.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_panel")
+theme_override_colors/font_color = Color(1, 0.8, 0.4, 0.85)
+theme_override_font_sizes/font_size = 14
 grow_horizontal = 0
 tooltip_text = "Abrir comandos de debug de XP"
 text = "XP"
@@ -385,9 +304,9 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -600.0
-offset_top = 60.0
+offset_top = 242.0
 offset_right = -20.0
-offset_bottom = 214.0
+offset_bottom = 396.0
 grow_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 

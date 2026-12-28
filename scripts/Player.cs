@@ -655,10 +655,16 @@ public partial class Player : CharacterBody2D, IDamageable
 
     private void CaptureAndSendAttack()
     {
-        if (InventoryOpen || GetViewport().GuiGetFocusOwner() is LineEdit)
-            return;
         if (Input.IsActionJustPressed("attack"))
-            RpcId(NetworkConstants.ServerPeerId, MethodName.RequestAttack);
+            AttackOnce();
+    }
+
+    public void AttackOnce()
+    {
+        if (NetworkManager.RunningAsServer || OwnerPeerId != Multiplayer.GetUniqueId()
+            || !CanAct || InventoryOpen || GetViewport().GuiGetFocusOwner() is LineEdit)
+            return;
+        RpcId(NetworkConstants.ServerPeerId, MethodName.RequestAttack);
     }
 
     public void SubmitDebugCommand(string command)
