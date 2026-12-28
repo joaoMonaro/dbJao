@@ -373,7 +373,7 @@ public partial class NetworkManager : Node2D
         if (player.TryCaptureAuthenticatedState(out AuthenticatedPlayerState? state)
             && state is not null)
         {
-            _ = PersistDisconnectedPlayerAsync(state);
+            _ = SavePlayerSnapshotAsync(state);
         }
 
         return true;

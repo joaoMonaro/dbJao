@@ -37,6 +37,8 @@ public sealed class CharacterConfiguration : IEntityTypeConfiguration<Character>
             .HasDefaultValue(Character.DefaultActiveCharacterId)
             .IsRequired();
 
+        builder.Property(character => character.Zeni).HasDefaultValue(100L);
+
         builder.Property(character => character.CurrentHealth)
             .HasDefaultValue(10)
             .IsRequired();

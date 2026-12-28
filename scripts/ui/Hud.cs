@@ -70,6 +70,7 @@ public partial class Hud : CanvasLayer
     private Button _nextStageButton = null!;
     private Button _portraitButton = null!;
     private TextureRect _portrait = null!;
+    private readonly EquipmentModal _gear = new();
     private PlayerProfileModal _profileModal = null!;
     private TextureButton _mapButton = null!;
     private Button _autoHuntButton = null!;
@@ -203,6 +204,10 @@ public partial class Hud : CanvasLayer
         _stageButtons[4].Pressed += SelectStage04;
         _stageButtons[5].Pressed += SelectStage05;
         _portraitButton.Pressed += OpenProfileModal;
+        AddChild(_gear);
+        var bag = GetNode<TextureButton>("BagButton");
+        bag.TooltipText = "Mochila [B]";
+        bag.Pressed += () => _gear.Open(false);
         _debugCommandsToggle.Pressed += ToggleDebugCommands;
         _debugCommandInput.TextSubmitted += SubmitDebugCommand;
         _debugCommandsToggle.Visible = OS.IsDebugBuild();
@@ -237,6 +242,12 @@ public partial class Hud : CanvasLayer
     {
         if (_profileModal.IsOpen)
             return;
+
+        if (!_mapModal.Visible && !_debugCommandInput.HasFocus() && _gear.Handle(input))
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
 
         if (_autoHuntButton.Visible && !_mapModal.Visible
             && GetViewport().GuiGetFocusOwner() is not LineEdit
@@ -303,6 +314,7 @@ public partial class Hud : CanvasLayer
             player.DebugCommandResult += OnDebugCommandResult;
             player.TreeExiting += OnBoundPlayerExiting;
             _profileModal.Bind(player);
+            _gear.Bind(player);
 
             OnHealthChanged(player.CurrentHealth, player.MaxHealth);
             OnManaChanged(player.CurrentMana, player.MaxMana);
@@ -346,6 +358,7 @@ public partial class Hud : CanvasLayer
         _autoHuntButton.Visible = false;
         if (!GodotObject.IsInstanceValid(_boundPlayer))
         {
+            _gear.Bind(null);
             _profileModal.Bind(null);
             _portrait.Texture = null;
             _portraitCharacterId = string.Empty;
@@ -361,6 +374,7 @@ public partial class Hud : CanvasLayer
         _boundPlayer.CombatStatsChanged -= OnCombatStatsChanged;
         _boundPlayer.DebugCommandResult -= OnDebugCommandResult;
         _boundPlayer.TreeExiting -= OnBoundPlayerExiting;
+        _gear.Bind(null);
         _profileModal.Bind(null);
         _portrait.Texture = null;
         _portraitCharacterId = string.Empty;

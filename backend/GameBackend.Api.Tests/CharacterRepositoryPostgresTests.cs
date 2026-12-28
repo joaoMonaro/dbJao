@@ -29,7 +29,7 @@ public sealed class CharacterRepositoryPostgresTests
         var repository = new CharacterRepository(db);
         Task<bool> Save(Guid owner, long xp, params string[] stages) =>
             repository.UpdateStateAsync(hero.Id, owner, 104, 110, 1, 0, xp, 110,
-                "goku", stages, "bear_thief_01", 4300, 610, CancellationToken.None);
+                "goku", stages, "bear_thief_01", 4300, 610, null, CancellationToken.None);
         try
         {
             Assert.True(await Save(user.Id, 125));
@@ -44,12 +44,29 @@ public sealed class CharacterRepositoryPostgresTests
             var reloaded = await new CharacterRepository(fresh)
                 .GetByIdForUserAsync(hero.Id, user.Id, CancellationToken.None);
             Assert.NotNull(reloaded);
+            Assert.Equal(100, reloaded.Zeni);
             Assert.Equal(150, reloaded.TotalXp);
             Assert.Equal(1, reloaded.Level);
             Assert.Equal(110, reloaded.BaseBattlePower);
             Assert.Equal(104, reloaded.CurrentHealth);
             Assert.Equal("bear_thief_01", reloaded.MapId);
             Assert.Equal("bear_thief", Assert.Single(reloaded.CompletedStages).StageId);
+
+            Task<bool> SavePurchase(long revision, long zeni, int owned, int equipped) =>
+                repository.UpdateStateAsync(hero.Id, user.Id, 104, 110, 1, 0, 150, 110,
+                    "goku", [], "kame_house", 1030, 650,
+                    new(zeni, owned, equipped, revision), CancellationToken.None);
+            Assert.True(await SavePurchase(1, 20, 1, 1));
+            Assert.True(await SavePurchase(1, 20, 1, 1));
+            Assert.False(await SavePurchase(0, 100, 0, 0));
+            Assert.False(await SavePurchase(1, 100, 0, 0));
+            Assert.True(await SavePurchase(2, 20, 1, 0));
+            db.ChangeTracker.Clear();
+            Character equippedHero = await db.Characters.SingleAsync(c => c.Id == hero.Id);
+            Assert.Equal(20, equippedHero.Zeni);
+            Assert.Equal(1, equippedHero.OwnedItems);
+            Assert.Equal(0, equippedHero.EquippedItems);
+            Assert.Equal(2, equippedHero.InventoryRevision);
         }
         finally
         {

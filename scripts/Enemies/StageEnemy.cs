@@ -267,6 +267,7 @@ public partial class StageEnemy : NpcBase
             return;
         }
 
+        player.GrantZeni(XpReward / 5);
         GD.Print($"[XP] {EnemyId} concedeu {XpReward} XP para {player.CharacterId}.");
     }
 

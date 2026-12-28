@@ -13,6 +13,7 @@ public partial class NetworkManager
     private readonly Dictionary<int, PendingConnection> _pendingConnections = new();
     private readonly Dictionary<int, AuthenticatedCharacterData> _authenticatedPeers = new();
     private readonly Dictionary<Guid, int> _onlineCharacters = new();
+    private readonly Dictionary<Guid, Task<bool>> _pendingSaves = new();
     private readonly List<int> _expiredPeers = [];
 
     private GameBackendClient? _gameBackendClient;
@@ -222,7 +223,7 @@ public partial class NetworkManager
             character.ActiveCharacterId = activeDefinition.Id;
         }
 
-        if (_onlineCharacters.ContainsKey(character.CharacterId))
+        if (_onlineCharacters.ContainsKey(character.CharacterId) || _pendingSaves.ContainsKey(character.CharacterId))
         {
             GD.Print($"[AUTH] Personagem já online rejeitado: {character.CharacterId}");
             RejectPeer(peerId, "CHARACTER_ALREADY_ONLINE");
@@ -319,14 +320,32 @@ public partial class NetworkManager
         if (player?.TryCaptureAuthenticatedState(out AuthenticatedPlayerState? state) == true
             && state is not null)
         {
-            _ = PersistDisconnectedPlayerAsync(state);
+            _ = SavePlayerSnapshotAsync(state);
         }
     }
 
-    private async Task PersistDisconnectedPlayerAsync(AuthenticatedPlayerState state)
+    internal async Task<bool> SavePlayerSnapshotAsync(AuthenticatedPlayerState state)
     {
+        _pendingSaves.TryGetValue(state.CharacterId, out Task<bool>? previous);
+        Task<bool> save = SaveAfterPreviousAsync(previous, state);
+        _pendingSaves[state.CharacterId] = save;
+        try
+        {
+            return await save;
+        }
+        finally
+        {
+            if (_pendingSaves.GetValueOrDefault(state.CharacterId) == save)
+                _pendingSaves.Remove(state.CharacterId);
+        }
+    }
+
+    private async Task<bool> SaveAfterPreviousAsync(Task<bool>? previous, AuthenticatedPlayerState state)
+    {
+        if (previous is not null)
+            await previous;
         if (_characterPersistenceService is null || _serverLifetime is null)
-            return;
+            return false;
 
         try
         {
@@ -335,12 +354,14 @@ public partial class NetworkManager
                 _serverLifetime.Token);
             if (!saved)
                 GD.PrintErr($"[PERSISTENCE] Falha ao salvar personagem {state.CharacterId}");
+            return saved;
         }
         catch (Exception exception) when (
             exception is HttpRequestException or TaskCanceledException)
         {
             GD.PrintErr(
                 $"[PERSISTENCE] API indisponível ao salvar {state.CharacterId}: {exception.Message}");
+            return false;
         }
     }
 

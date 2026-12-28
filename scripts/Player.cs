@@ -130,6 +130,7 @@ public partial class Player : CharacterBody2D, IDamageable
             _mapId = value;
             if (changedMap)
             {
+                _talkingToKame = false;
                 if (IsAutoHunting)
                     IsAutoHunting = false;
                 else
@@ -375,6 +376,7 @@ public partial class Player : CharacterBody2D, IDamageable
         BaseBattlePower = data.BaseBattlePower;
         ActiveCharacterId = data.ActiveCharacterId;
         SetCompletedStages(data.CompletedStages);
+        SetInventory(data.Inventory);
         MapId = WorldMaps.TryGetBounds(data.MapId, out _)
             ? data.MapId : WorldMaps.KameHouse;
         RecalculateCombatStats();
@@ -411,7 +413,8 @@ public partial class Player : CharacterBody2D, IDamageable
             GetCompletedStages(),
             MapId,
             GlobalPosition.X,
-            GlobalPosition.Y);
+            GlobalPosition.Y,
+            Inventory);
         return true;
     }
 
@@ -533,7 +536,8 @@ public partial class Player : CharacterBody2D, IDamageable
     private void RecalculateCombatStats()
     {
         CharacterDefinition definition = CharacterRegistry.Get(ActiveCharacterId);
-        _combatStats = CombatStatsCalculator.Calculate(BaseBattlePower, definition);
+        _combatStats = InventoryState.Apply(
+            CombatStatsCalculator.Calculate(BaseBattlePower, definition), EquippedItems);
         MaxHealth = _combatStats.MaxHealth >= int.MaxValue
             ? int.MaxValue
             : Mathf.Max((int)_combatStats.MaxHealth, 1);
@@ -612,7 +616,7 @@ public partial class Player : CharacterBody2D, IDamageable
 
     private void CaptureAndSendMovement(float delta)
     {
-        Vector2 direction = GetViewport().GuiGetFocusOwner() is LineEdit
+        Vector2 direction = InventoryOpen || GetViewport().GuiGetFocusOwner() is LineEdit
             ? Vector2.Zero
             : Input.GetVector("move_left", "move_right", "move_up", "move_down");
         direction = direction.LimitLength(1.0f);
@@ -629,7 +633,7 @@ public partial class Player : CharacterBody2D, IDamageable
 
     private void CaptureAndSendAttack()
     {
-        if (GetViewport().GuiGetFocusOwner() is not LineEdit
+        if (!InventoryOpen && GetViewport().GuiGetFocusOwner() is not LineEdit
             && Input.IsActionJustPressed("attack"))
             RpcId(NetworkConstants.ServerPeerId, MethodName.RequestAttack);
     }

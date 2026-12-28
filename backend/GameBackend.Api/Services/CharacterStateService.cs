@@ -12,6 +12,8 @@ public sealed class CharacterStateService(
         SaveCharacterStateRequest request,
         CancellationToken cancellationToken)
     {
+        if (request.Inventory is { IsValid: false })
+            return false;
         if (!float.IsFinite(request.PositionX) || !float.IsFinite(request.PositionY))
             return false;
         if (request.Level is < 0 or >= 200 || request.Reset < 0 || request.TotalXp < 0
@@ -54,6 +56,7 @@ public sealed class CharacterStateService(
             mapId,
             request.PositionX,
             request.PositionY,
+            request.Inventory,
             cancellationToken);
 
         if (saved)

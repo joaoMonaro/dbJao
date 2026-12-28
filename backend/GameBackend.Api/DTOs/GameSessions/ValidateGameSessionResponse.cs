@@ -17,5 +17,6 @@ public sealed record ValidateGameSessionResponse(
     int? MaxHealth = null,
     string? MapId = null,
     float? PositionX = null,
-    float? PositionY = null
+    float? PositionY = null,
+    InventoryState? Inventory = null
 );

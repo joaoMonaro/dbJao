@@ -49,6 +49,12 @@ namespace GameBackend.Api.Data.Migrations
                         .HasColumnType("integer")
                         .HasDefaultValue(10);
 
+                    b.Property<int>("EquippedItems")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("InventoryRevision")
+                        .HasColumnType("bigint");
+
                     b.Property<int>("Level")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
@@ -71,6 +77,9 @@ namespace GameBackend.Api.Data.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("citext");
 
+                    b.Property<int>("OwnedItems")
+                        .HasColumnType("integer");
+
                     b.Property<float>("PositionX")
                         .HasColumnType("real");
 
@@ -92,6 +101,11 @@ namespace GameBackend.Api.Data.Migrations
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
+
+                    b.Property<long>("Zeni")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(100L);
 
                     b.HasKey("Id");
 

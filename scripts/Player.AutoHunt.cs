@@ -30,7 +30,7 @@ public partial class Player
     {
         // A brief tap can start and end between two physics frames. Send the stop
         // reliably even if the regular movement packet is lost.
-        if (!IsAutoHunting || NetworkManager.RunningAsServer || OwnerPeerId != Multiplayer.GetUniqueId()
+        if (InventoryOpen || !IsAutoHunting || NetworkManager.RunningAsServer || OwnerPeerId != Multiplayer.GetUniqueId()
             || GetViewport().GuiGetFocusOwner() is LineEdit)
             return;
 

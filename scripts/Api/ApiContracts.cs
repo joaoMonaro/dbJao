@@ -54,6 +54,7 @@ public sealed class ValidateGameSessionApiResponse
     public long? BaseBattlePower { get; init; }
     public string? ActiveCharacterId { get; init; }
     public IReadOnlyList<string>? CompletedStages { get; init; }
+    public InventoryState? Inventory { get; init; }
     public int? CurrentHealth { get; init; }
     public int? MaxHealth { get; init; }
     public string? MapId { get; init; }
@@ -73,7 +74,8 @@ public sealed record SaveCharacterStateApiRequest(
     IReadOnlyList<string> CompletedStages,
     string MapId,
     float PositionX,
-    float PositionY);
+    float PositionY,
+    InventoryState Inventory);
 
 public sealed class ApiRequestException(
     string message,

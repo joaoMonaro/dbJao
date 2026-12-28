@@ -1,3 +1,4 @@
+using GameBackend.Api.DTOs.GameSessions;
 using GameBackend.Api.Entities;
 
 namespace GameBackend.Api.Repositories;
@@ -38,5 +39,6 @@ public interface ICharacterRepository
         string mapId,
         float positionX,
         float positionY,
+        InventoryState? inventory,
         CancellationToken cancellationToken);
 }

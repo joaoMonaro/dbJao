@@ -14,4 +14,5 @@ public sealed record AuthenticatedPlayerState(
     IReadOnlyList<string> CompletedStages,
     string MapId,
     float PositionX,
-    float PositionY);
+    float PositionY,
+    InventoryState Inventory);

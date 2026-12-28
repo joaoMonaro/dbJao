@@ -177,6 +177,12 @@ if GODOT_EXECUTABLE="$(find_godot)"; then
       exit 1
     fi
 
+    echo "[GODOT] Loja do Mestre Kame"
+    "${GODOT_EXECUTABLE}" --headless --path "${PROJECT_DIR}" --fixed-fps 60 --quit-after 600 \
+      res://tests/godot/ShopIntegrationTest.tscn -- --server 2>&1 | tee "${GODOT_LOG}"
+    rg -F "[PASS] Loja do Mestre Kame" "${GODOT_LOG}" >/dev/null || exit 1
+    if rg 'ERROR:|SCRIPT ERROR:|Unhandled exception' "${GODOT_LOG}"; then exit 1; fi
+
     for stage in BearThief Oolong; do
       stage_name="${stage/BearThief/Bear Thief}"
       : > "${GODOT_LOG}"

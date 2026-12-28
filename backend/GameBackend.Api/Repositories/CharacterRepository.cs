@@ -1,3 +1,4 @@
+using GameBackend.Api.DTOs.GameSessions;
 using GameBackend.Api.Data;
 using GameBackend.Api.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -74,8 +75,13 @@ public sealed class CharacterRepository(GameDbContext dbContext) : ICharacterRep
         string mapId,
         float positionX,
         float positionY,
+        InventoryState? inventory,
         CancellationToken cancellationToken)
     {
+        long revision = inventory?.Revision ?? 0;
+        long zeni = inventory?.Zeni ?? 0;
+        int owned = inventory?.OwnedItems ?? 0;
+        int equipped = inventory?.EquippedItems ?? 0;
         var strategy = dbContext.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync(async ct =>
         {
@@ -87,7 +93,11 @@ public sealed class CharacterRepository(GameDbContext dbContext) : ICharacterRep
                     && character.UserId == userId
                     && currentHealth <= maxHealth
                     && character.TotalXp <= totalXp
-                    && character.BaseBattlePower <= baseBattlePower)
+                    && character.BaseBattlePower <= baseBattlePower
+                    && (inventory == null || character.InventoryRevision < revision
+                        || (character.InventoryRevision == revision
+                            && character.Zeni == zeni && character.OwnedItems == owned
+                            && character.EquippedItems == equipped)))
                 .ExecuteUpdateAsync(
                     updates => updates
                         .SetProperty(character => character.CurrentHealth, currentHealth)
@@ -97,6 +107,14 @@ public sealed class CharacterRepository(GameDbContext dbContext) : ICharacterRep
                         .SetProperty(character => character.TotalXp, totalXp)
                         .SetProperty(character => character.BaseBattlePower, baseBattlePower)
                         .SetProperty(character => character.ActiveCharacterId, activeCharacterId)
+                        .SetProperty(character => character.Zeni,
+                            character => inventory == null ? character.Zeni : zeni)
+                        .SetProperty(character => character.OwnedItems,
+                            character => inventory == null ? character.OwnedItems : owned)
+                        .SetProperty(character => character.EquippedItems,
+                            character => inventory == null ? character.EquippedItems : equipped)
+                        .SetProperty(character => character.InventoryRevision,
+                            character => inventory == null ? character.InventoryRevision : revision)
                         .SetProperty(character => character.MapId, mapId)
                         .SetProperty(character => character.PositionX, positionX)
                         .SetProperty(character => character.PositionY, positionY)

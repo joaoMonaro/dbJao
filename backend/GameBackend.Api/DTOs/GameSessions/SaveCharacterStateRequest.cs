@@ -14,5 +14,6 @@ public sealed record SaveCharacterStateRequest(
     [MaxLength(256)] IReadOnlyList<string>? CompletedStages,
     [Required, MaxLength(64)] string MapId,
     float PositionX,
-    float PositionY
+    float PositionY,
+    InventoryState? Inventory = null
 );

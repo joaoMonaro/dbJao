@@ -60,6 +60,7 @@ public sealed class GameBackendClient : IGameBackendClient, IDisposable
 
         if (payload.UserId is null
             || payload.CharacterId is null
+            || payload.Inventory is not { IsValid: true }
             || payload.CurrentHealth is null
             || payload.MaxHealth is null
             || payload.Level is null
@@ -96,6 +97,7 @@ public sealed class GameBackendClient : IGameBackendClient, IDisposable
                 .Where(StageIds.IsValid)
                 .Distinct(StringComparer.Ordinal)
                 .ToArray() ?? [],
+            Inventory = payload.Inventory,
             CurrentHealth = payload.CurrentHealth.Value,
             MaxHealth = payload.MaxHealth.Value,
             MapId = payload.MapId,
@@ -125,7 +127,8 @@ public sealed class GameBackendClient : IGameBackendClient, IDisposable
                 state.CompletedStages,
                 state.MapId,
                 state.PositionX,
-                state.PositionY),
+                state.PositionY,
+                state.Inventory),
             options: JsonOptions);
 
         using HttpResponseMessage response = await _httpClient.SendAsync(

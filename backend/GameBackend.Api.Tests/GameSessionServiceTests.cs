@@ -299,6 +299,7 @@ public sealed class GameSessionServiceTests
             string mapId,
             float positionX,
             float positionY,
+            InventoryState? inventory,
             CancellationToken cancellationToken) =>
             Task.FromResult(false);
     }

@@ -151,7 +151,9 @@ public sealed class GameSessionService(
             MaxHealth: character.MaxHealth,
             MapId: character.MapId,
             PositionX: character.PositionX,
-            PositionY: character.PositionY);
+            PositionY: character.PositionY,
+            Inventory: new InventoryState(character.Zeni, character.OwnedItems,
+                character.EquippedItems, character.InventoryRevision));
     }
 
     private static ValidateGameSessionResponse Invalid(string errorCode) =>
