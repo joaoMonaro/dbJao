@@ -82,9 +82,9 @@ public partial class Player
         GearAction action = (GearAction)actionCode;
         if (action is not (GearAction.OpenBag or GearAction.Talk))
             _nextShopRequest = now + ShopRequestInterval;
-        if (!CanAct || _savingEquipment)
+        if (!CanAct || _savingEquipment || _savingFighter)
         {
-            ReplyGear(sender, actionCode, _savingEquipment ? "Salvando a mochila…" : "Aguarde o renascimento.", false);
+            ReplyGear(sender, actionCode, _savingEquipment || _savingFighter ? "Salvando a mochila…" : "Aguarde o renascimento.", false);
             return;
         }
 

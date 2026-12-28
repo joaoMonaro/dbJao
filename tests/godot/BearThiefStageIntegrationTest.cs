@@ -82,7 +82,7 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
             for (int punch = 1; punch <= 5; punch++)
             {
                 Assert(_playerA.TryApplyServerPhysicalAttack(wolf, 1.0m, out long damage)
-                    && damage == 6 && wolf.Health.CurrentHealth == 30 - 6 * punch,
+                    && damage == 7 && wolf.Health.CurrentHealth == Math.Max(0, 30 - 7 * punch),
                     $"Golpe {punch} do Goku inicial divergiu.");
             }
             Assert(_playerA.CurrentHealth == 8, "Abate não restaurou 20% da vida.");
@@ -105,12 +105,12 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
                         "Abate interrompido antes do primeiro nível.");
             }
             Assert(_playerA.TotalXp == 100 && _playerA.Level == 1
-                && _playerA.BaseBattlePower == 110 && _playerA.CurrentHealth == 110,
+                && _playerA.BaseBattlePower == 110 && _playerA.CurrentHealth == 115,
                 "Quatro lobos devem preparar o Goku para a área 02.");
             ValidatePlayerBoundaryTransitions();
 
             ValidateWolfRoom("BearThief02", 110, 7);
-            ValidateWolfRoom("BearThief03", 410, 28);
+            ValidateWolfRoom("BearThief03", 410, 29);
             _playerA.MapId = WorldMaps.BearThief01;
             _playerA.BaseBattlePower = 810;
             await ValidateAutoHuntAsync();
@@ -126,7 +126,7 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
             _playerA.GlobalPosition = WorldMaps.BearThiefBossBounds.GetCenter() + new Vector2(0, 160);
             _playerA.BaseBattlePower = 810;
             _playerA.Health.CurrentHealth = _playerA.MaxHealth;
-            ValidateLaneCombat(boss, 112);
+            ValidateLaneCombat(boss, 116);
 
             long xpA = _playerA.TotalXp;
             long xpB = _playerB.TotalXp;

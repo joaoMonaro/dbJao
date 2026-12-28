@@ -433,7 +433,7 @@ public partial class Hud : CanvasLayer
             return;
         }
 
-        _portrait.Texture = GD.Load<Texture2D>(definition.PortraitTexturePath);
+        _portrait.Texture = FighterPortrait.Load(definition);
     }
 
     private void OpenProfileModal()

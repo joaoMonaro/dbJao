@@ -279,7 +279,7 @@ horizontal_alignment = 2
 
 [node name="KiAttackName" type="Label" parent="ProfilePanel/MarginContainer/Content/Attributes"]
 layout_mode = 2
-text = "Ataque de Ki"
+text = "Ataque mágico"
 
 [node name="KiAttackValue" type="Label" parent="ProfilePanel/MarginContainer/Content/Attributes"]
 layout_mode = 2

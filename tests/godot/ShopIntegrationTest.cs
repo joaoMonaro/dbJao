@@ -47,6 +47,30 @@ public partial class ShopIntegrationTest : NetworkManager
             Assert(bag.TryChange(GearAction.Remove, 0, bag.Revision, false, out bag, out _)
                 && InventoryState.Apply(basic, bag.EquippedItems).Attack == basic.Attack
                 && bag.OwnedItems == 7, "Retirar deve preservar a posse.");
+            var bulma = GD.Load<PackedScene>("res://scenes/Bulma.tscn").Instantiate<Node2D>();
+            AddChild(bulma);
+            bulma.Position = new Vector2(540, 642);
+            hero.ApplyAuthenticatedInitialState(new AuthenticatedCharacterData
+            {
+                CharacterId = Guid.NewGuid(), UserId = Guid.NewGuid(), CharacterName = "Coleção",
+                BaseBattlePower = 1000, CurrentHealth = 900, MaxHealth = 1050,
+                CollectedFighters = ["goku", "oolong", "bulma"], Inventory = new(20, 1, 1, 1),
+                MapId = WorldMaps.KameHouse
+            });
+            hero.Position = bulma.Position + new Vector2(250, 0);
+            Assert(!hero.TrySelectFighter("oolong", out _), "Troca à distância.");
+            hero.Position = bulma.Position;
+            Assert(!hero.TrySelectFighter("kame", out _) && !hero.TrySelectFighter("fake", out _),
+                "Aceitou um lutador sem posse.");
+            Assert(hero.TrySelectFighter("oolong", out _) && hero.MaxHealth == 1400
+                && hero.CurrentHealth == 1250 && hero.CurrentCombatStats.Attack == 880, "Troca ou equipamento incorreto.");
+            hero.Health.CurrentHealth = 100;
+            Assert(!hero.TrySelectFighter("goku", out _), "Troca ignorou dano acumulado.");
+            hero.Health.CurrentHealth = 1250;
+            Assert(hero.TrySelectFighter("bulma", out _) && hero.CurrentCombatStats.KiAttack == 1800
+                && hero.CurrentHealth == 900 && hero.BaseBattlePower == 1000
+                && hero.TryCaptureAuthenticatedState(out var snapshot) && snapshot?.ActiveCharacterId == "bulma",
+                "Falha ao trocar e capturar o estado do lutador.");
             GD.Print("[PASS] Loja do Mestre Kame");
             GetTree().Quit();
         }

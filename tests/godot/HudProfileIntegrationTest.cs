@@ -69,10 +69,10 @@ public partial class HudProfileIntegrationTest : Node
             Assert(modal.Visible, "Clique no portrait não abriu o modal.");
             Assert(ProfileLabel("Header/Identity/CharacterName").Text == "GOKU",
                 "Modal não resolveu o nome pela definição ativa.");
-            Assert(ProfileLabel("Attributes/AttackMultiplier").Text == "100%"
-                && ProfileLabel("Attributes/DefenseMultiplier").Text == "100%"
-                && ProfileLabel("Attributes/KiAttackMultiplier").Text == "100%"
-                && ProfileLabel("Attributes/MaxHealthMultiplier").Text == "100%",
+            Assert(ProfileLabel("Attributes/AttackMultiplier").Text == "110%"
+                && ProfileLabel("Attributes/DefenseMultiplier").Text == "95%"
+                && ProfileLabel("Attributes/KiAttackMultiplier").Text == "90%"
+                && ProfileLabel("Attributes/MaxHealthMultiplier").Text == "105%",
                 "Modal não exibiu os multiplicadores da definição.");
 
             _player.TotalXp = 100;
@@ -82,18 +82,18 @@ public partial class HudProfileIntegrationTest : Node
             _player.BaseBattlePower = 110;
             _player.Health.CurrentHealth = 55;
 
-            Assert(healthLabel.Text == "HP 55 / 110",
+            Assert(healthLabel.Text == "HP 55 / 115",
                 "HUD de HP não reagiu ao sinal de vida.");
             Assert(ProfileLabel("Overview/Progression/BattlePowerValue").Text.Contains(
                     "110", StringComparison.Ordinal)
                 && ProfileLabel("Overview/Progression/LevelReset/LevelValue").Text == "NÍVEL 1"
                 && ProfileLabel("Attributes/AttackValue").Text.Contains(
-                    "110", StringComparison.Ordinal)
+                    "121", StringComparison.Ordinal)
                 && ProfileLabel("Attributes/DefenseValue").Text.Contains(
-                    "110", StringComparison.Ordinal)
+                    "104", StringComparison.Ordinal)
                 && ProfileLabel("Attributes/KiAttackValue").Text.Contains(
-                    "110", StringComparison.Ordinal)
-                && ProfileLabel("Attributes/MaxHealthValue").Text == "110",
+                    "99", StringComparison.Ordinal)
+                && ProfileLabel("Attributes/MaxHealthValue").Text == "115",
                 "Modal aberto não atualizou progressão e atributos em tempo real.");
             Assert(!GetTree().Paused, "Abrir o perfil pausou a árvore multiplayer.");
 
@@ -139,8 +139,14 @@ public partial class HudProfileIntegrationTest : Node
         Assert(!collection.Visible, "Conversa fora do alcance.");
         _player.Position = bulma.Position;
         Reply("goku", "oolong", "oolong", "unknown");
-        var grid = collection.FindChildren("*", "GridContainer", true, false).OfType<GridContainer>().Single();
+        var grid = collection.FindChildren("*", "GridContainer", true, false).OfType<GridContainer>().Single(g => g.Columns == 4);
         Assert(collection.Visible && _player.InventoryOpen && grid.GetChildCount() == 8, "Catálogo incompleto.");
+        var labels = collection.FindChildren("*", "Label", true, false).OfType<Label>().ToArray();
+        grid.GetChild<Button>(7).EmitSignal(Button.SignalName.Pressed);
+        Assert(labels.Any(l => l.Text == "180%") && labels.Any(l => l.Text == "198")
+            && labels.Any(l => l.Text.Contains("440%")), "Projeção da Bulma incorreta.");
+        Assert(collection.FindChildren("*", "Button", true, false).OfType<Button>()
+            .Any(b => b.Disabled && b.Text == "Ainda não coletado"), "Troca de lutador bloqueado habilitada.");
         var controls = collection.FindChildren("*", "Button", true, false).OfType<Button>().ToArray();
         void Press(string name) => controls.Single(b => b.Text == name).EmitSignal(Button.SignalName.Pressed);
         Press("Coletados");

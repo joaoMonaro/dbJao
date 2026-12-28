@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 using System;
 
 public partial class NetworkManager : Node2D
@@ -300,6 +301,7 @@ public partial class NetworkManager : Node2D
         if (_spawner is null)
             return false;
 
+        var registeredScenes = new HashSet<string>();
         foreach (CharacterDefinition definition in CharacterRegistry.All)
         {
             if (!ResourceLoader.Exists(definition.PlayerScenePath, "PackedScene"))
@@ -310,7 +312,8 @@ public partial class NetworkManager : Node2D
                 return false;
             }
 
-            _spawner.AddSpawnableScene(definition.PlayerScenePath);
+            if (registeredScenes.Add(definition.PlayerScenePath))
+                _spawner.AddSpawnableScene(definition.PlayerScenePath);
         }
 
         return true;

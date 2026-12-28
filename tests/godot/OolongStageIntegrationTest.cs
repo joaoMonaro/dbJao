@@ -90,7 +90,7 @@ public partial class OolongStageIntegrationTest : NetworkManager
                 "Dano ainda na preparação.");
             for (int step = 0; step < 14; step++)
                 boss._PhysicsProcess(0.05);
-            Assert(_attacker.CurrentHealth == hpA - 243 && _spectator.CurrentHealth == hpB,
+            Assert(_attacker.CurrentHealth == hpA - 251 && _spectator.CurrentHealth == hpB,
                 "Investida deveria acertar uma vez e respeitar a esquiva em profundidade.");
             Assert(boss.CurrentForm == Oolong.Form.Exhausted
                 && _attacker.TryApplyServerPhysicalAttack(boss, 1m, out long vulnerable)

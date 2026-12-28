@@ -52,6 +52,7 @@ public sealed class CharacterRepositoryPostgresTests
             Assert.Equal(150, reloaded.TotalXp);
             Assert.Equal(1, reloaded.Level);
             Assert.Equal(110, reloaded.BaseBattlePower);
+            Assert.Equal(110, reloaded.User.BaseBattlePower);
             Assert.Equal(104, reloaded.CurrentHealth);
             Assert.Equal("bear_thief_01", reloaded.MapId);
             Assert.Equal("bear_thief", Assert.Single(reloaded.CompletedStages).StageId);
@@ -72,6 +73,24 @@ public sealed class CharacterRepositoryPostgresTests
             Assert.Equal(1, equippedHero.OwnedItems);
             Assert.Equal(0, equippedHero.EquippedItems);
             Assert.Equal(2, equippedHero.InventoryRevision);
+
+            Character sibling = new() { Name = "Sibling", UserId = user.Id };
+            await repository.AddAsync(sibling, CancellationToken.None);
+            Assert.Equal(110, sibling.User.BaseBattlePower);
+            Task<bool> Switch(string id, long power) =>
+                repository.UpdateStateAsync(sibling.Id, user.Id, 50, 154, 0, 0, 0, power,
+                    id, [], "kame_house", 700, 500, null, CancellationToken.None);
+            Assert.False(await Switch("oolong", 210));
+            Assert.False(await Switch("goku", 10));
+            await db.Users.Where(row => row.Id == user.Id)
+                .ExecuteUpdateAsync(update => update.SetProperty(row => row.CollectedFighters, new[] { "goku", "oolong" }));
+            Assert.True(await Switch("oolong", 210));
+            Assert.False(await Save(user.Id, 175));
+            var saves = await repository.GetAllByUserIdAsync(user.Id, CancellationToken.None);
+            Assert.All(saves, save => Assert.Equal(210, save.User.BaseBattlePower));
+            Assert.Equal("oolong", saves.Single(c => c.Id == sibling.Id).ActiveCharacterId);
+            Assert.Equal("goku", saves.Single(c => c.Id == hero.Id).ActiveCharacterId);
+            Assert.Equal(150, saves.Single(c => c.Id == hero.Id).TotalXp);
         }
         finally
         {

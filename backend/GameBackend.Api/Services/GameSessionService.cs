@@ -141,9 +141,9 @@ public sealed class GameSessionService(
             Level: character.Level,
             Reset: character.Reset,
             TotalXp: character.TotalXp,
-            BaseBattlePower: character.BaseBattlePower,
+            BaseBattlePower: session.User.BaseBattlePower,
             ActiveCharacterId: character.ActiveCharacterId,
-            CollectedFighters: character.CollectedFighters,
+            CollectedFighters: session.User.CollectedFighters,
             CompletedStages: character.CompletedStages
                 .Select(completion => completion.StageId)
                 .Order(StringComparer.Ordinal)

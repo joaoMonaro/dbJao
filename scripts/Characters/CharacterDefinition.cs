@@ -1,7 +1,16 @@
 using System;
 
+public enum FighterRarity { Common, Uncommon, Rare, Epic, Legendary }
+
 public sealed class CharacterDefinition
 {
+    public FighterRarity Rarity { get; }
+    public string Style { get; }
+    public int PortraitIndex { get; }
+    public string Region { get; }
+    public string Story { get; }
+    public int TotalPercent => (int)(100m * (AttackMultiplier + DefenseMultiplier + KiAttackMultiplier + MaxHealthMultiplier));
+
     public string Id { get; }
     public string Name { get; }
     public decimal AttackMultiplier { get; }
@@ -19,7 +28,12 @@ public sealed class CharacterDefinition
         decimal kiAttackMultiplier,
         decimal maxHealthMultiplier,
         string playerScenePath,
-        string portraitTexturePath)
+        string portraitTexturePath,
+        FighterRarity rarity = FighterRarity.Common,
+        string style = "",
+        int portraitIndex = 0,
+        string region = "",
+        string story = "")
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException("Id do personagem é obrigatório.", nameof(id));
@@ -42,6 +56,11 @@ public sealed class CharacterDefinition
                 nameof(portraitTexturePath));
         }
 
+        Rarity = rarity;
+        Style = style;
+        PortraitIndex = portraitIndex;
+        Region = region;
+        Story = story;
         Id = id.Trim();
         Name = name.Trim();
         AttackMultiplier = attackMultiplier;

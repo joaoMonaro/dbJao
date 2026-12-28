@@ -14,6 +14,7 @@ public sealed class CharacterRepository(GameDbContext dbContext) : ICharacterRep
     {
         return await dbContext.Characters
             .AsNoTracking()
+            .Include(character => character.User)
             .Include(character => character.CompletedStages)
             .Where(character => character.UserId == userId)
             .OrderBy(character => character.CreatedAt)
@@ -28,6 +29,7 @@ public sealed class CharacterRepository(GameDbContext dbContext) : ICharacterRep
     {
         return dbContext.Characters
             .AsNoTracking()
+            .Include(character => character.User)
             .Include(character => character.CompletedStages)
             .SingleOrDefaultAsync(
                 character => character.Id == id && character.UserId == userId,
@@ -57,6 +59,10 @@ public sealed class CharacterRepository(GameDbContext dbContext) : ICharacterRep
 
     public async Task AddAsync(Character character, CancellationToken cancellationToken)
     {
+        character.User = await dbContext.Users.SingleAsync(user => user.Id == character.UserId, cancellationToken);
+        character.BaseBattlePower = character.User.BaseBattlePower;
+        character.MaxHealth = (int)Math.Min(int.MaxValue, character.User.BaseBattlePower);
+        character.CurrentHealth = character.MaxHealth;
         dbContext.Characters.Add(character);
         await dbContext.SaveChangesAsync(cancellationToken);
     }
@@ -87,6 +93,14 @@ public sealed class CharacterRepository(GameDbContext dbContext) : ICharacterRep
         {
             await using var transaction = await dbContext.Database.BeginTransactionAsync(
                 ct);
+            // Account and slot are saved atomically. A stale peer cannot lower account power.
+            int accountRows = await dbContext.Users
+                .Where(user => user.Id == userId && user.BaseBattlePower <= baseBattlePower
+                    && user.CollectedFighters.Contains(activeCharacterId))
+                .ExecuteUpdateAsync(update => update.SetProperty(user => user.BaseBattlePower, baseBattlePower), ct);
+            if (accountRows != 1)
+                return false;
+
             int affectedRows = await dbContext.Characters
                 .Where(character =>
                     character.Id == characterId

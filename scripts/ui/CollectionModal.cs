@@ -4,28 +4,23 @@ using System.Linq;
 
 public partial class CollectionModal : ColorRect
 {
-    private sealed record Entry(string Id, string Name, string Region, string Story);
-
-    private static readonly Entry[] Roster =
-    [
-        new(CharacterRegistry.DefaultCharacterId, "Goku", "Monte Paozu", "Criado pelo vovô Gohan, saiu de casa com seu bastão e a esfera de quatro estrelas."),
-        new(StageIds.BearThief, "Bear Thief", "Estrada", "Um ladrão enorme com uma espada à altura. Foi um dos primeiros a cruzar o caminho de Goku e Bulma."),
-        new(StageIds.Oolong, "Oolong", "Vila de Oolong", "Pode assumir quase qualquer forma, mas depois de cinco minutos precisa descansar."),
-        new("yamcha", "Yamcha", "Deserto", "O parceiro de Pual domina o Punho do Lobo. Encarar a Bulma é que dá medo nele."),
-        new("monster_carrot", "Monster Carrot", "Gangue dos Coelhos", "O chefe da gangue usa luvas por um bom motivo. Um toque de suas mãos transforma gente em cenoura."),
-        new("pilaf", "Imperador Pilaf", "Castelo de Pilaf", "Com Mai e Shu ao seu lado, sonha em reunir as sete esferas e dominar o mundo."),
-        new("kame", "Mestre Kame", "Ilha Kame", "O criador do Kamehameha leva uma vida tranquila na ilha. Até chegar a hora do treino."),
-        new("bulma", "Bulma", "Corporação Cápsula", "Inventei o Radar do Dragão pra procurar as esferas. Agora também acompanho sua coleção!")
-    ];
+    private static readonly CharacterDefinition[] Roster = CharacterRegistry.All.ToArray();
 
     private Player? _hero;
     private readonly HashSet<string> _owned = new();
+    private readonly Button _choose = ActionButton("Jogar com este lutador");
+    private readonly Label _power = TextLabel(21, "ffcd60");
+    private readonly Label _rarity = TextLabel(21, "ffcd60");
+    private readonly Label[] _values = new Label[4];
+    private readonly Label[] _rates = new Label[4];
+    private int _selected;
+    private bool _saving;
     private readonly Label _count = TextLabel(27, "ffc65b");
-    private readonly Label _name = TextLabel(35, "ffffff");
+    private readonly Label _name = TextLabel(30, "ffffff");
     private readonly Label _place = TextLabel(19, "74dedd");
-    private readonly Label _story = TextLabel(21, "d1e1f5");
+    private readonly Label _story = TextLabel(17, "d1e1f5");
     private readonly Label _state = TextLabel(20, "ffffff");
-    private readonly TextureRect _portrait = Portrait(262);
+    private readonly TextureRect _portrait = Portrait(155);
     private readonly GridContainer _grid = new() { Columns = 4 };
     private readonly Button[] _filters = new Button[3];
     private readonly List<(int Index, Button Card)> _shown = new();
@@ -37,7 +32,7 @@ public partial class CollectionModal : ColorRect
         Color = new Color("041027d6");
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Theme = new Theme { DefaultFont = GD.Load<Font>("res://scenes/ui/InterfaceBold.tres") };
-        _atlas = GD.Load<Texture2D>("res://assets/collection/classic.png");
+        _atlas = GD.Load<Texture2D>(CharacterRegistry.PortraitAtlas);
         var center = new CenterContainer();
         AddChild(center);
         center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -79,19 +74,52 @@ public partial class CollectionModal : ColorRect
         gallery.AddChild(_grid);
         _grid.AddThemeConstantOverride("h_separation", 12);
         _grid.AddThemeConstantOverride("v_separation", 12);
-        var detail = new PanelContainer { CustomMinimumSize = new Vector2(366, 525) };
+        var detail = new PanelContainer { CustomMinimumSize = new Vector2(460, 640) };
         detail.AddThemeStyleboxOverride("panel", Box("192e4a", "345376", 22));
         body.AddChild(detail);
         var info = new VBoxContainer();
         detail.AddChild(info);
         info.AddThemeConstantOverride("separation", 9);
-        info.AddChild(_place);
+        var heading = new HBoxContainer();
+        info.AddChild(heading);
+        _place.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        heading.AddChild(_place);
+        heading.AddChild(_rarity);
         info.AddChild(_portrait);
         info.AddChild(_name);
         _story.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _story.SizeFlagsVertical = SizeFlags.ExpandFill;
         info.AddChild(_story);
+        info.AddChild(_power);
+        var table = new GridContainer { Columns = 3 };
+        table.AddThemeConstantOverride("h_separation", 22);
+        table.AddThemeConstantOverride("v_separation", 3);
+        info.AddChild(table);
+        string[] attributes = ["Ataque", "Defesa", "Vida máxima", "Ataque mágico"];
+        for (int i = 0; i < attributes.Length; i++)
+        {
+            var label = TextLabel(19, "bad3e9");
+            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            table.AddChild(label);
+            _rates[i] = TextLabel(19, "74dedd");
+            _values[i] = TextLabel(20, "ffffff");
+            _rates[i].HorizontalAlignment = HorizontalAlignment.Right;
+            _values[i].HorizontalAlignment = HorizontalAlignment.Right;
+            table.AddChild(_rates[i]);
+            table.AddChild(_values[i]);
+            label.Text = attributes[i];
+        }
         info.AddChild(_state);
+        info.AddChild(_choose);
+        _choose.Pressed += () =>
+        {
+            if (_hero is null || _saving)
+                return;
+            _saving = true;
+            _choose.Disabled = true;
+            _state.Text = "Salvando…";
+            _hero.ChooseFighter(Roster[_selected].Id);
+        };
     }
 
     public void Bind(Player? hero)
@@ -99,11 +127,16 @@ public partial class CollectionModal : ColorRect
         if (IsInstanceValid(_hero))
         {
             _hero!.CollectionReceived -= Present;
+            _hero.FighterSelectionReply -= OnSelection;
             Close();
         }
         _hero = hero;
+        _saving = false;
         if (hero != null)
+        {
             hero.CollectionReceived += Present;
+            hero.FighterSelectionReply += OnSelection;
+        }
     }
 
     public override void _Process(double delta)
@@ -152,6 +185,7 @@ public partial class CollectionModal : ColorRect
     {
         if (!IsInstanceValid(_hero) || !_hero!.CanTalkTo("Bulma") || _hero.InventoryOpen)
             return;
+        _saving = false;
         _owned.Clear();
         _owned.UnionWith(ids);
         _hero.InventoryOpen = true;
@@ -160,7 +194,7 @@ public partial class CollectionModal : ColorRect
         Show();
     }
 
-    private bool Owned(Entry entry) => _owned.Contains(entry.Id);
+    private bool Owned(CharacterDefinition entry) => _owned.Contains(entry.Id);
 
     private void Filter(int filter)
     {
@@ -180,7 +214,7 @@ public partial class CollectionModal : ColorRect
             if ((filter == 1 && !owned) || (filter == 2 && owned))
                 continue;
             int index = i;
-            var card = new Button { CustomMinimumSize = new Vector2(200, 225) };
+            var card = new Button { CustomMinimumSize = new Vector2(200, 246) };
             card.Pressed += () => Select(index);
             _grid.AddChild(card);
             _shown.Add((index, card));
@@ -196,6 +230,11 @@ public partial class CollectionModal : ColorRect
             name.Text = Roster[i].Name;
             name.HorizontalAlignment = HorizontalAlignment.Center;
             stack.AddChild(name);
+            var tier = Tier(Roster[i].Rarity);
+            var rarity = TextLabel(15, tier.Color);
+            rarity.Text = tier.Name;
+            rarity.HorizontalAlignment = HorizontalAlignment.Center;
+            stack.AddChild(rarity);
             var status = TextLabel(16, owned ? "67e6c9" : "bdcbe0");
             status.Text = owned ? "COLETADO" : "A COLETAR";
             status.HorizontalAlignment = HorizontalAlignment.Center;
@@ -207,29 +246,72 @@ public partial class CollectionModal : ColorRect
             empty.Text = filter == 1 ? "Sua coleção está vazia." : "Coleção completa!";
             _grid.AddChild(empty);
         }
-        Select(_shown.Count == 0 ? 0 : _shown[0].Index);
+        _grid.GetParent<Control>().CustomMinimumSize = new Vector2(836, 0);
+        int active = _shown.FindIndex(card => Roster[card.Index].Id == _hero!.ActiveCharacterId);
+        Select(_shown.Count == 0 ? 0 : _shown[System.Math.Max(active, 0)].Index);
     }
+
+    private void OnSelection(string message)
+    {
+        _saving = false;
+        if (!Visible)
+            return;
+        RefreshDetails();
+        _state.Text = message;
+    }
+
+    private static (string Name, string Color) Tier(FighterRarity tier) => tier switch
+    {
+        FighterRarity.Common => ("Comum", "d2e0f2"),
+        FighterRarity.Uncommon => ("Incomum", "67e6b0"),
+        FighterRarity.Rare => ("Raro", "66c8ff"),
+        FighterRarity.Epic => ("Épico", "d3a1ff"),
+        FighterRarity.Legendary => ("Lendário", "ffbe45"),
+        _ => throw new System.ArgumentOutOfRangeException(nameof(tier))
+    };
 
     private void Select(int index)
     {
+        _selected = index;
         foreach (var (id, card) in _shown)
             card.AddThemeStyleboxOverride("normal", id == index
                 ? Box("314661", "ffc65b", 6) : Box("1c304c", "344f6e", 6));
+        RefreshDetails();
+    }
+
+    private void RefreshDetails()
+    {
+        if (_hero is null)
+            return;
+        int index = _selected;
         var entry = Roster[index];
         _portrait.Texture = Art(index);
         _name.Text = entry.Name;
         _place.Text = entry.Region.ToUpperInvariant();
         _story.Text = entry.Story;
-        _state.Text = Owned(entry) ? "Na sua coleção" : "Ainda não coletado";
+        var tier = Tier(entry.Rarity);
+        _rarity.Text = tier.Name.ToUpperInvariant();
+        _rarity.AddThemeColorOverride("font_color", new Color(tier.Color));
+        _power.Text = $"Poder da conta   {_hero.BaseBattlePower:N0}";
+        var stats = _hero.PreviewStats(entry);
+        void Stat(int row, decimal multiplier, long final)
+        {
+            _rates[row].Text = $"{multiplier * 100m:0}%";
+            _values[row].Text = final.ToString("N0");
+        }
+        Stat(0, entry.AttackMultiplier, stats.Attack);
+        Stat(1, entry.DefenseMultiplier, stats.Defense);
+        Stat(2, entry.MaxHealthMultiplier, stats.MaxHealth);
+        Stat(3, entry.KiAttackMultiplier, stats.KiAttack);
+        bool active = _hero.ActiveCharacterId == entry.Id;
+        _choose.Disabled = !Owned(entry) || active || _saving;
+        _choose.Text = active ? "Em campo" : Owned(entry) ? "Jogar com " + entry.Name : "Ainda não coletado";
+        _state.Text = $"{entry.Style}   •   {entry.TotalPercent}% no total";
         _state.AddThemeColorOverride("font_color", new Color(Owned(entry) ? "67e6c9" : "ffcd60"));
     }
 
-    private AtlasTexture Art(int id) => new()
-    {
-        Atlas = _atlas,
-        Region = new Rect2(id % 3 * 418, id / 3 * 418, 418, 418),
-        FilterClip = true
-    };
+    private AtlasTexture Art(int index) =>
+        FighterPortrait.FromAtlas(_atlas, Roster[index].PortraitIndex);
 
     private static TextureRect Portrait(int size) => new()
     {

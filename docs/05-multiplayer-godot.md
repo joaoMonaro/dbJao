@@ -154,17 +154,15 @@ local. Sincronização, reconexão e eventos de apresentação não concedem pod
 ### Personagem jogável ativo e atributos derivados
 
 `scripts/Characters/CharacterRegistry.cs` é a fonte central das definições jogáveis.
-Cada `CharacterDefinition` contém ID, nome, multiplicadores de Attack, Defense e
-KiAttack e o caminho da cena do jogador. O primeiro registro é `goku`, com os três
-multiplicadores em `1.00` e a cena `res://scenes/Player.tscn`.
-Na inicialização, o `NetworkManager` registra no `MultiplayerSpawner` todas as cenas
-expostas pelo registry; o caminho não fica repetido na lógica de spawn.
+Cada ID representa um lutador ou forma independente, com retrato, raridade e quatro
+multiplicadores. O spawner registra uma vez cada cena distinta. A cena compartilhada
+`Player.tscn` usa o ID replicado para trocar os quadros do corpo e o retrato.
 
-O registro persistido mantém somente `ActiveCharacterId`; os multiplicadores e os
-atributos calculados não são persistidos. Após autenticar, o servidor resolve esse ID
-no registry e instancia a cena configurada. Um ID inexistente gera erro no log e é
-normalizado para `goku`; o snapshot salvo na desconexão persiste o fallback. O cliente
-não possui RPC para escolher ou alterar o personagem ativo.
+A sessão carrega o poder e a coleção de `users`. Só uma conexão por conta pode
+jogar enquanto houver um save em andamento ou um jogador online. O cliente pede
+a troca pelo ID. O servidor verifica remetente, conversa, alcance da Bulma, posse
+e estado de combate. O save mantém `ActiveCharacterId` por slot. Fichas bloqueadas
+permitem comparar os atributos. Consulte [a coleção](18-colecao-bulma.md).
 
 `CombatStatsCalculator` recebe o `BaseBattlePower`, que nesta etapa também representa
 o Poder de Luta efetivo, e a definição ativa. Ele calcula separadamente:

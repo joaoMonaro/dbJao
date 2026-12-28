@@ -185,7 +185,7 @@ public sealed class GameSessionServiceTests
         bool characterBelongsToUser = true)
     {
         User? user = hasUser
-            ? new User { Id = UserId, Username = "account", Email = "account@test.local" }
+            ? new User { BaseBattlePower = 12310, Id = UserId, Username = "account", Email = "account@test.local" }
             : null;
         Character? character = hasCharacter
             ? new Character
@@ -360,6 +360,7 @@ public sealed class GameSessionServiceTests
                 session.GameServerId = gameServerId;
                 session.User = new User
                 {
+                    BaseBattlePower = 12310,
                     Id = UserId,
                     Username = "account",
                     Email = "account@test.local",

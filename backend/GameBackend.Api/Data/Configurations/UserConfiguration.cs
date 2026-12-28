@@ -8,7 +8,12 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
 {
     public void Configure(EntityTypeBuilder<User> builder)
     {
-        builder.ToTable("users");
+        builder.ToTable("users", table =>
+            table.HasCheckConstraint("ck_users_base_battle_power", "\"BaseBattlePower\" >= 10"));
+        builder.Property(user => user.BaseBattlePower).HasDefaultValue(10L);
+        builder.Property(user => user.CollectedFighters)
+            .HasDefaultValueSql("ARRAY['goku']::text[]")
+            .IsRequired();
         builder.HasKey(user => user.Id);
 
         builder.Property(user => user.Username)

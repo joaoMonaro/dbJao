@@ -14,10 +14,10 @@ public sealed class PlayableCharacterTests
 
         Assert.Equal("goku", goku.Id);
         Assert.Equal("Goku", goku.Name);
-        Assert.Equal(1.00m, goku.AttackMultiplier);
-        Assert.Equal(1.00m, goku.DefenseMultiplier);
-        Assert.Equal(1.00m, goku.KiAttackMultiplier);
-        Assert.Equal(1.00m, goku.MaxHealthMultiplier);
+        Assert.Equal(1.10m, goku.AttackMultiplier);
+        Assert.Equal(0.95m, goku.DefenseMultiplier);
+        Assert.Equal(0.90m, goku.KiAttackMultiplier);
+        Assert.Equal(1.05m, goku.MaxHealthMultiplier);
         Assert.Equal("res://scenes/Player.tscn", goku.PlayerScenePath);
         Assert.Equal(
             "res://assets/player_hub/goku_portrait.tres",
@@ -39,11 +39,11 @@ public sealed class PlayableCharacterTests
     }
 
     [Fact]
-    public void GokuUsesWholeBattlePowerForEveryStat()
+    public void GokuDistributesPowerAcrossFourAttributes()
     {
         CombatStats stats = Calculator.Calculate(10_000, CharacterRegistry.Get("goku"));
 
-        Assert.Equal(new CombatStats(10_000, 10_000, 10_000, 10_000), stats);
+        Assert.Equal(new CombatStats(11_000, 9_500, 9_000, 10_500), stats);
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public sealed class PlayableCharacterTests
         CombatStats strongerStats = Calculator.Calculate(battlePower, stronger);
 
         Assert.Equal(50_000, battlePower);
-        Assert.Equal(50_000, gokuStats.Attack);
+        Assert.Equal(55_000, gokuStats.Attack);
         Assert.Equal(70_000, strongerStats.Attack);
     }
 
@@ -90,6 +90,24 @@ public sealed class PlayableCharacterTests
         Assert.Equal(
             new CombatStats(long.MaxValue, long.MaxValue, long.MaxValue, long.MaxValue),
             stats);
+    }
+
+    [Theory]
+    [InlineData("goku", 400, 1100, 950, 1050, 900)]
+    [InlineData("oolong", 400, 800, 900, 1400, 900)]
+    [InlineData("bulma", 440, 650, 900, 1050, 1800)]
+    [InlineData("bear_thief", 440, 1350, 1150, 1500, 400)]
+    [InlineData("yamcha", 480, 1750, 1000, 1100, 950)]
+    [InlineData("monster_carrot", 480, 850, 1100, 1200, 1650)]
+    [InlineData("pilaf", 520, 900, 1500, 1200, 1600)]
+    [InlineData("kame", 560, 1250, 1100, 1200, 2050)]
+    public void RosterUsesAccountPowerAndRarityBudget(string id, int budget,
+        int attack, int defense, int life, int magic)
+    {
+        var entry = CharacterRegistry.Get(id);
+        Assert.Equal(budget, entry.TotalPercent);
+        Assert.Equal(400 + 40 * (int)entry.Rarity, budget);
+        Assert.Equal(new CombatStats(attack, defense, magic, life), Calculator.Calculate(1000, entry));
     }
 
     private static CharacterDefinition TestDefinition(

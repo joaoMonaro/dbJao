@@ -114,6 +114,7 @@ public partial class Player : CharacterBody2D, IDamageable
                 return;
 
             _activeCharacterId = definition.Id;
+            UpdateFighterVisual();
             RecalculateCombatStats();
         }
     }
@@ -131,6 +132,7 @@ public partial class Player : CharacterBody2D, IDamageable
             if (changedMap)
             {
                 _talkingToKame = false;
+                _browsingCollection = false;
                 if (IsAutoHunting)
                     IsAutoHunting = false;
                 else
@@ -241,6 +243,8 @@ public partial class Player : CharacterBody2D, IDamageable
             OwnerPeerId = peerId;
 
         _animatedSprite = GetNodeOrNull<AnimatedSprite2D>("VisualRoot/AnimatedSprite2D");
+        _originalFrames = _animatedSprite?.SpriteFrames;
+        UpdateFighterVisual();
         if (!NetworkManager.RunningAsServer && _animatedSprite is not null)
             _animatedSprite.GetParent().AddChild(new LaneShadow());
         _bodyShape = GetNodeOrNull<CollisionShape2D>("CollisionShape2D");
@@ -382,7 +386,9 @@ public partial class Player : CharacterBody2D, IDamageable
             ? data.MapId : WorldMaps.KameHouse;
         RecalculateCombatStats();
         _health.Configure(CharacterName, MaxHealth, RespawnDelay);
-        _health.CurrentHealth = Mathf.Clamp(data.CurrentHealth, 0, MaxHealth);
+        // Other slots can raise account power while this slot is offline.
+        long missing = Math.Max(0L, (long)data.MaxHealth - data.CurrentHealth);
+        _health.CurrentHealth = data.CurrentHealth == 0 ? 0 : (int)Math.Max(1L, MaxHealth - missing);
         ClampToViewport();
         _spawnPosition = GlobalPosition;
 
@@ -537,8 +543,7 @@ public partial class Player : CharacterBody2D, IDamageable
     private void RecalculateCombatStats()
     {
         CharacterDefinition definition = CharacterRegistry.Get(ActiveCharacterId);
-        _combatStats = InventoryState.Apply(
-            CombatStatsCalculator.Calculate(BaseBattlePower, definition), EquippedItems);
+        _combatStats = PreviewStats(definition);
         MaxHealth = _combatStats.MaxHealth >= int.MaxValue
             ? int.MaxValue
             : Mathf.Max((int)_combatStats.MaxHealth, 1);
@@ -961,7 +966,9 @@ public partial class Player : CharacterBody2D, IDamageable
             return false;
         }
 
-        long attack = CurrentCombatStats.Attack;
+        // A Ki specialist channels the basic hit through the magic attribute.
+        long attack = ActiveCharacterDefinition.KiAttackMultiplier > ActiveCharacterDefinition.AttackMultiplier
+            ? CurrentCombatStats.KiAttack : CurrentCombatStats.Attack;
         try
         {
             damage = PhysicalDamageCalculator.Calculate(

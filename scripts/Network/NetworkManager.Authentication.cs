@@ -12,7 +12,7 @@ public partial class NetworkManager
 
     private readonly Dictionary<int, PendingConnection> _pendingConnections = new();
     private readonly Dictionary<int, AuthenticatedCharacterData> _authenticatedPeers = new();
-    private readonly Dictionary<Guid, int> _onlineCharacters = new();
+    private readonly Dictionary<Guid, int> _onlineAccounts = new();
     private readonly Dictionary<Guid, Task<bool>> _pendingSaves = new();
     private readonly List<int> _expiredPeers = [];
 
@@ -215,15 +215,15 @@ public partial class NetworkManager
         CharacterDefinition activeDefinition = CharacterRegistry.ResolveOrDefault(
             character.ActiveCharacterId,
             out bool usedCharacterFallback);
-        if (usedCharacterFallback)
+        if (usedCharacterFallback || !Array.Exists(character.CollectedFighters, id => id == activeDefinition.Id))
         {
             GD.PushError(
                 $"[CHARACTER] Id persistido inválido '{character.ActiveCharacterId}' "
-                + $"para {character.CharacterId}; usando '{activeDefinition.Id}'.");
-            character.ActiveCharacterId = activeDefinition.Id;
+                + $"para {character.CharacterId}; usando '{CharacterRegistry.DefaultCharacterId}'.");
+            character.ActiveCharacterId = CharacterRegistry.DefaultCharacterId;
         }
 
-        if (_onlineCharacters.ContainsKey(character.CharacterId) || _pendingSaves.ContainsKey(character.CharacterId))
+        if (_onlineAccounts.ContainsKey(character.UserId) || _pendingSaves.ContainsKey(character.UserId))
         {
             GD.Print($"[AUTH] Personagem já online rejeitado: {character.CharacterId}");
             RejectPeer(peerId, "CHARACTER_ALREADY_ONLINE");
@@ -233,13 +233,13 @@ public partial class NetworkManager
         pending.State = ConnectionAuthState.Authenticated;
         pending.CharacterId = character.CharacterId.ToString("D");
         _authenticatedPeers[peerId] = character;
-        _onlineCharacters[character.CharacterId] = peerId;
+        _onlineAccounts[character.UserId] = peerId;
         _pendingConnections.Remove(peerId);
 
         if (!SpawnPlayer(peerId, character))
         {
             _authenticatedPeers.Remove(peerId);
-            _onlineCharacters.Remove(character.CharacterId);
+            _onlineAccounts.Remove(character.UserId);
             RejectPeer(peerId, "PLAYER_SPAWN_FAILED");
             return;
         }
@@ -315,7 +315,7 @@ public partial class NetworkManager
         if (!_authenticatedPeers.Remove(peerId, out AuthenticatedCharacterData? character))
             return;
 
-        _onlineCharacters.Remove(character.CharacterId);
+        _onlineAccounts.Remove(character.UserId);
         Player? player = _players?.GetNodeOrNull<Player>(peerId.ToString());
         if (player?.TryCaptureAuthenticatedState(out AuthenticatedPlayerState? state) == true
             && state is not null)
@@ -326,17 +326,17 @@ public partial class NetworkManager
 
     internal async Task<bool> SavePlayerSnapshotAsync(AuthenticatedPlayerState state)
     {
-        _pendingSaves.TryGetValue(state.CharacterId, out Task<bool>? previous);
+        _pendingSaves.TryGetValue(state.UserId, out Task<bool>? previous);
         Task<bool> save = SaveAfterPreviousAsync(previous, state);
-        _pendingSaves[state.CharacterId] = save;
+        _pendingSaves[state.UserId] = save;
         try
         {
             return await save;
         }
         finally
         {
-            if (_pendingSaves.GetValueOrDefault(state.CharacterId) == save)
-                _pendingSaves.Remove(state.CharacterId);
+            if (_pendingSaves.GetValueOrDefault(state.UserId) == save)
+                _pendingSaves.Remove(state.UserId);
         }
     }
 

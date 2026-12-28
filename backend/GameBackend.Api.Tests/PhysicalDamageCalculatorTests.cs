@@ -40,7 +40,7 @@ public sealed class PhysicalDamageCalculatorTests
             10_000,
             CharacterRegistry.Get("goku"));
 
-        Assert.Equal(5_000, Calculator.Calculate(stats.Attack, stats.Defense, 1.0m));
+        Assert.Equal(5_902, Calculator.Calculate(stats.Attack, stats.Defense, 1.0m));
     }
 
     [Theory]

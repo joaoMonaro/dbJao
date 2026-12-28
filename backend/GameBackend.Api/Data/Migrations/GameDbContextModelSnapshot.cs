@@ -252,6 +252,17 @@ namespace GameBackend.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<long>("BaseBattlePower")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(10L);
+
+                    b.PrimitiveCollection<string[]>("CollectedFighters")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasDefaultValueSql("ARRAY['goku']::text[]");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -286,7 +297,10 @@ namespace GameBackend.Api.Data.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("users", (string)null);
+                    b.ToTable("users", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_users_base_battle_power", "\"BaseBattlePower\" >= 10");
+                        });
                 });
 
             modelBuilder.Entity("GameBackend.Api.Entities.Character", b =>

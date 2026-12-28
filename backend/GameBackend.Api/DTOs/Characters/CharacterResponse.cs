@@ -27,7 +27,7 @@ public sealed record CharacterResponse(
             character.Level,
             character.Reset,
             character.TotalXp,
-            character.BaseBattlePower,
+            character.User.BaseBattlePower,
             character.ActiveCharacterId,
             character.CompletedStages.Select(completion => completion.StageId)
                 .Order(StringComparer.Ordinal)
