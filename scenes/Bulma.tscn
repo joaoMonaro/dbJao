@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/collection/classic.png" id="kame"]
+[ext_resource type="Texture2D" path="res://assets/frame/bulma/idle/idle_front.png" id="body"]
 [ext_resource type="Font" path="res://scenes/ui/InterfaceBold.tres" id="bold"]
 
 [node name="Bulma" type="Node2D"]
@@ -11,18 +11,14 @@ polygon = PackedVector2Array(-43, 0, -31, -7, 0, -10, 31, -7, 43, 0, 31, 7, 0, 1
 color = Color(0.035, 0.056, 0.094, 0.42)
 
 [node name="Sprite" type="Sprite2D" parent="."]
-position = Vector2(0, -21)
-scale = Vector2(0.414, 0.414)
-region_enabled = true
-region_rect = Rect2(836, 836, 418, 418)
-region_filter_clip_enabled = true
-texture = ExtResource("kame")
+texture_filter = 1
+texture = ExtResource("body")
 
 [node name="Title" type="Label" parent="."]
 offset_left = -120.0
-offset_top = -174.0
+offset_top = -143.0
 offset_right = 120.0
-offset_bottom = -143.0
+offset_bottom = -112.0
 theme_override_colors/font_color = Color(0.36, 1, 0.91, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.08, 0.16, 1)
 theme_override_constants/outline_size = 8
@@ -34,9 +30,9 @@ text = "Bulma"
 
 [node name="Prompt" type="Label" parent="."]
 offset_left = -160.0
-offset_top = -144.0
+offset_top = -113.0
 offset_right = 160.0
-offset_bottom = -115.0
+offset_bottom = -84.0
 theme_override_colors/font_outline_color = Color(0.04, 0.08, 0.16, 1)
 theme_override_constants/outline_size = 7
 theme_override_font_sizes/font_size = 18

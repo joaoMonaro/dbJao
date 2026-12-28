@@ -42,6 +42,18 @@ de sombra, luz superior esquerda e borda opaca. Importe o sprite de mapa em esca
 com [a skill de personagens](../.agents/skills/create-character/SKILL.md) e revise
 a prévia no mapa antes de substituir uma arte aprovada.
 
+### Fichas da Ilha Kame · pose frontal
+
+| Personagem | Porte | Área visível | Paleta de referência |
+|---|---|---|---|
+| Goku | Normal | 50×121 px | Laranja, azul e preto |
+| Bulma | Normal | 56×125 px | Turquesa, rosa, roxo e azul |
+| Mestre Kame | Normal | 80×128 px com casco e bastão | Vermelho, amarelo, roxo e branco |
+
+Os três usam células de 192×192, âncora (96, 159) e escala 1:1.
+As poses ficam em `assets/frame/{goku,bulma,master_kame}/idle/idle_front.png`.
+Use as cores do PNG correspondente como amostras ao animar.
+
 ## Medidas por porte
 
 As coordenadas deste documento começam em `(0, 0)`, no canto superior esquerdo,

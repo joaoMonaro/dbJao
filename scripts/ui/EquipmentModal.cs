@@ -120,7 +120,7 @@ public partial class EquipmentModal : ColorRect
         }
         if (!Visible && input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }
             && _hero!.NearKame && GetTree().CurrentScene.GetNodeOrNull<Node2D>("MasterKame") is { } npc
-            && new Rect2(-78, -145, 156, 215).HasPoint(npc.GetLocalMousePosition()))
+            && new Rect2(-52, -143, 104, 213).HasPoint(npc.GetLocalMousePosition()))
         {
             Open(true);
             return true;

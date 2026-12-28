@@ -134,7 +134,7 @@ public partial class CollectionModal : ColorRect
         bool talk = input is InputEventKey { Pressed: true, Echo: false, Keycode: Key.E };
         bool click = input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }
             && GetTree().CurrentScene.GetNodeOrNull<Node2D>("Bulma") is { } bulma
-            && new Rect2(-65, -175, 130, 245).HasPoint(bulma.GetLocalMousePosition());
+            && new Rect2(-48, -143, 96, 213).HasPoint(bulma.GetLocalMousePosition());
         if (!talk && !click)
             return false;
         _hero.TalkToBulma();
