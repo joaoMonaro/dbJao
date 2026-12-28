@@ -1,0 +1,4 @@
+interface:
+  display_name: "Personagens do dbJao"
+  short_description: "Crie e revise sprites na escala do Goku da Ilha Kame"
+  default_prompt: "Use $create-character para preparar uma prévia em pixel art ao lado do Goku na Ilha Kame."

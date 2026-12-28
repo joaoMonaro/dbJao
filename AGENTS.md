@@ -120,6 +120,9 @@ clientes conforme `docs/07-testes.md`. Mudanças de schema exigem revisão de `U
 - Antes de concluir, procure no diff código duplicado, debug esquecido, secrets,
   alterações acidentais e mudanças arquiteturais não intencionais.
 
+Para criar ou revisar sprites de jogadores, NPCs, inimigos e chefes, use
+`create-character` em `.agents/skills/` e consulte `docs/14-padroes-de-personagens.md`.
+
 Use as skills `create-feature` e `fix-bug` em `.agents/skills/` quando correspondentes
 à tarefa. Elas complementam este manual; não substituem os critérios específicos do
 pedido atual.

@@ -26,6 +26,22 @@ O canvas deve permanecer igual entre as animações de um mesmo personagem.
 Não aumentar o personagem para preencher a imagem, nem reduzir cada pose
 separadamente para fazê-la caber.
 
+## Escala na Ilha Kame
+
+A referência local de pixel art é a pose frontal do Goku em
+`assets/frame/goku/idle/idle_front.png`. A área visível mede 50×121 px dentro de
+192×192, com pés em y = 159. Compare o corpo inteiro na mesma linha de chão.
+Para NPCs humanos de porte normal na ilha, use de 121 a 128 px de altura visível,
+com diferenças pequenas de estatura. A largura acompanha a silhueta e os acessórios.
+O alvo de 128 px da tabela é o topo dessa faixa. Crianças, personagens de baixa
+estatura e gigantes seguem seu porte próprio.
+
+Use o mesmo pixel de desenho do Goku, contorno escuro, cores agrupadas em áreas
+de sombra, luz superior esquerda e borda opaca. Importe o sprite de mapa em escala
+1:1 com nearest. Reserve os retratos detalhados para a interface. Confira as medidas
+com [a skill de personagens](../.agents/skills/create-character/SKILL.md) e revise
+a prévia no mapa antes de substituir uma arte aprovada.
+
 ## Medidas por porte
 
 As coordenadas deste documento começam em `(0, 0)`, no canto superior esquerdo,
@@ -44,7 +60,7 @@ e os limites dos retângulos são inclusivos.
 
 A área visível inclui cabelo, calçados e acessórios vestidos. Medir seu
 retângulo pelos pixels com alpha maior que zero, excluindo efeitos separados.
-A altura normal equivale a aproximadamente 1,88 vez a pequena. Essa relação
+O alvo de 128 px equivale a aproximadamente 1,88 vez a altura pequena de 68 px. Essa relação
 define a escala artística entre os portes.
 
 As dimensões são alvos para a pose frontal em pé, não limites para todas as
