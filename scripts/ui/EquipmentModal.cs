@@ -6,9 +6,15 @@ public partial class EquipmentModal : ColorRect
     private Player? _hero;
     private bool _shop;
     private bool _busy;
-    private readonly Label _title = Caption(36, "ffffff");
-    private readonly Label _wallet = Caption(26, "ffcd60");
-    private readonly Label _note = Caption(19, "bad3e9");
+    private readonly Label _title = new() { VerticalAlignment = VerticalAlignment.Center };
+    private readonly Label _wallet = new() { VerticalAlignment = VerticalAlignment.Center };
+    private readonly Label _note = new() { VerticalAlignment = VerticalAlignment.Center };
+    private TextureRect _symbol = null!;
+    private readonly HBoxContainer _stock = new();
+    private readonly PanelContainer _merchant = new()
+    {
+        ClipContents = true, CustomMinimumSize = new Vector2(270, 382)
+    };
     private readonly HBoxContainer _cards = new();
     private readonly Button _switch = new();
 
@@ -29,7 +35,7 @@ public partial class EquipmentModal : ColorRect
         panel.AddChild(content);
         var header = new HBoxContainer();
         content.AddChild(header);
-        ModalArt.Heading(header, Bag);
+        _symbol = ModalArt.Heading(header, Icon(Bag));
         ModalArt.Text(_title, Paper, 36);
         ModalArt.Text(_wallet, Gold, 24);
         _title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -40,10 +46,18 @@ public partial class EquipmentModal : ColorRect
         close.Pressed += Close;
         header.AddChild(close);
 
-        content.AddChild(_cards);
+        content.AddChild(_stock);
+        _stock.AddThemeConstantOverride("separation", 16);
+        _stock.AddChild(_merchant);
+        _merchant.AddThemeStyleboxOverride("panel", ModalArt.Box(Ink, Ink, 5));
+        var island = GD.Load<Texture2D>("res://assets/maps/kame_house.png");
+        var kame = GD.Load<Texture2D>("res://assets/shop/kame.png");
+        _merchant.Draw += () => DrawKame(island, kame);
+        _stock.AddChild(_cards);
         _cards.AddThemeConstantOverride("separation", 16);
         var footer = new HBoxContainer();
         content.AddChild(footer);
+        ModalArt.Text(_note, new Color("bad3e9"), 19);
         _note.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _note.CustomMinimumSize = new Vector2(560, 0);
@@ -53,12 +67,14 @@ public partial class EquipmentModal : ColorRect
         footer.AddChild(_switch);
     }
 
-    private static Label Caption(int size, string color)
+    private void DrawKame(Texture2D island, Texture2D kame)
     {
-        var label = new Label { VerticalAlignment = VerticalAlignment.Center };
-        label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeColorOverride("font_color", new Color(color));
-        return label;
+        Vector2 size = _merchant.Size;
+        var area = new Rect2(5, 5, size.X - 10, size.Y - 10);
+        float width = island.GetHeight() * area.Size.Aspect();
+        _merchant.DrawTextureRectRegion(island, area,
+            new Rect2((island.GetWidth() - width) / 2, 0, width, island.GetHeight()));
+        _merchant.DrawTextureRect(kame, new Rect2((size.X - 330) / 2, size.Y - 335, 330, 330), false);
     }
 
     public void Bind(Player? hero)
@@ -119,6 +135,9 @@ public partial class EquipmentModal : ColorRect
         if (!IsInstanceValid(_hero) || !_hero!.CanAct || _busy || (shop && !_hero.NearKame))
             return;
         _shop = shop;
+        _title.Text = shop ? "Loja do Mestre Kame" : "Mochila";
+        _symbol.Texture = Icon(shop ? Coins : Bag);
+        _merchant.Visible = shop;
         _hero.InventoryOpen = true;
         Show();
         Request(shop ? GearAction.Talk : GearAction.OpenBag);
@@ -140,10 +159,9 @@ public partial class EquipmentModal : ColorRect
         if (action is GearAction.Talk or GearAction.OpenBag)
         {
             _wallet.Text = "…";
-            _cards.Hide();
+            _stock.Hide();
             _switch.Hide();
-            _title.Text = _shop ? "Loja do Mestre Kame" : "Mochila";
-            _note.Text = "Consultando a mochila…";
+            _note.Text = _shop ? "Consultando a loja…" : "Consultando a mochila…";
         }
         else
             Render("Aguarde…", true);
@@ -156,7 +174,7 @@ public partial class EquipmentModal : ColorRect
             _busy = false;
         if (Visible && !_busy)
         {
-            _cards.Show();
+            _stock.Show();
             Render(message, success);
         }
     }
@@ -164,7 +182,6 @@ public partial class EquipmentModal : ColorRect
     private void Render(string message, bool success)
     {
         InventoryState bag = _hero!.Inventory;
-        _title.Text = _shop ? "Loja do Mestre Kame" : "Mochila";
         _wallet.Text = $"{bag.Zeni:N0} Zeni";
         _switch.Visible = _hero.NearKame;
         _switch.Disabled = _busy;
@@ -181,8 +198,13 @@ public partial class EquipmentModal : ColorRect
         {
             bool owned = bag.Owns(item);
             bool worn = bag.Wears(item);
+            bool forSale = _shop && !owned;
+            bool affordable = bag.Zeni >= item.Price;
+            bool available = forSale && affordable;
+            Color edge = worn ? Gold : available ? Orange : new Color("385780");
             var card = new PanelContainer { CustomMinimumSize = new Vector2(308, 382) };
-            card.AddThemeStyleboxOverride("panel", ModalArt.Box(worn ? new Color("372237") : new Color("0d1931"), worn ? Gold : new Color("385780"), 20, 4));
+            Color background = worn ? new Color("372237") : new Color("0d1931");
+            card.AddThemeStyleboxOverride("panel", ModalArt.Box(background, edge, 20, 4));
             _cards.AddChild(card);
             var stack = new VBoxContainer();
             stack.AddThemeConstantOverride("separation", 10);
@@ -191,7 +213,21 @@ public partial class EquipmentModal : ColorRect
             ModalArt.Text(state, worn ? Gold : owned ? ModalArt.Blue : Paper, 18);
             state.HorizontalAlignment = HorizontalAlignment.Center;
             state.Text = worn ? "EQUIPADO" : owned ? "NA MOCHILA" : _shop ? $"{item.Price} Zeni" : "ESPAÇO LIVRE";
-            stack.AddChild(state);
+            if (forSale)
+            {
+                var price = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+                stack.AddChild(price);
+                price.AddChild(new TextureRect
+                {
+                    Texture = Icon(Coins), CustomMinimumSize = new Vector2(42, 34),
+                    ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                    StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered
+                });
+                ModalArt.Text(state, affordable ? Gold : Paper, 22);
+                price.AddChild(state);
+            }
+            else
+                stack.AddChild(state);
             var icon = new TextureRect
             {
                 Texture = new AtlasTexture
@@ -205,7 +241,7 @@ public partial class EquipmentModal : ColorRect
                 Modulate = !_shop && !owned ? new Color(.93f, .94f, 1, .9f) : Colors.White,
             };
             var display = new Control { SizeFlagsVertical = SizeFlags.ExpandFill };
-            ModalArt.Showcase(display, worn);
+            ModalArt.Showcase(display, worn || available);
             stack.AddChild(display);
             display.AddChild(icon);
             icon.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -220,9 +256,9 @@ public partial class EquipmentModal : ColorRect
             bonus.Text = item.Bonus;
             stack.AddChild(bonus);
             GearAction action = !owned ? GearAction.Buy : worn ? GearAction.Remove : GearAction.Equip;
-            var button = new Button { Disabled = _busy || (!owned && (!_shop || bag.Zeni < item.Price)) };
+            var button = new Button { Disabled = _busy || (!owned && !available) };
             button.Text = owned ? worn ? "Retirar" : "Equipar" : !_shop ? "Na loja do Kame"
-                : bag.Zeni < item.Price ? $"Faltam {item.Price - bag.Zeni} Zeni" : "Comprar";
+                : !affordable ? $"Faltam {item.Price - bag.Zeni} Zeni" : "Comprar";
             ModalArt.ButtonStyle(button, worn);
             button.Pressed += () => Request(action, item.Id);
             stack.AddChild(button);

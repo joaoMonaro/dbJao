@@ -171,6 +171,10 @@ public partial class HudProfileIntegrationTest : Node
         var grid = collection.FindChildren("*", "GridContainer", true, false).OfType<GridContainer>().Single(g => g.Columns == 4 && g.GetChildCount() == 8);
         Assert(collection.Visible && _player.InventoryOpen && grid.GetChildCount() == 8, "Catálogo incompleto.");
         var labels = collection.FindChildren("*", "Label", true, false).OfType<Label>().ToArray();
+        Assert(labels.Count(l => l.Text == "EM CAMPO") == 1
+            && labels.Count(l => l.Text == "COLETADO") == 1
+            && labels.Count(l => l.Text == "A COLETAR") == 6,
+            "Estados de posse ou seleção incorretos nos cartões da Bulma.");
         grid.GetChild<Button>(7).EmitSignal(Button.SignalName.Pressed);
         Assert(labels.Any(l => l.Text == "180%") && labels.Any(l => l.Text == "198")
             && labels.Any(l => l.Text.Contains("440%")), "Projeção da Bulma incorreta.");
@@ -196,6 +200,15 @@ public partial class HudProfileIntegrationTest : Node
         Assert(!collection.Visible && !_player.InventoryOpen, "Movimento bloqueado ao sair.");
         Reply("goku");
         Assert(grid.GetChildCount() == 8, "Filtro herdado na reabertura.");
+        collection.Handle(new InputEventKey { Pressed = true, Keycode = Key.Escape });
+        Reply(CharacterRegistry.All.Select(fighter => fighter.Id).ToArray());
+        Press("A coletar");
+        Assert(!grid.Visible && grid.GetChildCount() == 0 && collection.FindChildren("*", "Label", true, false)
+            .OfType<Label>().Any(label => label.Text == "Coleção completa!" && label.IsVisibleInTree()),
+            "Coleção completa não exibiu o estado vazio.");
+        Press("Todos");
+        Assert(grid.Visible && grid.GetChildCount() == CharacterRegistry.All.Count,
+            "Galeria não voltou após o estado vazio.");
         _player.Position += new Vector2(300, 0);
         collection._Process(0);
         Assert(!collection.Visible, "Coleção aberta longe da Bulma.");

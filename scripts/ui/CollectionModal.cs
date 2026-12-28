@@ -1,6 +1,7 @@
 using Godot;
 using System.Collections.Generic;
 using System.Linq;
+using static HudArt;
 
 public partial class CollectionModal : ColorRect
 {
@@ -8,7 +9,7 @@ public partial class CollectionModal : ColorRect
 
     private Player? _hero;
     private readonly HashSet<string> _owned = new();
-    private readonly Button _choose = ActionButton("Jogar com este lutador");
+    private readonly Button _choose = new() { CustomMinimumSize = new Vector2(158, 48) };
     private readonly Label _ability = TextLabel(18, "ffffff");
     private readonly Label _power = TextLabel(21, "ffcd60");
     private readonly Label _rarity = TextLabel(21, "ffcd60");
@@ -25,41 +26,56 @@ public partial class CollectionModal : ColorRect
     private readonly TextureRect _portrait = Portrait(130);
     private readonly GridContainer _grid = new() { Columns = 4 };
     private readonly Button[] _filters = new Button[3];
-    private readonly List<(int Index, Button Card)> _shown = new();
+    private readonly List<(int Index, Button Card, Label Status)> _shown = new();
     private Texture2D _atlas = null!;
+    private readonly PanelContainer _detail = new() { CustomMinimumSize = new Vector2(536, 660) };
+    private readonly VBoxContainer _emptyView = new()
+    {
+        SizeFlagsVertical = SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center
+    };
+    private readonly Label _empty = new();
 
     public override void _Ready()
     {
         Hide();
-        Color = new Color("041027d6");
+        Color = new Color("040a19af");
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        Theme = new Theme { DefaultFont = GD.Load<Font>("res://scenes/ui/InterfaceBold.tres") };
+        Theme = new Theme { DefaultFont = Bold };
         _atlas = GD.Load<Texture2D>(CharacterRegistry.PortraitAtlas);
         var center = new CenterContainer();
         AddChild(center);
         center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var panel = new PanelContainer();
-        panel.AddThemeStyleboxOverride("panel", Box("101e35", "456381", 30));
+        ModalArt.Frame(panel, 25);
         center.AddChild(panel);
         var layout = new VBoxContainer();
         panel.AddChild(layout);
         layout.AddThemeConstantOverride("separation", 22);
         var header = new HBoxContainer();
         layout.AddChild(header);
-        header.AddThemeConstantOverride("separation", 30);
-        var title = TextLabel(36, "ffffff");
+        Texture2D bulma = FighterPortrait.Load(CharacterRegistry.Get("bulma"));
+        ModalArt.Heading(header, bulma);
+        var title = new Label();
+        ModalArt.Text(title, Paper, 36);
+        ModalArt.Text(_count, Gold, 24);
         title.Text = "Coleção de personagens";
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         header.AddChild(title);
         header.AddChild(_count);
-        var close = ActionButton("Fechar   [Esc]");
+        var close = new Button { Text = "Fechar   [Esc]" };
+        ModalArt.ButtonStyle(close, true);
         close.Pressed += Close;
         header.AddChild(close);
 
-        var body = new HBoxContainer();
+        const int galleryWidth = 836;
+        const int gap = 24;
+        var body = new HBoxContainer
+        {
+            CustomMinimumSize = new Vector2(galleryWidth + gap + _detail.CustomMinimumSize.X, _detail.CustomMinimumSize.Y)
+        };
         layout.AddChild(body);
-        body.AddThemeConstantOverride("separation", 24);
-        var gallery = new VBoxContainer();
+        body.AddThemeConstantOverride("separation", gap);
+        var gallery = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         body.AddChild(gallery);
         gallery.AddThemeConstantOverride("separation", 18);
         var tabs = new HBoxContainer();
@@ -68,7 +84,8 @@ public partial class CollectionModal : ColorRect
         for (int i = 0; i < labels.Length; i++)
         {
             int filter = i;
-            var tab = ActionButton(labels[i]);
+            var tab = new Button { Text = labels[i], CustomMinimumSize = new Vector2(158, 48) };
+            tab.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             tab.Pressed += () => Filter(filter);
             tabs.AddChild(tab);
             _filters[i] = tab;
@@ -76,26 +93,50 @@ public partial class CollectionModal : ColorRect
         gallery.AddChild(_grid);
         _grid.AddThemeConstantOverride("h_separation", 12);
         _grid.AddThemeConstantOverride("v_separation", 12);
-        var detail = new PanelContainer { CustomMinimumSize = new Vector2(478, 692) };
-        detail.AddThemeStyleboxOverride("panel", Box("192e4a", "345376", 22));
-        body.AddChild(detail);
+        gallery.CustomMinimumSize = new Vector2(galleryWidth, 0);
+        gallery.AddChild(_emptyView);
+        var illustration = new Control { CustomMinimumSize = new Vector2(0, 270) };
+        ModalArt.Showcase(illustration, true);
+        _emptyView.AddChild(illustration);
+        var guide = Portrait(240);
+        guide.Texture = bulma;
+        illustration.AddChild(guide);
+        guide.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 12);
+        ModalArt.Text(_empty, Gold, 30);
+        _empty.HorizontalAlignment = HorizontalAlignment.Center;
+        _emptyView.AddChild(_empty);
+        _detail.AddThemeStyleboxOverride("panel", ModalArt.Box(new Color("0b1427"), new Color("395e8a"), 22));
+        body.AddChild(_detail);
         var info = new VBoxContainer();
-        detail.AddChild(info);
-        info.AddThemeConstantOverride("separation", 9);
+        _detail.AddChild(info);
+        info.AddThemeConstantOverride("separation", 8);
         var heading = new HBoxContainer();
+        heading.AddThemeConstantOverride("separation", 16);
         info.AddChild(heading);
-        _place.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        heading.AddChild(_place);
-        heading.AddChild(_rarity);
-        info.AddChild(_portrait);
-        info.AddChild(_name);
+        var display = new Control { CustomMinimumSize = new Vector2(142, 142) };
+        ModalArt.Showcase(display, true);
+        heading.AddChild(display);
+        display.AddChild(_portrait);
+        _portrait.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 6);
+        var identity = new VBoxContainer
+        {
+            SizeFlagsHorizontal = SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center
+        };
+        heading.AddChild(identity);
+        ModalArt.Text(_place, ModalArt.Blue, 16);
+        ModalArt.Text(_name, Colors.White, 28);
+        ModalArt.Text(_rarity, Gold, 18);
+        identity.AddChild(_place);
+        identity.AddChild(_name);
+        identity.AddChild(_rarity);
+        _name.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _place.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _story.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _story.SizeFlagsVertical = SizeFlags.ExpandFill;
         info.AddChild(_story);
         info.AddChild(_power);
         var table = new GridContainer { Columns = 4 };
         table.AddThemeConstantOverride("h_separation", 12);
-        table.AddThemeConstantOverride("v_separation", 3);
         info.AddChild(table);
         foreach (string headingText in new[] { "ATRIBUTO", "LUTADOR", "ITENS", "FINAL" })
         {
@@ -122,13 +163,21 @@ public partial class CollectionModal : ColorRect
             table.AddChild(_values[i]);
             label.Text = attributes[i];
         }
+        ModalArt.Attributes(table, 7);
+        var technique = new PanelContainer();
+        technique.AddThemeStyleboxOverride("panel", ModalArt.Box(new Color("172b49"), Ink, 12));
+        info.AddChild(technique);
+        _ability.CustomMinimumSize = new Vector2(0, 68);
+        _ability.VerticalAlignment = VerticalAlignment.Center;
         _ability.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        info.AddChild(_ability);
+        technique.AddChild(_ability);
+        _state.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         info.AddChild(_state);
+        ModalArt.ButtonStyle(_choose);
         info.AddChild(_choose);
         _choose.Pressed += () =>
         {
-            if (_hero is null || _saving)
+            if (_hero is null || _saving || _shown.Count == 0)
                 return;
             _saving = true;
             _choose.Disabled = true;
@@ -216,8 +265,7 @@ public partial class CollectionModal : ColorRect
     private void Filter(int filter)
     {
         for (int i = 0; i < _filters.Length; i++)
-            _filters[i].AddThemeStyleboxOverride("normal", i == filter
-                ? Box("126963", "62e1cf", 12) : Box("223956", "334e70", 12));
+            ModalArt.ButtonStyle(_filters[i], i != filter);
 
         foreach (Node child in _grid.GetChildren())
         {
@@ -231,43 +279,59 @@ public partial class CollectionModal : ColorRect
             if ((filter == 1 && !owned) || (filter == 2 && owned))
                 continue;
             int index = i;
-            var card = new Button { CustomMinimumSize = new Vector2(200, 246) };
+            var card = new Button { CustomMinimumSize = new Vector2(200, 264) };
             var ability = Roster[i].Skill;
             card.TooltipText = $"{ability.Name}   •   {ability.Cost} Ki   •   {ability.Cooldown:0} s\n{ability.Description}";
             card.Pressed += () => Select(index);
+            card.AccessibilityName = Roster[i].Name;
+            card.MouseDefaultCursorShape = CursorShape.PointingHand;
+            card.AddThemeStyleboxOverride("hover", ModalArt.Box(new Color("244c88"), Paper, 6));
+            card.AddThemeStyleboxOverride("pressed", ModalArt.Box(Ink, Orange, 6));
+            card.AddThemeStyleboxOverride("focus", ModalArt.Box(Colors.Transparent, Paper, 0, 2));
             _grid.AddChild(card);
-            _shown.Add((index, card));
-            var stack = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+            var stack = new VBoxContainer
+            {
+                MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center
+            };
             card.AddChild(stack);
             stack.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 10);
+            stack.AddThemeConstantOverride("separation", 4);
+            var tier = Tier(Roster[i].Rarity);
+            var art = new Control { CustomMinimumSize = new Vector2(0, 145), MouseFilter = MouseFilterEnum.Ignore };
+            stack.AddChild(art);
+            Color accent = new Color(tier.Color);
+            ModalArt.Showcase(art, accent, accent.Darkened(.64f));
             var icon = Portrait(132);
             icon.Texture = Art(i);
             if (!owned)
                 icon.Modulate = new Color("a5b5cb");
-            stack.AddChild(icon);
+            art.AddChild(icon);
+            icon.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 5);
             var name = TextLabel(20, "ffffff");
             name.Text = Roster[i].Name;
             name.HorizontalAlignment = HorizontalAlignment.Center;
             stack.AddChild(name);
-            var tier = Tier(Roster[i].Rarity);
-            var rarity = TextLabel(15, tier.Color);
+            var rarity = TextLabel(16, tier.Color);
             rarity.Text = tier.Name;
             rarity.HorizontalAlignment = HorizontalAlignment.Center;
             stack.AddChild(rarity);
-            var status = TextLabel(16, owned ? "67e6c9" : "bdcbe0");
-            status.Text = owned ? "COLETADO" : "A COLETAR";
+            var status = TextLabel(15, "ffffff");
+            status.CustomMinimumSize = new Vector2(0, 28);
+            status.VerticalAlignment = VerticalAlignment.Center;
+            status.AddThemeStyleboxOverride("normal", ModalArt.Box(new Color("142b48"), Ink, 0, 1));
             status.HorizontalAlignment = HorizontalAlignment.Center;
             stack.AddChild(status);
+            _shown.Add((index, card, status));
         }
-        if (_shown.Count == 0)
-        {
-            var empty = TextLabel(23, "bad3e9");
-            empty.Text = filter == 1 ? "Sua coleção está vazia." : "Coleção completa!";
-            _grid.AddChild(empty);
-        }
-        _grid.GetParent<Control>().CustomMinimumSize = new Vector2(836, 0);
+        _empty.Text = filter == 1 ? "Sua coleção está vazia." : "Coleção completa!";
+        _grid.Visible = _shown.Count != 0;
+        _emptyView.Visible = _shown.Count == 0;
+        _detail.Visible = !_emptyView.Visible;
+        if (_emptyView.Visible)
+            return;
+
         int active = _shown.FindIndex(card => Roster[card.Index].Id == _hero!.ActiveCharacterId);
-        Select(_shown.Count == 0 ? 0 : _shown[System.Math.Max(active, 0)].Index);
+        Select(_shown[System.Math.Max(active, 0)].Index);
     }
 
     private void OnSelection(string message)
@@ -292,9 +356,13 @@ public partial class CollectionModal : ColorRect
     private void Select(int index)
     {
         _selected = index;
-        foreach (var (id, card) in _shown)
-            card.AddThemeStyleboxOverride("normal", id == index
-                ? Box("314661", "ffc65b", 6) : Box("1c304c", "344f6e", 6));
+        foreach (var (id, card, _) in _shown)
+        {
+            bool selected = id == index;
+            Color background = selected ? new Color("372237") : Ink;
+            Color edge = selected ? Gold : new Color("385780");
+            card.AddThemeStyleboxOverride("normal", ModalArt.Box(background, edge, 6, 4));
+        }
         RefreshDetails();
     }
 
@@ -306,10 +374,17 @@ public partial class CollectionModal : ColorRect
 
     private void RefreshDetails()
     {
-        if (_hero is null)
+        if (_hero is null || _shown.Count == 0)
             return;
         int index = _selected;
         var entry = Roster[index];
+        foreach (var (id, _, status) in _shown)
+        {
+            bool current = Roster[id].Id == _hero.ActiveCharacterId;
+            bool owned = Owned(Roster[id]);
+            status.Text = current ? "EM CAMPO" : owned ? "COLETADO" : "A COLETAR";
+            status.AddThemeColorOverride("font_color", current ? Gold : owned ? ModalArt.Blue : new Color("bdcbe0"));
+        }
         _portrait.Texture = Art(index);
         _name.Text = entry.Name;
         _place.Text = entry.Region.ToUpperInvariant();
@@ -339,8 +414,9 @@ public partial class CollectionModal : ColorRect
         _state.AddThemeColorOverride("font_color", new Color(Owned(entry) ? "67e6c9" : "ffcd60"));
     }
 
-    private AtlasTexture Art(int index) =>
-        FighterPortrait.FromAtlas(_atlas, Roster[index].PortraitIndex);
+    private Texture2D Art(int index) =>
+        Roster[index].Id == CharacterRegistry.DefaultCharacterId
+            ? Icon(Face) : FighterPortrait.FromAtlas(_atlas, Roster[index].PortraitIndex);
 
     private static TextureRect Portrait(int size) => new()
     {
@@ -356,23 +432,5 @@ public partial class CollectionModal : ColorRect
         label.AddThemeFontSizeOverride("font_size", size);
         label.AddThemeColorOverride("font_color", new Color(color));
         return label;
-    }
-
-    private static Button ActionButton(string text)
-    {
-        var button = new Button { Text = text, CustomMinimumSize = new Vector2(158, 48) };
-        button.AddThemeFontSizeOverride("font_size", 19);
-        button.AddThemeStyleboxOverride("normal", Box("253d5a", "395574", 12));
-        button.AddThemeStyleboxOverride("hover", Box("345372", "94def4", 12));
-        return button;
-    }
-
-    private static StyleBoxFlat Box(string fill, string line, int margin)
-    {
-        var box = new StyleBoxFlat { BgColor = new Color(fill), BorderColor = new Color(line) };
-        box.SetCornerRadiusAll(14);
-        box.SetBorderWidthAll(2);
-        box.SetContentMarginAll(margin);
-        return box;
     }
 }

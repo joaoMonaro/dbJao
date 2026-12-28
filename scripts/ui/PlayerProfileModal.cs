@@ -212,23 +212,7 @@ public partial class PlayerProfileModal : Control
         ModalArt.Text(_levelValue, Paper, 20);
         ModalArt.Text(_resetValue, ModalArt.Blue, 20);
         var grid = content.GetNode<GridContainer>("Attributes");
-        grid.AddThemeConstantOverride("v_separation", 10);
-        for (int i = 0; i < grid.GetChildCount(); i++)
-        {
-            var label = grid.GetChild<Label>(i);
-            Color color = (i % 4) switch { 1 => Gold, 2 => ModalArt.Blue, _ => Colors.White };
-            ModalArt.Text(label, i < 4 ? Paper : color, i < 4 ? 16 : 19);
-        }
-        grid.Draw += () =>
-        {
-            for (int i = 0; i < grid.GetChildCount(); i += 4)
-            {
-                var label = grid.GetChild<Label>(i);
-                var row = new Rect2(-6, label.Position.Y-3, grid.Size.X+12, label.Size.Y+6);
-                grid.DrawRect(row, i == 0 ? Ink : i % 8 == 0 ? new Color("20385b") : new Color("192f50"));
-                grid.DrawRect(new Rect2(row.Position, new Vector2(3, row.Size.Y)), i == 0 ? Gold : Orange);
-            }
-        };
+        ModalArt.Attributes(grid);
         ModalArt.Text(content.GetNode<Label>("AttributesTitle"), Gold, 18);
         ModalArt.Text(content.GetNode<Label>("ExperienceTitle"), Gold, 17);
         _experienceBar.AddThemeStyleboxOverride("background", ModalArt.Box(Ink, Orange, 0, 2));

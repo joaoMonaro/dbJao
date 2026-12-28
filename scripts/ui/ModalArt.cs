@@ -39,19 +39,22 @@ internal static class ModalArt
         };
     }
 
-    public static void Heading(HBoxContainer header, int icon)
+    public static void Heading(HBoxContainer header, int icon) => Heading(header, Icon(icon));
+
+    public static TextureRect Heading(HBoxContainer header, Texture2D icon)
     {
         header.CustomMinimumSize = new Vector2(0, 65);
         header.Alignment = BoxContainer.AlignmentMode.Center;
         var art = new TextureRect
         {
-            Texture = Icon(icon), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            Texture = icon, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             CustomMinimumSize = new Vector2(68, 65), MouseFilter = Control.MouseFilterEnum.Ignore
         };
         header.AddChild(art);
         header.MoveChild(art, 0);
         header.AddThemeConstantOverride("separation", 14);
+        return art;
     }
 
     public static void Text(Label label, Color color, int size)
@@ -88,16 +91,43 @@ internal static class ModalArt
         button.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
     }
 
-    public static void Showcase(Control host, bool equipped)
+    public static void Attributes(GridContainer grid, int spacing = 10)
+    {
+        grid.AddThemeConstantOverride("v_separation", spacing);
+        // Both the profile and the collection show attribute, fighter, equipment, and result.
+        int columns = grid.Columns;
+        for (int i = 0; i < grid.GetChildCount(); i++)
+        {
+            var label = grid.GetChild<Label>(i);
+            Color color = (i % columns) switch { 1 => Gold, 2 => Blue, _ => Colors.White };
+            Text(label, i < columns ? Paper : color, i < columns ? 16 : 19);
+        }
+        grid.Draw += () =>
+        {
+            for (int i = 0; i < grid.GetChildCount(); i += columns)
+            {
+                var label = grid.GetChild<Label>(i);
+                var row = new Rect2(-6, label.Position.Y-3, grid.Size.X+12, label.Size.Y+6);
+                grid.DrawRect(row, i == 0 ? Ink : (i / columns) % 2 == 0 ? new Color("20385b") : new Color("192f50"));
+                grid.DrawRect(new Rect2(row.Position, new Vector2(3, row.Size.Y)), i == 0 ? Gold : Orange);
+            }
+        };
+    }
+
+    public static void Showcase(Control host, bool highlighted) =>
+        Showcase(host, highlighted ? Gold : new Color("4371ad"),
+            highlighted ? new Color("bc4a0c") : new Color("204b87"));
+
+    public static void Showcase(Control host, Color rim, Color background)
     {
         host.Draw += () =>
         {
             Vector2 center = host.Size / 2;
             float radius = Mathf.Min(center.X, center.Y) - 3;
             host.DrawCircle(center, radius, Ink);
-            host.DrawCircle(center, radius-4, equipped ? Gold : new Color("4371ad"));
+            host.DrawCircle(center, radius-4, rim);
             host.DrawCircle(center, radius-7, Ink);
-            host.DrawCircle(center, radius-10, equipped ? new Color("bc4a0c") : new Color("204b87"));
+            host.DrawCircle(center, radius-10, background);
             for (int i = 0; i < 18; i++)
             {
                 Vector2 ray = Vector2.Right.Rotated(Mathf.Tau*i/18);

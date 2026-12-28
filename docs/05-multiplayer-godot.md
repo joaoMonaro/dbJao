@@ -204,8 +204,11 @@ vida aumenta, o componente preserva a quantidade de HP que estava faltando.
 a mesma definição e exibe os detalhes no modal de perfil. O BattlePower permanece no
 Player e não é copiado para a definição.
 
-O perfil, a mochila e as fases compartilham molduras, títulos e botões de
+O perfil, a mochila, a loja do Mestre Kame, a coleção da Bulma e as fases compartilham molduras, títulos e botões de
 `ModalArt`. A mochila destaca o equipamento em uso com a faixa EQUIPADO.
+Na loja, a moldura laranja destaca os itens que o saldo permite comprar. Os cartões
+da coleção mostram a raridade, a posse e o lutador em campo. A ficha usa a
+mesma tabela de atributos do perfil para comparar os bônus de itens e lutadores.
 O seletor reaproveita o sprite de cada chefe no marcador e na prévia da fase.
 `StagePreview` usa o cenário quando disponível e centraliza a arte dos chefes
 das fases futuras. A seleção é local até o jogador confirmar a viagem.
