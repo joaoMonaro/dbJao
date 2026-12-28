@@ -376,6 +376,7 @@ public partial class Player : CharacterBody2D, IDamageable
         BaseBattlePower = data.BaseBattlePower;
         ActiveCharacterId = data.ActiveCharacterId;
         SetCompletedStages(data.CompletedStages);
+        _collectedFighters = data.CollectedFighters;
         SetInventory(data.Inventory);
         MapId = WorldMaps.TryGetBounds(data.MapId, out _)
             ? data.MapId : WorldMaps.KameHouse;

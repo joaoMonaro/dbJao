@@ -32,6 +32,10 @@ public sealed class CharacterConfiguration : IEntityTypeConfiguration<Character>
             .HasDefaultValue(10L)
             .IsRequired();
 
+        builder.Property(character => character.CollectedFighters)
+            .HasDefaultValueSql("ARRAY['goku']::text[]")
+            .IsRequired();
+
         builder.Property(character => character.ActiveCharacterId)
             .HasMaxLength(64)
             .HasDefaultValue(Character.DefaultActiveCharacterId)

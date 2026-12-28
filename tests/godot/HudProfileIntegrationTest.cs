@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Linq;
 
 public partial class HudProfileIntegrationTest : Node
 {
@@ -109,6 +110,7 @@ public partial class HudProfileIntegrationTest : Node
             });
             Assert(!modal.Visible, "Tecla Esc não fechou o modal.");
 
+            ValidateCollection();
             ValidateStageSelector();
 
             GD.Print("[PASS] HUD, perfil e seletor de fases validados.");
@@ -124,6 +126,38 @@ public partial class HudProfileIntegrationTest : Node
     private Label ProfileLabel(string relativePath) =>
         _hud.GetNode<Label>(
             $"PlayerProfileModal/ProfilePanel/MarginContainer/Content/{relativePath}");
+
+    private void ValidateCollection()
+    {
+        var bulma = GD.Load<PackedScene>("res://scenes/Bulma.tscn").Instantiate<Node2D>();
+        AddChild(bulma);
+        bulma.Position = new Vector2(540, 642);
+        _player.Position = bulma.Position + new Vector2(250, 0);
+        var collection = _hud.GetChildren().OfType<CollectionModal>().Single();
+        void Reply(params string[] ids) => _player.EmitSignal(Player.SignalName.CollectionReceived, (Variant)ids);
+        Reply("goku");
+        Assert(!collection.Visible, "Conversa fora do alcance.");
+        _player.Position = bulma.Position;
+        Reply("goku", "oolong", "oolong", "unknown");
+        var grid = collection.FindChildren("*", "GridContainer", true, false).OfType<GridContainer>().Single();
+        Assert(collection.Visible && _player.InventoryOpen && grid.GetChildCount() == 8, "Catálogo incompleto.");
+        var controls = collection.FindChildren("*", "Button", true, false).OfType<Button>().ToArray();
+        void Press(string name) => controls.Single(b => b.Text == name).EmitSignal(Button.SignalName.Pressed);
+        Press("Coletados");
+        Assert(grid.GetChildCount() == 2, "Posse duplicada ou personagem inválido.");
+        grid.GetChild<Button>(1).EmitSignal(Button.SignalName.Pressed);
+        Assert(collection.FindChildren("*", "Label", true, false).OfType<Label>()
+            .Any(label => label.Text == "VILA DE OOLONG"), "Ficha de Oolong.");
+        Press("A coletar");
+        Assert(grid.GetChildCount() == 6, "Filtro dos que faltam.");
+        collection.Handle(new InputEventKey { Pressed = true, Keycode = Key.Escape });
+        Assert(!collection.Visible && !_player.InventoryOpen, "Movimento bloqueado ao sair.");
+        Reply("goku");
+        Assert(grid.GetChildCount() == 8, "Filtro herdado na reabertura.");
+        _player.Position += new Vector2(300, 0);
+        collection._Process(0);
+        Assert(!collection.Visible, "Coleção aberta longe da Bulma.");
+    }
 
     private void ValidateStageSelector()
     {

@@ -29,8 +29,10 @@ public partial class Player
         }
     }
 
-    public bool NearKame => CanAct && MapId == WorldMaps.KameHouse
-        && GetTree().CurrentScene?.GetNodeOrNull<Node2D>("MasterKame") is { } merchant
+    public bool NearKame => CanTalkTo("MasterKame");
+
+    internal bool CanTalkTo(string npc) => CanAct && MapId == WorldMaps.KameHouse
+        && GetTree().CurrentScene?.GetNodeOrNull<Node2D>(npc) is { } merchant
         && GlobalPosition.DistanceSquaredTo(merchant.GlobalPosition) <= TalkDistance * TalkDistance;
 
     private void SetInventory(InventoryState state)

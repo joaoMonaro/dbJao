@@ -97,6 +97,7 @@ public sealed class GameBackendClient : IGameBackendClient, IDisposable
                 .Where(StageIds.IsValid)
                 .Distinct(StringComparer.Ordinal)
                 .ToArray() ?? [],
+            CollectedFighters = payload.CollectedFighters?.ToArray() ?? [CharacterRegistry.DefaultCharacterId],
             Inventory = payload.Inventory,
             CurrentHealth = payload.CurrentHealth.Value,
             MaxHealth = payload.MaxHealth.Value,

@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Texture2D" uid="uid://c1s4fwyq08bj6" path="res://assets/maps/kame_house.png" id="1_map"]
 [ext_resource type="PackedScene" path="res://scenes/Pilaf.tscn" id="4_pilaf"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/stages/BearThiefStage.tscn" id="8_bear_stage"]
 [ext_resource type="PackedScene" path="res://scenes/stages/OolongStage.tscn" id="9_oolong"]
 
+[ext_resource type="PackedScene" path="res://scenes/Bulma.tscn" id="11_bulma"]
 [ext_resource type="PackedScene" path="res://scenes/MasterKame.tscn" id="10_shop"]
 
 [node name="KameHouse" type="Node2D"]
@@ -22,6 +23,9 @@ texture = ExtResource("1_map")
 
 [node name="CleanPath" parent="." instance=ExtResource("7_clean_path")]
 position = Vector2(2048, 0)
+
+[node name="Bulma" parent="." instance=ExtResource("11_bulma")]
+position = Vector2(540, 642)
 
 [node name="MasterKame" parent="." instance=ExtResource("10_shop")]
 position = Vector2(1010, 654)

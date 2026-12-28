@@ -41,6 +41,12 @@ namespace GameBackend.Api.Data.Migrations
                         .HasColumnType("bigint")
                         .HasDefaultValue(10L);
 
+                    b.PrimitiveCollection<string[]>("CollectedFighters")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasDefaultValueSql("ARRAY['goku']::text[]");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 

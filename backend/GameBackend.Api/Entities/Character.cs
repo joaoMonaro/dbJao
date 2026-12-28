@@ -11,6 +11,7 @@ public sealed class Character : IAuditableEntity
     public long Reset { get; set; }
     public long TotalXp { get; set; }
     public long BaseBattlePower { get; set; } = 10;
+    public string[] CollectedFighters { get; set; } = [DefaultActiveCharacterId];
     public string ActiveCharacterId { get; set; } = DefaultActiveCharacterId;
     public long Zeni { get; set; } = 100;
     public int OwnedItems { get; set; }

@@ -54,6 +54,7 @@ public sealed class ValidateGameSessionApiResponse
     public long? BaseBattlePower { get; init; }
     public string? ActiveCharacterId { get; init; }
     public IReadOnlyList<string>? CompletedStages { get; init; }
+    public IReadOnlyList<string>? CollectedFighters { get; init; }
     public InventoryState? Inventory { get; init; }
     public int? CurrentHealth { get; init; }
     public int? MaxHealth { get; init; }

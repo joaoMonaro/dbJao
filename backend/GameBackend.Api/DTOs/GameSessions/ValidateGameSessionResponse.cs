@@ -18,5 +18,6 @@ public sealed record ValidateGameSessionResponse(
     string? MapId = null,
     float? PositionX = null,
     float? PositionY = null,
-    InventoryState? Inventory = null
+    InventoryState? Inventory = null,
+    IReadOnlyList<string>? CollectedFighters = null
 );

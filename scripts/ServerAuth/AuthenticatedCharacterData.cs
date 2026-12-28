@@ -13,6 +13,7 @@ public sealed class AuthenticatedCharacterData
     public long BaseBattlePower { get; init; }
     public string ActiveCharacterId { get; set; } = CharacterRegistry.DefaultCharacterId;
     public IReadOnlyList<string> CompletedStages { get; init; } = [];
+    public string[] CollectedFighters { get; init; } = [CharacterRegistry.DefaultCharacterId];
     public InventoryState Inventory { get; init; } = new();
     public int CurrentHealth { get; init; }
     public int MaxHealth { get; init; }

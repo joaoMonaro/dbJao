@@ -70,6 +70,7 @@ public partial class Hud : CanvasLayer
     private Button _nextStageButton = null!;
     private Button _portraitButton = null!;
     private TextureRect _portrait = null!;
+    private readonly CollectionModal _collection = new();
     private readonly EquipmentModal _gear = new();
     private PlayerProfileModal _profileModal = null!;
     private TextureButton _mapButton = null!;
@@ -205,6 +206,7 @@ public partial class Hud : CanvasLayer
         _stageButtons[5].Pressed += SelectStage05;
         _portraitButton.Pressed += OpenProfileModal;
         AddChild(_gear);
+        AddChild(_collection);
         var bag = GetNode<TextureButton>("BagButton");
         bag.TooltipText = "Mochila [B]";
         bag.Pressed += () => _gear.Open(false);
@@ -243,7 +245,7 @@ public partial class Hud : CanvasLayer
         if (_profileModal.IsOpen)
             return;
 
-        if (!_mapModal.Visible && !_debugCommandInput.HasFocus() && _gear.Handle(input))
+        if (!_mapModal.Visible && !_debugCommandInput.HasFocus() && (_gear.Handle(input) || _collection.Handle(input)))
         {
             GetViewport().SetInputAsHandled();
             return;
@@ -315,6 +317,7 @@ public partial class Hud : CanvasLayer
             player.TreeExiting += OnBoundPlayerExiting;
             _profileModal.Bind(player);
             _gear.Bind(player);
+            _collection.Bind(player);
 
             OnHealthChanged(player.CurrentHealth, player.MaxHealth);
             OnManaChanged(player.CurrentMana, player.MaxMana);
@@ -358,6 +361,7 @@ public partial class Hud : CanvasLayer
         _autoHuntButton.Visible = false;
         if (!GodotObject.IsInstanceValid(_boundPlayer))
         {
+            _collection.Bind(null);
             _gear.Bind(null);
             _profileModal.Bind(null);
             _portrait.Texture = null;
@@ -374,6 +378,7 @@ public partial class Hud : CanvasLayer
         _boundPlayer.CombatStatsChanged -= OnCombatStatsChanged;
         _boundPlayer.DebugCommandResult -= OnDebugCommandResult;
         _boundPlayer.TreeExiting -= OnBoundPlayerExiting;
+        _collection.Bind(null);
         _gear.Bind(null);
         _profileModal.Bind(null);
         _portrait.Texture = null;

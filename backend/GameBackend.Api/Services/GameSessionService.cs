@@ -143,6 +143,7 @@ public sealed class GameSessionService(
             TotalXp: character.TotalXp,
             BaseBattlePower: character.BaseBattlePower,
             ActiveCharacterId: character.ActiveCharacterId,
+            CollectedFighters: character.CollectedFighters,
             CompletedStages: character.CompletedStages
                 .Select(completion => completion.StageId)
                 .Order(StringComparer.Ordinal)

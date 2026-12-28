@@ -82,6 +82,7 @@ public sealed class GameSessionServiceTests
         Assert.Equal(0, result.TotalXp);
         Assert.Equal(12310, result.BaseBattlePower);
         Assert.Equal("goku", result.ActiveCharacterId);
+        Assert.Equal(["goku"], result.CollectedFighters);
         Assert.Contains("bear_thief", result.CompletedStages!);
     }
 

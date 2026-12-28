@@ -44,6 +44,10 @@ public sealed class CharacterRepositoryPostgresTests
             var reloaded = await new CharacterRepository(fresh)
                 .GetByIdForUserAsync(hero.Id, user.Id, CancellationToken.None);
             Assert.NotNull(reloaded);
+            Assert.Equal<string>(["goku"], reloaded.CollectedFighters);
+            reloaded.CollectedFighters = ["goku", "oolong"];
+            fresh.Attach(reloaded).Property(c => c.CollectedFighters).IsModified = true;
+            await fresh.SaveChangesAsync();
             Assert.Equal(100, reloaded.Zeni);
             Assert.Equal(150, reloaded.TotalXp);
             Assert.Equal(1, reloaded.Level);
@@ -63,6 +67,7 @@ public sealed class CharacterRepositoryPostgresTests
             Assert.True(await SavePurchase(2, 20, 1, 0));
             db.ChangeTracker.Clear();
             Character equippedHero = await db.Characters.SingleAsync(c => c.Id == hero.Id);
+            Assert.Equal<string>(["goku", "oolong"], equippedHero.CollectedFighters);
             Assert.Equal(20, equippedHero.Zeni);
             Assert.Equal(1, equippedHero.OwnedItems);
             Assert.Equal(0, equippedHero.EquippedItems);
