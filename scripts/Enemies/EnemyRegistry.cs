@@ -6,6 +6,7 @@ public static class EnemyRegistry
     public const string BearThiefId = StageIds.BearThief;
     public const string BoarId = "wild_boar";
     public const string DogId = "guard_dog";
+    public const string YamchaId = StageIds.Yamcha;
     public const string OolongId = StageIds.Oolong;
 
     // The first level raises Goku from 10 to 110 power. Each room has a fixed
@@ -40,11 +41,27 @@ public static class EnemyRegistry
         xpReward: 850, moveSpeed: 125, detectionRange: 700,
         attackRange: 74, attackCooldown: 1.8f);
 
+    private static readonly EnemyDefinition DesertDog = new(
+        DogId, "Cão das dunas", 2010, 0.32m, 0.60m, 3.00m,
+        xpReward: 155, moveSpeed: 140, detectionRange: 225,
+        attackRange: 64, attackCooldown: 1.7f);
+    private static readonly EnemyDefinition DesertWolf = new(
+        WolfId, "Lobo do cânion", 2410, 0.34m, 0.60m, 3.00m,
+        xpReward: 185, moveSpeed: 150, detectionRange: 235,
+        attackRange: 64, attackCooldown: 1.6f);
+    private static readonly EnemyDefinition Yamcha = new(
+        YamchaId, "Yamcha", 2810, 0.45m, 0.60m, 8.00m,
+        xpReward: 1200, moveSpeed: 145, detectionRange: 730,
+        attackRange: 78, attackCooldown: 1.6f);
+
     public static EnemyDefinition Get(string id, string? areaId = null) =>
         id?.Trim() switch
         {
             WolfId when areaId == StageAreaIds.BearThief02 => SecondWolf,
             WolfId when areaId == StageAreaIds.BearThief03 => ThirdWolf,
+            WolfId when areaId == StageAreaIds.Yamcha02 => DesertWolf,
+            DogId when areaId == StageAreaIds.Yamcha01 => DesertDog,
+            YamchaId => Yamcha,
             WolfId => FirstWolf,
             BoarId => Boar,
             DogId => Dog,

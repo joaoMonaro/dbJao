@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/CleanPath.tscn" id="7_clean_path"]
 [ext_resource type="PackedScene" path="res://scenes/stages/BearThiefStage.tscn" id="8_bear_stage"]
 [ext_resource type="PackedScene" path="res://scenes/stages/OolongStage.tscn" id="9_oolong"]
+[ext_resource type="PackedScene" path="res://scenes/stages/YamchaStage.tscn" id="9_yamcha"]
 
 [ext_resource type="PackedScene" path="res://scenes/Bulma.tscn" id="11_bulma"]
 [ext_resource type="PackedScene" path="res://scenes/MasterKame.tscn" id="10_shop"]
@@ -43,6 +44,7 @@ spawn_path = NodePath("../StageNPCs")
 [node name="BearThiefStage" parent="." instance=ExtResource("8_bear_stage")]
 
 [node name="OolongStage" parent="." instance=ExtResource("9_oolong")]
+[node name="YamchaStage" parent="." instance=ExtResource("9_yamcha")]
 
 [node name="NPCs" type="Node2D" parent="."]
 

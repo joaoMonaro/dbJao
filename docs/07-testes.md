@@ -326,3 +326,10 @@ dano único por investida, alternância de formas, vulnerabilidade e elegibilida
    primeiro deve tomar dano, uma vez. Confira se a transformação seguinte alterna.
 4. Derrote Oolong e reconecte. Confira a conclusão `oolong` para quem causou dano
    e ficou na praça, e a ausência de recompensa para quem apenas observou.
+
+## Deserto de Yamcha
+
+`YamchaStageIntegrationTest` verifica bloqueio, caça nas dunas e no cânion,
+esquiva, dano único e crédito pela vitória. Com dois clientes na arena,
+confira se ambos veem a mesma faixa. Deixe um personagem na faixa e mova o
+outro para fora. Confira o HP nos dois clientes e a conclusão individual.

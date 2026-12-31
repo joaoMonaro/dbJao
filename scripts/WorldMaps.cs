@@ -9,8 +9,11 @@ public static class WorldMaps
     public const string BearThief03 = StageAreaIds.BearThief03;
     public const string BearThiefBoss = StageAreaIds.BearThiefBoss;
     public const string Oolong01 = StageAreaIds.Oolong01;
+    public const string Yamcha01 = StageAreaIds.Yamcha01;
     public const string Oolong02 = StageAreaIds.Oolong02;
+    public const string Yamcha02 = StageAreaIds.Yamcha02;
     public const string OolongBoss = StageAreaIds.OolongBoss;
+    public const string YamchaBoss = StageAreaIds.YamchaBoss;
 
     public static readonly Rect2 KameHouseBounds = new(0, 0, 1600, 900);
     public static readonly Rect2 CleanPathBounds = new(2048, 0, 1600, 900);
@@ -19,8 +22,11 @@ public static class WorldMaps
     public static readonly Rect2 BearThief03Bounds = new(8192, 0, 1600, 900);
     public static readonly Rect2 BearThiefBossBounds = new(10240, 0, 1600, 900);
     public static readonly Rect2 Oolong01Bounds = new(12288, 0, 1600, 900);
+    public static readonly Rect2 Yamcha01Bounds = new(18432, 0, 1600, 900);
     public static readonly Rect2 Oolong02Bounds = new(14336, 0, 1600, 900);
+    public static readonly Rect2 Yamcha02Bounds = new(20480, 0, 1600, 900);
     public static readonly Rect2 OolongBossBounds = new(16384, 0, 1600, 900);
+    public static readonly Rect2 YamchaBossBounds = new(22528, 0, 1600, 900);
 
     public static bool TryGetBounds(string mapId, out Rect2 bounds)
     {
@@ -44,11 +50,20 @@ public static class WorldMaps
             case BearThiefBoss:
                 bounds = BearThiefBossBounds;
                 return true;
+            case Yamcha01:
+                bounds = Yamcha01Bounds;
+                return true;
             case Oolong01:
                 bounds = Oolong01Bounds;
                 return true;
+            case Yamcha02:
+                bounds = Yamcha02Bounds;
+                return true;
             case Oolong02:
                 bounds = Oolong02Bounds;
+                return true;
+            case YamchaBoss:
+                bounds = YamchaBossBounds;
                 return true;
             case OolongBoss:
                 bounds = OolongBossBounds;
@@ -72,10 +87,11 @@ public static class WorldMaps
     }
 
     public static bool IsOolongArea(string? mapId) => mapId is Oolong01 or Oolong02 or OolongBoss;
+    public static bool IsYamchaArea(string? mapId) => mapId is Yamcha01 or Yamcha02 or YamchaBoss;
 
-    public static bool IsLane(string? mapId) => IsBearThiefArea(mapId) || IsOolongArea(mapId);
+    public static bool IsLane(string? mapId) => IsBearThiefArea(mapId) || IsOolongArea(mapId) || IsYamchaArea(mapId);
 
-    public static bool IsHuntRoom(string? mapId) => IsWolfRoom(mapId) || mapId is Oolong01 or Oolong02;
+    public static bool IsHuntRoom(string? mapId) => IsWolfRoom(mapId) || mapId is Oolong01 or Oolong02 or Yamcha01 or Yamcha02;
 
     public static bool IsWolfRoom(string? mapId) => mapId is
         BearThief01 or BearThief02 or BearThief03;
@@ -84,14 +100,20 @@ public static class WorldMaps
         IsWolfRoom(mapId) || mapId == BearThiefBoss;
 
     public static bool IsSelectableDestination(string? mapId) => mapId is
-        KameHouse or CleanPath or BearThief01 or Oolong01;
+        KameHouse or CleanPath or BearThief01 or Oolong01 or Yamcha01;
 
     public static string GetMapIdAt(Vector2 position)
     {
+        if (Yamcha01Bounds.HasPoint(position))
+            return Yamcha01;
         if (Oolong01Bounds.HasPoint(position))
             return Oolong01;
+        if (Yamcha02Bounds.HasPoint(position))
+            return Yamcha02;
         if (Oolong02Bounds.HasPoint(position))
             return Oolong02;
+        if (YamchaBossBounds.HasPoint(position))
+            return YamchaBoss;
         if (OolongBossBounds.HasPoint(position))
             return OolongBoss;
         if (BearThiefBossBounds.HasPoint(position))

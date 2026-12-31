@@ -12,6 +12,7 @@ public partial class NetworkManager : Node2D
     [Export] public NodePath StageNpcSpawnerPath { get; set; } = new("StageNpcSpawner");
     [Export] public NodePath BearThiefStagePath { get; set; } = new("BearThiefStage");
     [Export] public NodePath OolongStagePath { get; set; } = new("OolongStage");
+    [Export] public NodePath YamchaStagePath { get; set; } = new("YamchaStage");
 
     public static bool RunningAsServer { get; private set; }
 
@@ -22,6 +23,7 @@ public partial class NetworkManager : Node2D
     private MultiplayerSpawner? _stageNpcSpawner;
     private StageGroup? _bearThiefStage;
     private StageGroup? _oolongStage;
+    private StageGroup? _yamchaStage;
     private ENetMultiplayerPeer? _clientPeer;
     private LineEdit? _addressInput;
     private Button? _connectButton;
@@ -42,6 +44,7 @@ public partial class NetworkManager : Node2D
         _stageNpcs = GetNodeOrNull<Node2D>(StageNpcsPath);
         _stageNpcSpawner = GetNodeOrNull<MultiplayerSpawner>(StageNpcSpawnerPath);
         _oolongStage = GetNodeOrNull<StageGroup>(OolongStagePath);
+        _yamchaStage = GetNodeOrNull<StageGroup>(YamchaStagePath);
         _bearThiefStage = GetNodeOrNull<StageGroup>(BearThiefStagePath);
 
         if (_players is null)
@@ -321,7 +324,7 @@ public partial class NetworkManager : Node2D
 
     private bool ConfigureStageEnemyScenes()
     {
-        if (_stageNpcs is null || _stageNpcSpawner is null || _bearThiefStage is null || _oolongStage is null)
+        if (_stageNpcs is null || _stageNpcSpawner is null || _bearThiefStage is null || _oolongStage is null || _yamchaStage is null)
         {
             GD.PushError("[STAGE] Áreas, contêineres ou spawner de inimigos ausentes.");
             return false;
@@ -334,6 +337,7 @@ public partial class NetworkManager : Node2D
             "res://scenes/enemies/Boar.tscn",
             "res://scenes/enemies/GuardDog.tscn",
             "res://scenes/enemies/Oolong.tscn",
+            "res://scenes/enemies/Yamcha.tscn",
         };
         foreach (string scenePath in scenePaths)
         {
@@ -354,7 +358,8 @@ public partial class NetworkManager : Node2D
         StageEntrySide side,
         out Vector2 position)
     {
-        StageGroup? stage = WorldMaps.IsOolongArea(areaId) ? _oolongStage : _bearThiefStage;
+        StageGroup? stage = WorldMaps.IsYamchaArea(areaId) ? _yamchaStage
+            : WorldMaps.IsOolongArea(areaId) ? _oolongStage : _bearThiefStage;
         if (stage is not null)
             return stage.TryGetEntryPosition(areaId, side, out position);
 

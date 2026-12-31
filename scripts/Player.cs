@@ -748,7 +748,8 @@ public partial class Player : CharacterBody2D, IDamageable
     }
 
     public bool CanAccessArea(string mapId) =>
-        !WorldMaps.IsOolongArea(mapId) || HasCompletedStage(StageIds.BearThief);
+        WorldMaps.IsYamchaArea(mapId) ? HasCompletedStage(StageIds.Oolong)
+        : !WorldMaps.IsOolongArea(mapId) || HasCompletedStage(StageIds.BearThief);
 
     public void TravelToMap(string mapId)
     {
@@ -1097,7 +1098,7 @@ public partial class Player : CharacterBody2D, IDamageable
         number.GlobalPosition = worldPosition;
         // Keep both values readable when the player trades hits at close range.
         float side = isReceivedDamage ? -FacingDirection.X : worldPosition.X - GlobalPosition.X;
-        bool bossHit = !isReceivedDamage && MapId is WorldMaps.BearThiefBoss or WorldMaps.OolongBoss;
+        bool bossHit = !isReceivedDamage && MapId is WorldMaps.BearThiefBoss or WorldMaps.OolongBoss or WorldMaps.YamchaBoss;
         number.ShowDamage(amount, isReceivedDamage, side, bossHit);
         return true;
     }

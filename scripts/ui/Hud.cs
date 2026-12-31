@@ -42,9 +42,9 @@ public partial class Hud : CanvasLayer
             "YAMCHA",
             "O Bandido do Deserto",
             "No caminho pelas terras áridas, Goku encontra um adversário muito mais habilidoso.\n"
-                + "Yamcha domina o deserto e não pretende deixar os viajantes passarem facilmente.",
+                + "Saia da faixa de areia e contra-ataque enquanto Yamcha recupera o fôlego.",
             "YAMCHA",
-            null, null, "yamcha"),
+            WorldMaps.Yamcha01, "yamcha_desert", "yamcha"),
         new(
             "MONSTER CARROT",
             "A Gangue dos Coelhos",
@@ -658,7 +658,9 @@ public partial class Hud : CanvasLayer
             : $"FASE {_selectedStageIndex:00}";
         _phaseBossTitle.Text = selected.Title;
         _phaseSubtitle.Text = selected.Subtitle;
-        _phaseDescription.Text = selectedIsLocked && selected.MapId == WorldMaps.Oolong01
+        _phaseDescription.Text = selectedIsLocked && selected.MapId == WorldMaps.Yamcha01
+            ? "Para liberar o deserto, cause dano ao Oolong e fique na praça até a vitória."
+            : selectedIsLocked && selected.MapId == WorldMaps.Oolong01
             ? "Para liberar a vila, cause dano ao Bear Thief e fique na arena até a vitória."
             : selected.Description;
         _phaseEncounterLabel.Text = selected.IsSpawn ? "PRÓXIMA FASE" : "ADVERSÁRIO PRINCIPAL";
@@ -673,13 +675,13 @@ public partial class Hud : CanvasLayer
 
         _nextStageButton.Visible = selectedIsCurrent && selected.IsSpawn;
         _stageTravelButton.Visible = !selectedIsCurrent && !selectedIsLocked
-            && selected.MapId is WorldMaps.BearThief01 or WorldMaps.Oolong01;
+            && selected.MapId is WorldMaps.BearThief01 or WorldMaps.Oolong01 or WorldMaps.Yamcha01;
         _kameHouseButton.Visible = !selectedIsCurrent && selected.MapId == WorldMaps.KameHouse;
         _lockedActionButton.Visible = selectedIsLocked;
 
         Button? travelButton = selected.MapId switch
         {
-            WorldMaps.BearThief01 or WorldMaps.Oolong01 => _stageTravelButton,
+            WorldMaps.BearThief01 or WorldMaps.Oolong01 or WorldMaps.Yamcha01 => _stageTravelButton,
             WorldMaps.KameHouse => _kameHouseButton,
             _ => null,
         };
@@ -689,6 +691,8 @@ public partial class Hud : CanvasLayer
 
     private int GetCurrentStageIndex()
     {
+        if (WorldMaps.IsYamchaArea(_boundPlayer?.MapId))
+            return 3;
         if (WorldMaps.IsOolongArea(_boundPlayer?.MapId))
             return 2;
         if (WorldMaps.IsBearThiefArea(_boundPlayer?.MapId))
@@ -701,12 +705,13 @@ public partial class Hud : CanvasLayer
     private static bool IsSameStageLocation(string? selectedMapId, string currentMapId) =>
         selectedMapId == currentMapId
         || selectedMapId == WorldMaps.BearThief01 && WorldMaps.IsBearThiefArea(currentMapId)
+        || selectedMapId == WorldMaps.Yamcha01 && WorldMaps.IsYamchaArea(currentMapId)
         || selectedMapId == WorldMaps.Oolong01 && WorldMaps.IsOolongArea(currentMapId);
 
     private void TravelToSelectedStage()
     {
         string? destination = Stages[_selectedStageIndex].MapId;
-        if (destination is not (WorldMaps.BearThief01 or WorldMaps.Oolong01)
+        if (destination is not (WorldMaps.BearThief01 or WorldMaps.Oolong01 or WorldMaps.Yamcha01)
             || _boundPlayer?.CanAccessArea(destination) != true)
             return;
         _boundPlayer.TravelToMap(destination);

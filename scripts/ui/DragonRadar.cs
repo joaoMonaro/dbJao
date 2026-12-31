@@ -59,8 +59,11 @@ public partial class DragonRadar : TextureButton
         WorldMaps.BearThief03 => "Bear Thief  ·  03",
         WorldMaps.BearThiefBoss => "Bear Thief  ·  Chefe",
         WorldMaps.Oolong01 => "Campos de Oolong",
+        WorldMaps.Yamcha01 => "Dunas do deserto",
         WorldMaps.Oolong02 => "Vila de Oolong",
+        WorldMaps.Yamcha02 => "Cânion dos lobos",
         WorldMaps.OolongBoss => "Oolong  ·  Chefe",
+        WorldMaps.YamchaBoss => "Yamcha  ·  Chefe",
         _ => "Mundo"
     };
 

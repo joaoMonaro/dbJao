@@ -1,0 +1,29 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/frame/yamcha/idle/idle_front.png" id="idle_front"]
+[ext_resource type="Texture2D" path="res://assets/frame/yamcha/walk/walk_01.png" id="walk_01"]
+[ext_resource type="Texture2D" path="res://assets/frame/yamcha/walk/walk_02.png" id="walk_02"]
+[ext_resource type="Texture2D" path="res://assets/frame/yamcha/walk/walk_03.png" id="walk_03"]
+[ext_resource type="Texture2D" path="res://assets/frame/yamcha/walk/walk_04.png" id="walk_04"]
+[ext_resource type="Texture2D" path="res://assets/frame/yamcha/attack/attack_01.png" id="attack_01"]
+[ext_resource type="Texture2D" path="res://assets/frame/yamcha/attack/attack_02.png" id="attack_02"]
+[ext_resource type="Texture2D" path="res://assets/frame/yamcha/attack/attack_03.png" id="attack_03"]
+[ext_resource type="Texture2D" path="res://assets/frame/yamcha/attack/attack_04.png" id="attack_04"]
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("idle_front")}],
+"loop": true,
+"name": &"idle",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("walk_01")}, {"duration": 1.0, "texture": ExtResource("walk_02")}, {"duration": 1.0, "texture": ExtResource("walk_03")}, {"duration": 1.0, "texture": ExtResource("walk_04")}],
+"loop": true,
+"name": &"walk",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("attack_01")}, {"duration": 1.0, "texture": ExtResource("attack_02")}, {"duration": 1.0, "texture": ExtResource("attack_03")}, {"duration": 1.0, "texture": ExtResource("attack_04")}],
+"loop": false,
+"name": &"attack",
+"speed": 10.0
+}]

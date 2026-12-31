@@ -39,4 +39,4 @@ a corpo antes da próxima transformação.
 O servidor concede 850 XP a cada jogador que causou dano e ainda está na praça
 na vitória. A conclusão `oolong` é individual e usa o mesmo salvamento de
 Bear Thief. Repetir a vitória concede XP novamente. O chefe reaparece depois de
-300 s se houver alguém na praça. A fase 03 segue bloqueada.
+300 s se houver alguém na praça. A vitória libera a viagem ao deserto de Yamcha pelo menu Fases.

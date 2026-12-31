@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Stages/StageGroup.cs" id="1_stage"]
+[ext_resource type="Script" path="res://scripts/Stages/StageArea.cs" id="2_area"]
+[ext_resource type="Script" path="res://scripts/Stages/HuntSpawner.cs" id="3_hunt"]
+[ext_resource type="Script" path="res://scripts/Stages/BossSpawner.cs" id="4_boss_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/GuardDog.tscn" id="dog"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/Wolf.tscn" id="wolf"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/Yamcha.tscn" id="yamcha"]
+
+[ext_resource type="Texture2D" path="res://assets/maps/yamcha_desert.png" id="desert"]
+
+[node name="YamchaStage" type="Node2D"]
+script = ExtResource("1_stage")
+ExpectedAreas = 3
+
+[node name="Yamcha01" type="Node2D" parent="."]
+position = Vector2(18432, 0)
+script = ExtResource("2_area")
+AreaId = "yamcha_01"
+
+[node name="Lane" type="Sprite2D" parent="Yamcha01"]
+z_index = -10
+position = Vector2(800, 450)
+scale = Vector2(0.956938, 0.956429)
+texture = ExtResource("desert")
+
+[node name="LeftEntrySpawnPoint" type="Marker2D" parent="Yamcha01"]
+position = Vector2(140, 640)
+
+[node name="RightEntrySpawnPoint" type="Marker2D" parent="Yamcha01"]
+position = Vector2(1460, 640)
+
+[node name="LeftBoundary" type="Marker2D" parent="Yamcha01"]
+position = Vector2(64, 450)
+
+[node name="RightBoundary" type="Marker2D" parent="Yamcha01"]
+position = Vector2(1536, 450)
+
+[node name="SpawnPoints" type="Node2D" parent="Yamcha01"]
+
+[node name="SpawnPoint01" type="Marker2D" parent="Yamcha01/SpawnPoints"]
+position = Vector2(340, 610)
+
+[node name="SpawnPoint02" type="Marker2D" parent="Yamcha01/SpawnPoints"]
+position = Vector2(570, 690)
+
+[node name="SpawnPoint03" type="Marker2D" parent="Yamcha01/SpawnPoints"]
+position = Vector2(800, 590)
+
+[node name="SpawnPoint04" type="Marker2D" parent="Yamcha01/SpawnPoints"]
+position = Vector2(1040, 680)
+
+[node name="SpawnPoint05" type="Marker2D" parent="Yamcha01/SpawnPoints"]
+position = Vector2(1280, 620)
+
+[node name="HuntSpawner" type="Node" parent="Yamcha01"]
+script = ExtResource("3_hunt")
+AreaId = "yamcha_01"
+EnemyScene = ExtResource("dog")
+
+[node name="Yamcha02" type="Node2D" parent="."]
+position = Vector2(20480, 0)
+script = ExtResource("2_area")
+AreaId = "yamcha_02"
+
+[node name="Lane" type="Sprite2D" parent="Yamcha02"]
+flip_h = true
+modulate = Color(1, 0.87, 0.76, 1)
+z_index = -10
+position = Vector2(800, 450)
+scale = Vector2(0.956938, 0.956429)
+texture = ExtResource("desert")
+
+[node name="LeftEntrySpawnPoint" type="Marker2D" parent="Yamcha02"]
+position = Vector2(140, 640)
+
+[node name="RightEntrySpawnPoint" type="Marker2D" parent="Yamcha02"]
+position = Vector2(1460, 640)
+
+[node name="LeftBoundary" type="Marker2D" parent="Yamcha02"]
+position = Vector2(64, 450)
+
+[node name="RightBoundary" type="Marker2D" parent="Yamcha02"]
+position = Vector2(1536, 450)
+
+[node name="SpawnPoints" type="Node2D" parent="Yamcha02"]
+
+[node name="SpawnPoint01" type="Marker2D" parent="Yamcha02/SpawnPoints"]
+position = Vector2(335, 666)
+
+[node name="SpawnPoint02" type="Marker2D" parent="Yamcha02/SpawnPoints"]
+position = Vector2(580, 585)
+
+[node name="SpawnPoint03" type="Marker2D" parent="Yamcha02/SpawnPoints"]
+position = Vector2(830, 680)
+
+[node name="SpawnPoint04" type="Marker2D" parent="Yamcha02/SpawnPoints"]
+position = Vector2(1090, 586)
+
+[node name="SpawnPoint05" type="Marker2D" parent="Yamcha02/SpawnPoints"]
+position = Vector2(1290, 647)
+
+[node name="HuntSpawner" type="Node" parent="Yamcha02"]
+script = ExtResource("3_hunt")
+AreaId = "yamcha_02"
+EnemyScene = ExtResource("wolf")
+
+[node name="YamchaBoss" type="Node2D" parent="."]
+position = Vector2(22528, 0)
+script = ExtResource("2_area")
+AreaId = "yamcha_boss"
+
+[node name="Lane" type="Sprite2D" parent="YamchaBoss"]
+modulate = Color(1, 0.74, 0.65, 1)
+z_index = -10
+position = Vector2(800, 450)
+scale = Vector2(0.956938, 0.956429)
+texture = ExtResource("desert")
+
+[node name="LeftEntrySpawnPoint" type="Marker2D" parent="YamchaBoss"]
+position = Vector2(140, 640)
+
+[node name="RightEntrySpawnPoint" type="Marker2D" parent="YamchaBoss"]
+position = Vector2(1460, 640)
+
+[node name="LeftBoundary" type="Marker2D" parent="YamchaBoss"]
+position = Vector2(64, 450)
+
+[node name="RightBoundary" type="Marker2D" parent="YamchaBoss"]
+position = Vector2(1536, 450)
+
+[node name="BossSpawnPoint" type="Marker2D" parent="YamchaBoss"]
+position = Vector2(960, 620)
+
+[node name="BossSpawner" type="Node" parent="YamchaBoss"]
+script = ExtResource("4_boss_spawner")
+AreaId = "yamcha_boss"
+BossScene = ExtResource("yamcha")

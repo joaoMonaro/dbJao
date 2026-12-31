@@ -189,7 +189,7 @@ if GODOT_EXECUTABLE="$(find_godot)"; then
     rg -F "[PASS] Magias dos oito lutadores" "${GODOT_LOG}" >/dev/null || exit 1
     if rg 'ERROR:|SCRIPT ERROR:|Unhandled exception' "${GODOT_LOG}"; then exit 1; fi
 
-    for stage in BearThief Oolong; do
+    for stage in BearThief Oolong Yamcha; do
       stage_name="${stage/BearThief/Bear Thief}"
       : > "${GODOT_LOG}"
       echo "[GODOT] Teste de integração: ${stage_name}"

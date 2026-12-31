@@ -307,6 +307,12 @@ public partial class HudProfileIntegrationTest : Node
         Assert(!_hud.GetNode<Button>("Actions/AutoHuntButton").Visible, "Caça habilitada na praça.");
         _player.MapId = WorldMaps.KameHouse;
 
+        _hud.GetNode<Button>($"{track}/Stage03/Marker").EmitSignal(Button.SignalName.Pressed);
+        Assert(lockedAction.Visible, "Deserto disponível antes de vencer Oolong.");
+        _player.SetCompletedStages(new[] { StageIds.BearThief, StageIds.Oolong });
+        _hud.GetNode<Button>($"{track}/Stage03/Marker").EmitSignal(Button.SignalName.Pressed);
+        Assert(cleanPathAction.Visible && !lockedAction.Visible, "Viagem ao deserto bloqueada.");
+
         _hud.GetNode<Button>($"{track}/Stage05/Marker").EmitSignal(Button.SignalName.Pressed);
         Assert(_hud.GetNode<Label>($"{track}/Stage05/FinalBadge").Text == "FINAL"
             && _hud.GetNode<Label>($"{detail}/BossTitle").Text == "IMPERADOR PILAF"
