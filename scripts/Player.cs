@@ -1095,7 +1095,10 @@ public partial class Player : CharacterBody2D, IDamageable
         FloatingDamageNumber number = FloatingDamageNumberScene.Instantiate<FloatingDamageNumber>();
         presentationRoot.AddChild(number);
         number.GlobalPosition = worldPosition;
-        number.ShowDamage(amount, isReceivedDamage);
+        // Keep both values readable when the player trades hits at close range.
+        float side = isReceivedDamage ? -FacingDirection.X : worldPosition.X - GlobalPosition.X;
+        bool bossHit = !isReceivedDamage && MapId is WorldMaps.BearThiefBoss or WorldMaps.OolongBoss;
+        number.ShowDamage(amount, isReceivedDamage, side, bossHit);
         return true;
     }
 

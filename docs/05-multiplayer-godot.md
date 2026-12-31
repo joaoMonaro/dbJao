@@ -246,8 +246,11 @@ multiplicador `1.0`.
 Quando o servidor aceita um golpe, ele envia ao cliente envolvido somente o feedback
 visual correspondente. O atacante recebe o valor e a posição do dano causado, exibido
 em branco; a vítima recebe o dano sofrido, exibido em vermelho. O cliente não informa
-nem recalcula o dano. `FloatingDamageNumber.tscn` move o texto para cima, aplica fade e
-remove o node ao fim da animação. Golpes rejeitados e dano repetido em alvos mortos não
+nem recalcula o dano. `FloatingDamageNumber.tscn` usa a fonte e o contorno da HUD.
+O dano causado recebe um traço dourado e o recebido, vermelho. Os valores crescem
+no impacto, sobem na diagonal e desaparecem. Nas arenas do Bear Thief e do Oolong,
+o dano causado aparece acima da barra e do aviso de investida.
+A cena remove o número ao fim da animação. Golpes rejeitados e dano repetido em alvos mortos não
 geram números.
 
 A Ilha Kame não possui inimigos. O servidor valida apenas os três Pilafs de

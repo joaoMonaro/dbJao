@@ -146,8 +146,8 @@ inimigos e o destaque dos chefes. Verifique no cliente se a barra diminui ao
 receber dano, desaparece na morte e deixa o alerta de investida de Oolong legível.
 
 O teste `tests/godot/FloatingDamageNumberTest.tscn` valida o valor exibido, branco para
-dano causado, vermelho para dano recebido, movimento ascendente e remoção ao final do
-fade.
+dano causado, vermelho para dano recebido, fonte e contorno da HUD, posição acima
+da barra do chefe, ajuste de valores longos, movimento e remoção após o fade.
 
 O teste `tests/godot/DebugXpCommandsIntegrationTest.tscn` valida `/addxp`, entradas
 inválidas, bloqueio quando os comandos estão desabilitados, XP exato do
