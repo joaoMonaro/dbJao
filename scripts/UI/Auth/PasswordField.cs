@@ -11,13 +11,12 @@ public partial class PasswordField : HBoxContainer
 
     public override void _Ready()
     {
-        Input = new LineEdit
-        {
-            Secret = true,
-            PlaceholderText = "Senha",
-            SizeFlagsHorizontal = SizeFlags.ExpandFill,
-        };
-        Button toggle = new() { Text = "Mostrar", CustomMinimumSize = new Vector2(90, 0) };
+        Input = AuthUi.Input("Senha");
+        Input.Secret = true;
+        Input.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        Button toggle = AuthUi.PrimaryButton("Mostrar", true);
+        toggle.CustomMinimumSize = new Vector2(121, 58);
+        toggle.AddThemeFontSizeOverride("font_size", 17);
         toggle.Pressed += () =>
         {
             Input.Secret = !Input.Secret;

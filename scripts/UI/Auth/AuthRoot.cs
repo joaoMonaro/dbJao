@@ -14,6 +14,8 @@ public partial class AuthRoot : Control
     private AuthManager _authManager = null!;
     private AuthService _authService = null!;
     private CharacterSelectionManager _characters = null!;
+    private Control _brand = null!;
+    private ColorRect _shade = null!;
     private PanelContainer _panel = null!;
     private Control _screenContainer = null!;
     private LoadingOverlay _loading = null!;
@@ -33,6 +35,10 @@ public partial class AuthRoot : Control
         _authService = new AuthService(_apiClient);
         _characters = new CharacterSelectionManager(_apiClient, _authManager);
         _panel = GetNode<PanelContainer>("%Panel");
+        ModalArt.Frame(_panel, 26);
+        _brand = GetNode<Control>("Brand");
+        _brand.Draw += DrawBrand;
+        _shade = GetNode<ColorRect>("Background");
         Resized += PositionPanel;
         _screenContainer = GetNode<Control>("%ScreenContainer");
         _loading = GetNode<LoadingOverlay>("%LoadingOverlay");
@@ -91,6 +97,7 @@ public partial class AuthRoot : Control
     {
         Show();
         ShowOnly(_characterSelection);
+        _characterSelection.ResumeSelection();
         _errorDialog.DialogText = message;
         _errorDialog.PopupCentered();
     }
@@ -100,7 +107,6 @@ public partial class AuthRoot : Control
     private T LoadScreen<T>(string path) where T : Control
     {
         T screen = GD.Load<PackedScene>(path).Instantiate<T>();
-        screen.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         screen.Hide();
         _screenContainer.AddChild(screen);
         return screen;
@@ -221,10 +227,41 @@ public partial class AuthRoot : Control
 
     private void PositionPanel()
     {
-        bool sideLayout = Size.X >= 1100 && _current == _login;
+        bool picking = _current == _characterSelection;
+        bool sideLayout = !picking && Size.X >= 1100;
+        _panel.CustomMinimumSize = new Vector2(picking ? 1250 : 572, 0);
         _panel.SizeFlagsHorizontal = sideLayout ? SizeFlags.ShrinkEnd : SizeFlags.ShrinkCenter;
         _panel.GetParent<MarginContainer>().AddThemeConstantOverride(
-            "margin_right", sideLayout ? (int)(Size.X * 0.06f) : 0);
+            "margin_right", sideLayout ? (int)(Size.X * .045f) : 0);
+        _shade.Color = new Color(0.02f, .05f, .15f, picking ? .60f : .04f);
+        _brand.Visible = sideLayout;
+        _brand.Size = Size;
+    }
+
+    private void DrawBrand()
+    {
+        float scale = Mathf.Min(Size.X / 1600, Size.Y / 900);
+        float x = Size.X * .25f - 191 * scale;
+        float y = Mathf.Max(10, Size.Y * .060f - 47 * scale);
+        _brand.DrawSetTransform(new Vector2(x, y), 0, Vector2.One * scale);
+        HudArt.Slash(_brand, -69, 59, 519, 23, 60, HudArt.Ink);
+        HudArt.Slash(_brand, -47, 81, 421, 8, 17, HudArt.Orange);
+        HudArt.Slash(_brand, -11, 81, 244, 8, 11, HudArt.Gold);
+        _brand.DrawSetTransformMatrix(new Transform2D(new Vector2(scale, 0),
+            new Vector2(-.2f * scale, scale), new Vector2(x, y)));
+        DrawLetters("DB", 18, HudArt.Gold);
+        DrawLetters("JA", 161, HudArt.Paper);
+        _brand.DrawSetTransform(new Vector2(x, y), 0, Vector2.One * scale);
+        HudArt.Stamp(_brand, HudArt.Sphere, new Rect2(250, -7, 115, 115));
+        _brand.DrawSetTransform(Vector2.Zero);
+        HudArt.Caption(_brand, $"v{ClientConfiguration.Version}", 28, Size.Y - 26, 18, Colors.White);
+    }
+
+    private void DrawLetters(string letters, float x, Color color)
+    {
+        var at = new Vector2(x, 77);
+        _brand.DrawStringOutline(HudArt.Bold, at, letters, fontSize: 99, size: 21, modulate: HudArt.Ink);
+        _brand.DrawString(HudArt.Bold, at, letters, fontSize: 99, modulate: color);
     }
 
     private bool BeginOperation(string message)

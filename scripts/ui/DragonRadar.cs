@@ -50,7 +50,7 @@ public partial class DragonRadar : TextureButton
         QueueRedraw();
     }
 
-    private static string Location(string map) => map switch
+    internal static string Location(string map) => map switch
     {
         WorldMaps.KameHouse => "Ilha Kame",
         WorldMaps.CleanPath => "Caminho Limpo",

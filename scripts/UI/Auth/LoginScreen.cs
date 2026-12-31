@@ -14,9 +14,8 @@ public partial class LoginScreen : VBoxContainer
 
     public override void _Ready()
     {
-        Label logo = new() { Text = "DBJAO", ThemeTypeVariation = "GameLogo" };
-        AddChild(logo);
-        AddChild(new Label { Text = "Entrar no jogo", ThemeTypeVariation = "LoginTitle" });
+        AddThemeConstantOverride("separation", 22);
+        AddChild(AuthUi.Title("Entrar no jogo"));
 
         VBoxContainer emailGroup = new();
         emailGroup.AddThemeConstantOverride("separation", 6);
@@ -34,30 +33,27 @@ public partial class LoginScreen : VBoxContainer
         Button forgot = AuthUi.LinkButton("Esqueci minha senha");
         forgot.Pressed += () => ForgotPasswordRequested?.Invoke();
         row.AddChild(forgot);
-        _password = new PasswordField { CustomMinimumSize = new Vector2(0, 46) };
+        _password = new PasswordField { CustomMinimumSize = new Vector2(0, 58) };
         passwordGroup.AddChild(_password);
         _password.Input.PlaceholderText = "Digite sua senha";
 
         _submit = AuthUi.PrimaryButton("Entrar");
-        _submit.ThemeTypeVariation = "LoginButton";
+        _submit.CustomMinimumSize = new Vector2(0, 70);
+        _submit.AddThemeFontOverride("font", HudArt.Display);
+        _submit.AddThemeFontSizeOverride("font_size", 30);
         _submit.Pressed += Submit;
         AddChild(_submit);
         _status = AuthUi.Status();
         AddChild(_status);
 
         HBoxContainer signup = new() { Alignment = BoxContainer.AlignmentMode.Center };
+        var divider = new ColorRect { Color = new Color("344c70"), CustomMinimumSize = new Vector2(0, 2) };
+        AddChild(divider);
         AddChild(signup);
         signup.AddChild(new Label { Text = "Ainda não tem conta?" });
         Button register = AuthUi.LinkButton("Criar conta");
         register.Pressed += () => RegisterRequested?.Invoke();
         signup.AddChild(register);
-        AddChild(new Label
-        {
-            Text = $"v{ClientConfiguration.Version}",
-            HorizontalAlignment = HorizontalAlignment.Center,
-            ThemeTypeVariation = "VersionLabel",
-            Modulate = new Color(0.72f, 0.75f, 0.82f),
-        });
         _email.TextSubmitted += _ => _password.Input.GrabFocus();
         _password.Input.TextSubmitted += _ => Submit();
     }

@@ -83,6 +83,19 @@ Confirme:
 - nenhuma exceção;
 - nenhum Player sem peer autenticado.
 
+## Login e seleção de personagens
+
+1. Use uma conta descartável. Confira os campos obrigatórios, os comandos de
+   mostrar e ocultar senha, o cadastro e a volta ao login.
+2. Faça login com a conta vazia. Crie o primeiro personagem e confirme que o
+   cartão dele fica selecionado e o botão de entrada é habilitado.
+3. Crie outro personagem, selecione o primeiro e clique em Atualizar. Confira
+   o nome, lutador ativo, nível, reset, poder e mapa do personagem selecionado.
+4. Complete cinco vagas, incluindo um nome com 20 caracteres. Confira que
+   todos os cartões estão acessíveis e a criação fica oculta.
+5. Entre no jogo e confirme a identidade selecionada. Se a conexão falhar,
+   confira se é possível tentar novamente.
+
 ## Teste funcional com dois clientes
 
 1. Suba API, banco e servidor.

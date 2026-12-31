@@ -16,6 +16,14 @@
 11. Servidor recebe dados confiáveis e cria o Player.
 ```
 
+## Seleção no cliente
+
+A lista mostra o nome do personagem da conta e o lutador ativo separadamente.
+O cartão selecionado determina o ID usado ao solicitar a sessão. Atualizar a
+lista mantém a seleção se o ID ainda existir. Depois da criação, a seleção
+passa ao novo personagem. O limite de cinco personagens é validado na API.
+Uma falha de conexão devolve o controle à seleção para solicitar outra sessão.
+
 ## Por que há dois tokens
 
 O JWT autentica o usuário na API. O token de sessão autentica uma única entrada no
