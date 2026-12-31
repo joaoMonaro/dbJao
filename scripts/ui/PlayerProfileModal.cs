@@ -186,10 +186,10 @@ public partial class PlayerProfileModal : Control
         _defenseMultiplier.Text = FormatMultiplier(definition.DefenseMultiplier);
         _kiAttackMultiplier.Text = FormatMultiplier(definition.KiAttackMultiplier);
         _maxHealthMultiplier.Text = FormatMultiplier(definition.MaxHealthMultiplier);
-        GearMultiplier.Show(_attackGear, _player.EquippedItems, GearStat.Attack);
-        GearMultiplier.Show(_defenseGear, _player.EquippedItems, GearStat.Defense);
-        GearMultiplier.Show(_kiAttackGear, _player.EquippedItems, GearStat.KiAttack);
-        GearMultiplier.Show(_maxHealthGear, _player.EquippedItems, GearStat.MaxHealth);
+        GearMultiplier.Show(_attackGear, _player.EquippedSignature, GearStat.Attack);
+        GearMultiplier.Show(_defenseGear, _player.EquippedSignature, GearStat.Defense);
+        GearMultiplier.Show(_kiAttackGear, _player.EquippedSignature, GearStat.KiAttack);
+        GearMultiplier.Show(_maxHealthGear, _player.EquippedSignature, GearStat.MaxHealth);
         LoadPortrait(definition);
     }
 

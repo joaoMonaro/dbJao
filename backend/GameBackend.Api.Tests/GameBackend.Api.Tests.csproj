@@ -25,5 +25,9 @@
     <Compile Include="../../scripts/Stages/StageSpawnRules.cs" Link="Stages/StageSpawnRules.cs" />
     <Compile Include="../../scripts/Enemies/EnemyDefinition.cs" Link="Enemies/EnemyDefinition.cs" />
     <Compile Include="../../scripts/Enemies/EnemyRegistry.cs" Link="Enemies/EnemyRegistry.cs" />
+    <Compile Include="../../scripts/Movement/PlayerMovement.cs" Link="Movement/PlayerMovement.cs" />
+    <Compile Include="../../scripts/Items/ItemRegistry.cs" Link="Items/ItemRegistry.cs" />
+    <Compile Include="../../scripts/Items/Equipment.cs" Link="Items/Equipment.cs" />
+    <Compile Include="../../scripts/Items/EnemyLootTable.cs" Link="Items/EnemyLootTable.cs" />
   </ItemGroup>
 </Project>

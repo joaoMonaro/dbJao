@@ -397,7 +397,7 @@ public partial class CollectionModal : ColorRect
         void Stat(int row, GearStat attribute, decimal multiplier, long final)
         {
             _rates[row].Text = $"{multiplier * 100m:0}%";
-            GearMultiplier.Show(_gearRates[row], _hero.EquippedItems, attribute);
+            GearMultiplier.Show(_gearRates[row], _hero.EquippedSignature, attribute);
             _values[row].Text = final.ToString("N0");
         }
         Stat(0, GearStat.Attack, entry.AttackMultiplier, stats.Attack);

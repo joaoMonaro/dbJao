@@ -153,8 +153,20 @@ public sealed class GameSessionService(
             MapId: character.MapId,
             PositionX: character.PositionX,
             PositionY: character.PositionY,
-            Inventory: new InventoryState(character.Zeni, character.OwnedItems,
-                character.EquippedItems, character.InventoryRevision));
+            Inventory: new InventoryState(
+                character.Zeni,
+                character.InventoryRevision,
+                character.Items
+                    .OrderBy(item => item.BagSlot ?? int.MaxValue)
+                    .ThenBy(item => item.EquipSlot, StringComparer.Ordinal)
+                    .ThenBy(item => item.Id)
+                    .Select(item => new InventoryItemState(
+                        item.Id,
+                        item.DefinitionId,
+                        item.Quantity,
+                        item.BagSlot,
+                        item.EquipSlot))
+                    .ToArray()));
     }
 
     private static ValidateGameSessionResponse Invalid(string errorCode) =>

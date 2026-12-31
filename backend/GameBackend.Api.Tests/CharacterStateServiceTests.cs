@@ -1,3 +1,4 @@
+using ApiInventoryState = GameBackend.Api.DTOs.GameSessions.InventoryState;
 using GameBackend.Api.DTOs.GameSessions;
 using GameBackend.Api.Entities;
 using GameBackend.Api.Repositories;
@@ -128,7 +129,7 @@ public sealed class CharacterStateServiceTests
             int maxHealth, int level, long reset, long totalXp, long baseBattlePower,
             string activeCharacterId, IReadOnlyCollection<string> completedStages,
             string mapId, float positionX, float positionY,
-            InventoryState? inventory,
+            ApiInventoryState? inventory,
             CancellationToken cancellationToken)
         {
             Saved = ((characterId, userId, currentHealth, maxHealth, level, reset, totalXp,

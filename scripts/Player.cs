@@ -56,7 +56,8 @@ public partial class Player : CharacterBody2D, IDamageable
     private static readonly IPhysicalDamageCalculator PhysicalDamageCalculator =
         new PhysicalDamageCalculator();
 
-    [Export] public float MoveSpeed { get; set; } = 200.0f;
+    [Export] public float MoveSpeed { get; set; } = PlayerMovement.DefaultMoveSpeed;
+    [Export] public float SprintSpeedMultiplier { get; set; } = PlayerMovement.DefaultSprintSpeedMultiplier;
     [Export] public int OwnerPeerId { get; set; }
     [Export] public string AuthenticatedUserId { get; set; } = string.Empty;
     [Export] public string CharacterId { get; set; } = string.Empty;
@@ -186,6 +187,20 @@ public partial class Player : CharacterBody2D, IDamageable
         }
     }
 
+    [Export]
+    public bool IsSprinting
+    {
+        get => _isSprinting;
+        private set
+        {
+            if (_isSprinting == value)
+                return;
+
+            _isSprinting = value;
+            ApplyVisualState();
+        }
+    }
+
     public int CurrentHealth => _health?.CurrentHealth ?? MaxHealth;
     private int _mana;
 
@@ -233,9 +248,12 @@ public partial class Player : CharacterBody2D, IDamageable
     private PlayerState _currentState = PlayerState.Idle;
     private Vector2 _facingDirection = Vector2.Right;
     private bool _isAttacking;
+    private bool _isSprinting;
     private Vector2 _spawnPosition;
     private Vector2 _serverInputDirection;
+    private bool _serverSprinting;
     private Vector2 _lastSentDirection = new(float.NaN, float.NaN);
+    private bool _lastSentSprinting;
     private float _inputHeartbeatElapsed;
     private float _attackCooldownRemaining;
     private float _attackActionRemaining;
@@ -606,6 +624,7 @@ public partial class Player : CharacterBody2D, IDamageable
     {
         if (!CanAct)
         {
+            IsSprinting = false;
             Velocity = Vector2.Zero;
             return;
         }
@@ -618,6 +637,7 @@ public partial class Player : CharacterBody2D, IDamageable
 
         if (IsAttacking)
         {
+            IsSprinting = false;
             Velocity = Vector2.Zero;
             MoveAndSlide();
             ClampToViewport();
@@ -625,7 +645,13 @@ public partial class Player : CharacterBody2D, IDamageable
         }
 
         Vector2 direction = IsAutoHunting ? GetHuntDirection(delta) : _serverInputDirection;
-        Velocity = direction * MoveSpeed;
+        IsSprinting = PlayerMovement.ShouldSprint(
+            CanAct,
+            IsAttacking,
+            IsAutoHunting,
+            _serverSprinting,
+            direction != Vector2.Zero);
+        Velocity = direction * PlayerMovement.ResolveSpeed(MoveSpeed, SprintSpeedMultiplier, IsSprinting);
         if (Mathf.Abs(direction.X) > 0.001f)
             FacingDirection = direction.X < 0.0f ? Vector2.Left : Vector2.Right;
 
@@ -638,19 +664,22 @@ public partial class Player : CharacterBody2D, IDamageable
 
     private void CaptureAndSendMovement(float delta)
     {
-        Vector2 direction = InventoryOpen || GetViewport().GuiGetFocusOwner() is LineEdit
+        bool inputBlocked = InventoryOpen || GetViewport().GuiGetFocusOwner() is LineEdit;
+        Vector2 direction = inputBlocked
             ? Vector2.Zero
-            : Input.GetVector("move_left", "move_right", "move_up", "move_down");
-        direction = direction.LimitLength(1.0f);
+            : Input.GetVector("move_left", "move_right", "move_up", "move_down").LimitLength(1.0f);
+        bool sprinting = !inputBlocked && direction != Vector2.Zero && Input.IsActionPressed("sprint");
 
         _inputHeartbeatElapsed += delta;
         bool directionChanged = direction.DistanceSquaredTo(_lastSentDirection) > 0.0001f;
-        if (!directionChanged && _inputHeartbeatElapsed < NetworkConstants.InputHeartbeatSeconds)
+        bool sprintChanged = sprinting != _lastSentSprinting;
+        if (!directionChanged && !sprintChanged && _inputHeartbeatElapsed < NetworkConstants.InputHeartbeatSeconds)
             return;
 
         _lastSentDirection = direction;
+        _lastSentSprinting = sprinting;
         _inputHeartbeatElapsed = 0.0f;
-        RpcId(NetworkConstants.ServerPeerId, MethodName.SubmitMovementInput, direction);
+        RpcId(NetworkConstants.ServerPeerId, MethodName.SubmitMovementInput, direction, sprinting);
     }
 
     private void CaptureAndSendAttack()
@@ -784,6 +813,8 @@ public partial class Player : CharacterBody2D, IDamageable
         _nextTravelAllowedMsec = now + TravelCooldownMsec;
 
         _serverInputDirection = Vector2.Zero;
+        _serverSprinting = false;
+        IsSprinting = false;
         Velocity = Vector2.Zero;
         IsAttacking = false;
         _attackActionRemaining = 0.0f;
@@ -799,7 +830,7 @@ public partial class Player : CharacterBody2D, IDamageable
         CallLocal = false,
         TransferMode = MultiplayerPeer.TransferModeEnum.Unreliable
     )]
-    private void SubmitMovementInput(Vector2 direction)
+    private void SubmitMovementInput(Vector2 direction, bool sprinting)
     {
         if (!TryValidateSender(out int senderId, "movimento"))
             return;
@@ -816,10 +847,13 @@ public partial class Player : CharacterBody2D, IDamageable
         if (!CanAct || (IsAttacking && !InLane))
         {
             _serverInputDirection = Vector2.Zero;
+            _serverSprinting = false;
+            IsSprinting = false;
             return;
         }
 
         _serverInputDirection = direction.LimitLength(1.0f);
+        _serverSprinting = sprinting && _serverInputDirection != Vector2.Zero;
     }
 
     [Rpc(
@@ -911,10 +945,14 @@ public partial class Player : CharacterBody2D, IDamageable
     private void StartServerAttack(int senderId)
     {
         if (!InLane)
+        {
             _serverInputDirection = Vector2.Zero;
+            _serverSprinting = false;
+        }
         else if (Mathf.Abs(_serverInputDirection.X) > 0.001f)
             FacingDirection = _serverInputDirection.X < 0 ? Vector2.Left : Vector2.Right;
 
+        IsSprinting = false;
         Velocity = Vector2.Zero;
         _attackCooldownRemaining = Mathf.Max(AttackCooldown, 0.05f);
         _attackActionRemaining = Mathf.Max(AttackActionDuration, 0.05f);
@@ -1147,6 +1185,8 @@ public partial class Player : CharacterBody2D, IDamageable
         _kiRegenTimer = 0;
         IsAutoHunting = false;
         _serverInputDirection = Vector2.Zero;
+        _serverSprinting = false;
+        IsSprinting = false;
         Velocity = Vector2.Zero;
         IsAttacking = false;
         _attackActionRemaining = 0.0f;
@@ -1163,6 +1203,8 @@ public partial class Player : CharacterBody2D, IDamageable
         GlobalPosition = _spawnPosition;
         Velocity = Vector2.Zero;
         _serverInputDirection = Vector2.Zero;
+        _serverSprinting = false;
+        IsSprinting = false;
         _attackActionRemaining = 0.0f;
         _attackCooldownRemaining = 0.0f;
         IsAttacking = false;
@@ -1178,6 +1220,8 @@ public partial class Player : CharacterBody2D, IDamageable
         {
             _currentState = PlayerState.Dead;
             Velocity = Vector2.Zero;
+            if (_animatedSprite is not null)
+                _animatedSprite.SpeedScale = 1.0f;
             DisableAttackArea();
         }
 
@@ -1229,6 +1273,7 @@ public partial class Player : CharacterBody2D, IDamageable
         if (IsAttacking)
         {
             _currentState = PlayerState.Attack;
+            _animatedSprite.SpeedScale = 1.0f;
             if (_animatedSprite.Animation != AttackAnimation || !_animatedSprite.IsPlaying())
                 _animatedSprite.Play(AttackAnimation);
             return;
@@ -1245,12 +1290,14 @@ public partial class Player : CharacterBody2D, IDamageable
         if (direction != Vector2.Zero)
         {
             _currentState = PlayerState.Walk;
+            _animatedSprite.SpeedScale = PlayerMovement.ResolveWalkAnimationSpeedScale(IsSprinting);
             if (_animatedSprite.Animation != WalkAnimation)
                 _animatedSprite.Play(WalkAnimation);
         }
         else
         {
             _currentState = PlayerState.Idle;
+            _animatedSprite.SpeedScale = 1.0f;
             if (_animatedSprite.Animation != IdleAnimation)
                 _animatedSprite.Play(IdleAnimation);
         }
@@ -1348,6 +1395,8 @@ public partial class Player : CharacterBody2D, IDamageable
         _spawnPosition = GlobalPosition;
         Velocity = Vector2.Zero;
         _serverInputDirection = Vector2.Zero;
+        _serverSprinting = false;
+        IsSprinting = false;
         GD.Print($"[STAGE] Peer {OwnerPeerId}: área alterada para {MapId}.");
         return true;
     }

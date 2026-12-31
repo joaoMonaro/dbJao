@@ -1,5 +1,6 @@
 using Xunit;
 using System.Collections.Concurrent;
+using ApiInventoryState = GameBackend.Api.DTOs.GameSessions.InventoryState;
 using GameBackend.Api.Authentication;
 using GameBackend.Api.Configuration;
 using GameBackend.Api.DTOs.GameSessions;
@@ -300,7 +301,7 @@ public sealed class GameSessionServiceTests
             string mapId,
             float positionX,
             float positionY,
-            InventoryState? inventory,
+            ApiInventoryState? inventory,
             CancellationToken cancellationToken) =>
             Task.FromResult(false);
     }

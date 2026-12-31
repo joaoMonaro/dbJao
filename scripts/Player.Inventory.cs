@@ -7,7 +7,7 @@ public partial class Player
 
     private const float TalkDistance = 155f;
     private const ulong ShopRequestInterval = 160;
-    private int _equippedItems;
+    private string _equippedSignature = InventoryState.EmptySignature;
     private bool _talkingToKame;
     private ulong _nextShopRequest;
     private bool _savingEquipment;
@@ -15,16 +15,18 @@ public partial class Player
     public InventoryState Inventory { get; private set; } = new();
     public bool InventoryOpen { get; set; }
 
-    // Other players need the combat modifiers. Balance and purchases go only to the owner.
+    // Other players need only the equipped definition ids for combat stats.
+    // Bag contents, item instance ids and Zeni are private to the owner.
     [Export]
-    public int EquippedItems
+    public string EquippedSignature
     {
-        get => _equippedItems;
+        get => _equippedSignature;
         private set
         {
-            if (_equippedItems == value)
+            string normalized = string.IsNullOrEmpty(value) ? InventoryState.EmptySignature : value;
+            if (_equippedSignature == normalized)
                 return;
-            _equippedItems = value;
+            _equippedSignature = normalized;
             RecalculateCombatStats();
         }
     }
@@ -38,7 +40,7 @@ public partial class Player
     private void SetInventory(InventoryState state)
     {
         Inventory = state;
-        EquippedItems = state.EquippedItems;
+        EquippedSignature = state.EquippedSignature;
     }
 
     internal void GrantZeni(long amount)
@@ -60,15 +62,24 @@ public partial class Player
         EmitSignal(SignalName.InventoryReply, -1, string.Empty, true);
     }
 
-    public void SendGearRequest(GearAction action, int item = -1)
+    public void SendGearRequest(GearAction action, string targetId = "")
     {
         if (NetworkManager.RunningAsServer || OwnerPeerId != Multiplayer.GetUniqueId())
             return;
-        RpcId(NetworkConstants.ServerPeerId, MethodName.RequestGear, (int)action, item, Inventory.Revision);
+        RpcId(NetworkConstants.ServerPeerId, MethodName.RequestGear,
+            (int)action, targetId ?? string.Empty, Inventory.Revision);
+    }
+
+    public void SendPickupRequest(Guid itemInstanceId)
+    {
+        if (NetworkManager.RunningAsServer || OwnerPeerId != Multiplayer.GetUniqueId()
+            || itemInstanceId == Guid.Empty)
+            return;
+        RpcId(NetworkConstants.ServerPeerId, MethodName.RequestPickupItem, itemInstanceId.ToString("N"));
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private async void RequestGear(int actionCode, int itemId, long revision)
+    private async void RequestGear(int actionCode, string targetId, long revision)
     {
         if (!TryValidateSender(out int sender, "mochila"))
             return;
@@ -84,7 +95,9 @@ public partial class Player
             _nextShopRequest = now + ShopRequestInterval;
         if (!CanAct || _savingEquipment || _savingFighter)
         {
-            ReplyGear(sender, actionCode, _savingEquipment || _savingFighter ? "Salvando a mochila…" : "Aguarde o renascimento.", false);
+            ReplyGear(sender, actionCode,
+                _savingEquipment || _savingFighter ? "Salvando a mochila…" : "Aguarde o renascimento.",
+                false);
             return;
         }
 
@@ -96,11 +109,35 @@ public partial class Player
                 ReplyGear(sender, actionCode, "Chegue mais perto do Mestre Kame.", false);
                 return;
             }
-            ReplyGear(sender, actionCode, "", true);
+            ReplyGear(sender, actionCode, string.Empty, true);
             return;
         }
 
-        if (!TryChangeGear(action, itemId, revision, out string message))
+        InventoryState previous = Inventory;
+        ItemInstance? dropped = null;
+        string message;
+        bool ok = false;
+
+        if (action == GearAction.Buy)
+        {
+            ok = TryBuyGear(targetId, revision, out message);
+        }
+        else if (Guid.TryParse(targetId, out Guid instanceId))
+        {
+            ok = action switch
+            {
+                GearAction.Equip => TryEquipGear(instanceId, revision, out message),
+                GearAction.Remove => TryUnequipGear(instanceId, revision, out message),
+                GearAction.Drop => TryDropGear(instanceId, revision, out dropped, out message),
+                _ => InvalidGearMessage(out message)
+            };
+        }
+        else
+        {
+            message = "Item inválido.";
+        }
+
+        if (!ok)
         {
             ReplyGear(sender, actionCode, message, false);
             return;
@@ -109,53 +146,227 @@ public partial class Player
         _savingEquipment = true;
         bool saved = GetTree().CurrentScene is NetworkManager manager
             && TryCaptureAuthenticatedState(out AuthenticatedPlayerState? snapshot)
-            && snapshot is not null && await manager.SavePlayerSnapshotAsync(snapshot);
+            && snapshot is not null
+            && await manager.SavePlayerSnapshotAsync(snapshot);
         if (!GodotObject.IsInstanceValid(this) || !IsInsideTree())
             return;
         _savingEquipment = false;
-        ReplyGear(sender, actionCode, saved ? message
-            : "Alteração em memória. Falha ao salvar. Tente novamente antes de sair.", saved);
+
+        if (!saved)
+        {
+            SetInventory(previous);
+            ReplyGear(sender, actionCode, "Não foi possível salvar a alteração. Tente novamente.", false);
+            return;
+        }
+
+        if (action == GearAction.Drop && dropped is not null
+            && GetTree().CurrentScene is NetworkManager dropManager)
+        {
+            Vector2 dropOffset = FacingDirection.LimitLength(1.0f) * 34.0f;
+            dropManager.SpawnWorldItem(dropped, MapId, GlobalPosition + dropOffset);
+        }
+
+        ReplyGear(sender, actionCode, message, true);
     }
 
-    internal bool TryChangeGear(GearAction action, int itemId, long revision, out string message)
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private async void RequestPickupItem(string itemInstanceIdText)
+    {
+        if (!TryValidateSender(out int sender, "coleta de item"))
+            return;
+
+        ulong now = Time.GetTicksMsec();
+        if (now < _nextShopRequest)
+        {
+            ReplyGear(sender, (int)GearAction.OpenBag, "Aguarde um instante.", false);
+            return;
+        }
+        _nextShopRequest = now + ShopRequestInterval;
+
+        if (!CanAct || _savingEquipment || _savingFighter)
+        {
+            ReplyGear(sender, (int)GearAction.OpenBag, "Aguarde a ação atual.", false);
+            return;
+        }
+
+        if (!Guid.TryParse(itemInstanceIdText, out Guid itemId)
+            || GetTree().CurrentScene is not NetworkManager manager
+            || manager.FindWorldItem(itemId) is not { } worldItem
+            || !GodotObject.IsInstanceValid(worldItem))
+        {
+            ReplyGear(sender, (int)GearAction.OpenBag, "Item não encontrado no chão.", false);
+            return;
+        }
+
+        if (worldItem.AreaId != MapId
+            || GlobalPosition.DistanceSquaredTo(worldItem.GlobalPosition)
+                > WorldItem.PickupDistance * WorldItem.PickupDistance)
+        {
+            ReplyGear(sender, (int)GearAction.OpenBag, "Chegue mais perto do item para pegar.", false);
+            return;
+        }
+
+        if (!worldItem.TryBeginClaim())
+        {
+            ReplyGear(sender, (int)GearAction.OpenBag, "Esse item já foi coletado.", false);
+            return;
+        }
+
+        InventoryState previous = Inventory;
+        var item = new ItemInstance(worldItem.ItemInstanceId, worldItem.DefinitionId, worldItem.Quantity);
+        if (!Inventory.TryAddItem(item, out InventoryState next, out string message))
+        {
+            worldItem.CancelClaim();
+            ReplyGear(sender, (int)GearAction.OpenBag, message, false);
+            return;
+        }
+
+        SetInventory(next);
+        _savingEquipment = true;
+        bool saved = TryCaptureAuthenticatedState(out AuthenticatedPlayerState? snapshot)
+            && snapshot is not null
+            && await manager.SavePlayerSnapshotAsync(snapshot);
+        if (!GodotObject.IsInstanceValid(this) || !IsInsideTree())
+        {
+            if (GodotObject.IsInstanceValid(worldItem))
+                worldItem.CancelClaim();
+            return;
+        }
+        _savingEquipment = false;
+
+        if (!saved)
+        {
+            SetInventory(previous);
+            if (GodotObject.IsInstanceValid(worldItem))
+                worldItem.CancelClaim();
+            ReplyGear(sender, (int)GearAction.OpenBag, "Falha ao salvar a coleta. Tente novamente.", false);
+            return;
+        }
+
+        if (GodotObject.IsInstanceValid(worldItem))
+            worldItem.CompleteClaim();
+        ReplyGear(sender, (int)GearAction.OpenBag, message, true);
+    }
+
+    internal bool TryBuyGear(string definitionId, long revision, out string message)
     {
         message = "Ação indisponível.";
         if (!NetworkManager.RunningAsServer || !Multiplayer.IsServer() || !CanAct)
             return false;
-        if (!Inventory.TryChange(action, itemId, revision, _talkingToKame && NearKame,
-                out InventoryState next, out message))
+        if (!Inventory.TryBuy(definitionId, revision, _talkingToKame && NearKame,
+                Guid.CreateVersion7(), out InventoryState next, out message))
             return false;
+        SetInventory(next);
+        return true;
+    }
 
-        // Preserve missing HP on both changes. Refuse a removal that would make the wearer die.
-        if (next.EquippedItems != EquippedItems)
+    internal bool TryEquipGear(Guid instanceId, long revision, out string message)
+    {
+        message = "Ação indisponível.";
+        if (!NetworkManager.RunningAsServer || !Multiplayer.IsServer() || !CanAct)
+            return false;
+        if (!Inventory.TryEquip(instanceId, revision, out InventoryState next, out message))
+            return false;
+        if (!CanSurviveSignatureChange(next.EquippedSignature, out message))
+            return false;
+        SetInventory(next);
+        return true;
+    }
+
+    internal bool TryUnequipGear(Guid instanceId, long revision, out string message)
+    {
+        message = "Ação indisponível.";
+        if (!NetworkManager.RunningAsServer || !Multiplayer.IsServer() || !CanAct)
+            return false;
+        if (!Inventory.TryUnequip(instanceId, revision, out InventoryState next, out message))
+            return false;
+        if (!CanSurviveSignatureChange(next.EquippedSignature, out message))
+            return false;
+        SetInventory(next);
+        return true;
+    }
+
+    internal bool TryDropGear(Guid instanceId, long revision, out ItemInstance? dropped, out string message)
+    {
+        dropped = null;
+        message = "Ação indisponível.";
+        if (!NetworkManager.RunningAsServer || !Multiplayer.IsServer() || !CanAct)
+            return false;
+        if (!Inventory.TryDrop(instanceId, revision, out InventoryState next, out dropped, out message))
+            return false;
+        if (!CanSurviveSignatureChange(next.EquippedSignature, out message))
         {
-            CombatStats basic = CombatStatsCalculator.Calculate(BaseBattlePower, ActiveCharacterDefinition);
-            if (InventoryState.Apply(basic, next.EquippedItems).MaxHealth <= MaxHealth - CurrentHealth)
-            {
-                message = "Recupere vida antes de retirar as botas.";
-                return false;
-            }
+            dropped = null;
+            return false;
         }
         SetInventory(next);
         return true;
+    }
+
+    internal bool TryPickupWorldItem(WorldItem worldItem, out string message)
+    {
+        message = "Ação indisponível.";
+        if (!NetworkManager.RunningAsServer || !Multiplayer.IsServer() || !CanAct
+            || !GodotObject.IsInstanceValid(worldItem))
+            return false;
+        if (worldItem.AreaId != MapId
+            || GlobalPosition.DistanceSquaredTo(worldItem.GlobalPosition)
+                > WorldItem.PickupDistance * WorldItem.PickupDistance)
+        {
+            message = "Chegue mais perto do item para pegar.";
+            return false;
+        }
+        if (!worldItem.TryBeginClaim())
+        {
+            message = "Esse item já foi coletado.";
+            return false;
+        }
+        var item = new ItemInstance(worldItem.ItemInstanceId, worldItem.DefinitionId, worldItem.Quantity);
+        if (!Inventory.TryAddItem(item, out InventoryState next, out message))
+        {
+            worldItem.CancelClaim();
+            return false;
+        }
+        SetInventory(next);
+        worldItem.CompleteClaim();
+        return true;
+    }
+
+    private bool CanSurviveSignatureChange(string nextSignature, out string message)
+    {
+        message = string.Empty;
+        if (nextSignature == EquippedSignature)
+            return true;
+        CombatStats basic = CombatStatsCalculator.Calculate(BaseBattlePower, ActiveCharacterDefinition);
+        if (InventoryState.Apply(basic, nextSignature).MaxHealth <= MaxHealth - CurrentHealth)
+        {
+            message = "Recupere vida antes de retirar essa peça.";
+            return false;
+        }
+        return true;
+    }
+
+    private static bool InvalidGearMessage(out string message)
+    {
+        message = "Pedido inválido.";
+        return false;
     }
 
     private void ReplyGear(int peer, int action, string message, bool success)
     {
         if (!IsPeerConnected(peer))
             return;
-        RpcId(peer, MethodName.ReceiveGear, action, Inventory.Zeni, Inventory.OwnedItems,
-            Inventory.EquippedItems, Inventory.Revision, message, success);
+        RpcId(peer, MethodName.ReceiveGear, action, Inventory.Serialize(), message, success);
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void ReceiveGear(int action, long zeni, int owned, int worn, long revision,
-        string message, bool success)
+    private void ReceiveGear(int action, string serializedInventory, string message, bool success)
     {
         if (NetworkManager.RunningAsServer || OwnerPeerId != Multiplayer.GetUniqueId())
             return;
 
-        SetInventory(new(zeni, owned, worn, revision));
+        if (InventoryState.TryDeserialize(serializedInventory, out InventoryState state))
+            SetInventory(state);
         EmitSignal(SignalName.InventoryReply, action, message, success);
     }
 }

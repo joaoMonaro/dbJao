@@ -66,6 +66,8 @@ public sealed class GameSessionRepository(GameDbContext dbContext)
                 .Include(session => session.User)
                 .Include(session => session.Character)
                     .ThenInclude(character => character.CompletedStages)
+                .Include(session => session.Character)
+                    .ThenInclude(character => character.Items)
                 .SingleOrDefaultAsync(
                     session => session.TokenHash == tokenHash,
                     cancellationToken);

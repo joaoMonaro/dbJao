@@ -71,9 +71,15 @@ ser exposto sem a chave e proteção de rede.
 - a lista é carregada na validação da sessão e salva de forma monotônica no snapshot
   autoritativo do personagem.
 
-O salvamento na desconexão usa uma única transação para o personagem e as fases.
-Em caso de falha transitória, o EF Core repete a transação inteira. A chave por
-personagem e fase impede que uma repetição duplique conclusões.
+### CharacterItem
+
+- tabela `character_items` com instâncias independentes de equipamentos e itens;
+- chave primária global `Id` (`uuid`), impedindo que dois personagens possuam a mesma instância;
+- `CharacterId` (FK `ON DELETE CASCADE`), `DefinitionId`, `Quantity` (`>= 1`), `BagSlot` (`0..19` ou nulo) e `EquipSlot` (`hands`, `body`, `feet`, `accessory` ou nulo);
+- check constraint garante exclusividade entre `BagSlot` e `EquipSlot`, e índices únicos parciais evitam colisão de slots por personagem;
+- a migration `ReplaceBitmaskWithCharacterItems` converte os antigos bitmasks `OwnedItems` e `EquippedItems` em instâncias reais (`Up`) e reverte de volta aos bits das 3 peças básicas (`Down`).
+
+O salvamento na desconexão e nas operações de inventário usa uma única transação para o personagem, `character_items` (sincronizado com `InventoryRevision` monotônica) e fases concluídas. Em caso de falha transitória, o EF Core repete a transação inteira.
 
 O token puro só é retornado uma vez e nunca é salvo.
 

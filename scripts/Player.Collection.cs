@@ -13,7 +13,7 @@ public partial class Player
     [Signal] public delegate void FighterSelectionReplyEventHandler(string message);
 
     public CombatStats PreviewStats(CharacterDefinition fighter) =>
-        InventoryState.Apply(CombatStatsCalculator.Calculate(BaseBattlePower, fighter), EquippedItems);
+        InventoryState.Apply(CombatStatsCalculator.Calculate(BaseBattlePower, fighter), EquippedSignature);
 
     public void ChooseFighter(string id)
     {

@@ -10,6 +10,8 @@ public partial class NetworkManager : Node2D
     [Export] public NodePath NpcsPath { get; set; } = new("NPCs");
     [Export] public NodePath StageNpcsPath { get; set; } = new("StageNPCs");
     [Export] public NodePath StageNpcSpawnerPath { get; set; } = new("StageNpcSpawner");
+    [Export] public NodePath WorldItemsPath { get; set; } = new("WorldItems");
+    [Export] public NodePath WorldItemSpawnerPath { get; set; } = new("WorldItemSpawner");
     [Export] public NodePath BearThiefStagePath { get; set; } = new("BearThiefStage");
     [Export] public NodePath OolongStagePath { get; set; } = new("OolongStage");
     [Export] public NodePath YamchaStagePath { get; set; } = new("YamchaStage");
@@ -21,6 +23,8 @@ public partial class NetworkManager : Node2D
     private Node2D? _npcs;
     private Node2D? _stageNpcs;
     private MultiplayerSpawner? _stageNpcSpawner;
+    private Node2D? _worldItems;
+    private MultiplayerSpawner? _worldItemSpawner;
     private StageGroup? _bearThiefStage;
     private StageGroup? _oolongStage;
     private StageGroup? _yamchaStage;
@@ -43,6 +47,8 @@ public partial class NetworkManager : Node2D
         _npcs = GetNodeOrNull<Node2D>(NpcsPath);
         _stageNpcs = GetNodeOrNull<Node2D>(StageNpcsPath);
         _stageNpcSpawner = GetNodeOrNull<MultiplayerSpawner>(StageNpcSpawnerPath);
+        _worldItems = GetNodeOrNull<Node2D>(WorldItemsPath);
+        _worldItemSpawner = GetNodeOrNull<MultiplayerSpawner>(WorldItemSpawnerPath);
         _oolongStage = GetNodeOrNull<StageGroup>(OolongStagePath);
         _yamchaStage = GetNodeOrNull<StageGroup>(YamchaStagePath);
         _bearThiefStage = GetNodeOrNull<StageGroup>(BearThiefStagePath);
@@ -68,6 +74,12 @@ public partial class NetworkManager : Node2D
         }
 
         if (!ConfigureStageEnemyScenes())
+        {
+            StopDedicatedServerAfterStartupError();
+            return;
+        }
+
+        if (!ConfigureWorldItemSpawner())
         {
             StopDedicatedServerAfterStartupError();
             return;
@@ -320,6 +332,58 @@ public partial class NetworkManager : Node2D
         }
 
         return true;
+    }
+
+    private bool ConfigureWorldItemSpawner()
+    {
+        if (_worldItems is null || _worldItemSpawner is null)
+        {
+            GD.PushError("[ITEMS] Contêiner ou spawner de itens no chão ausente.");
+            return false;
+        }
+
+        const string scenePath = "res://scenes/WorldItem.tscn";
+        if (!ResourceLoader.Exists(scenePath, "PackedScene"))
+        {
+            GD.PushError($"[ITEMS] Cena ausente: {scenePath}.");
+            return false;
+        }
+
+        _worldItemSpawner.AddSpawnableScene(scenePath);
+        return true;
+    }
+
+    internal WorldItem? SpawnWorldItem(ItemInstance item, string areaId, Vector2 worldPosition)
+    {
+        if (!RunningAsServer || _worldItems is null || !ItemRegistry.TryGet(item.DefinitionId, out _))
+            return null;
+
+        if (!WorldMaps.TryGetBounds(areaId, out Rect2 bounds))
+            return null;
+
+        Vector2 clamped = worldPosition.Clamp(bounds.Position + new Vector2(48, 48), bounds.End - new Vector2(48, 48));
+        if (WorldMaps.IsLane(areaId))
+            clamped = BearThiefLane.ClampPosition(clamped);
+
+        PackedScene? scene = GD.Load<PackedScene>("res://scenes/WorldItem.tscn");
+        if (scene is null)
+            return null;
+
+        WorldItem worldItem = scene.Instantiate<WorldItem>();
+        worldItem.ItemInstanceId = item.Id;
+        worldItem.AreaId = areaId;
+        worldItem.DefinitionId = item.DefinitionId;
+        worldItem.Quantity = Math.Max(1, item.Quantity);
+        worldItem.GlobalPosition = clamped;
+        _worldItems.AddChild(worldItem);
+        return worldItem;
+    }
+
+    internal WorldItem? FindWorldItem(Guid itemId)
+    {
+        if (_worldItems is null || itemId == Guid.Empty)
+            return null;
+        return _worldItems.GetNodeOrNull<WorldItem>(itemId.ToString("N"));
     }
 
     private bool ConfigureStageEnemyScenes()

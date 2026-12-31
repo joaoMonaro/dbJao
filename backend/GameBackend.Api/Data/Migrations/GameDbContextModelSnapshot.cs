@@ -55,9 +55,6 @@ namespace GameBackend.Api.Data.Migrations
                         .HasColumnType("integer")
                         .HasDefaultValue(10);
 
-                    b.Property<int>("EquippedItems")
-                        .HasColumnType("integer");
-
                     b.Property<long>("InventoryRevision")
                         .HasColumnType("bigint");
 
@@ -82,9 +79,6 @@ namespace GameBackend.Api.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("citext");
-
-                    b.Property<int>("OwnedItems")
-                        .HasColumnType("integer");
 
                     b.Property<float>("PositionX")
                         .HasColumnType("real");
@@ -157,6 +151,64 @@ namespace GameBackend.Api.Data.Migrations
                     b.ToTable("character_completed_stages", null, t =>
                         {
                             t.HasCheckConstraint("ck_character_completed_stages_stage_id", "length(btrim(\"StageId\")) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("GameBackend.Api.Entities.CharacterItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("BagSlot")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("CharacterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DefinitionId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("EquipSlot")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int>("Quantity")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CharacterId", "BagSlot")
+                        .IsUnique()
+                        .HasDatabaseName("UX_character_items_character_bag_slot")
+                        .HasFilter("\"BagSlot\" IS NOT NULL");
+
+                    b.HasIndex("CharacterId", "EquipSlot")
+                        .IsUnique()
+                        .HasDatabaseName("UX_character_items_character_equip_slot")
+                        .HasFilter("\"EquipSlot\" IS NOT NULL");
+
+                    b.ToTable("character_items", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_character_items_bag_slot", "\"BagSlot\" IS NULL OR (\"BagSlot\" >= 0 AND \"BagSlot\" < 20)");
+
+                            t.HasCheckConstraint("ck_character_items_definition_id", "length(btrim(\"DefinitionId\")) > 0");
+
+                            t.HasCheckConstraint("ck_character_items_equip_slot", "\"EquipSlot\" IS NULL OR \"EquipSlot\" IN ('hands', 'body', 'feet', 'accessory')");
+
+                            t.HasCheckConstraint("ck_character_items_location", "(\"BagSlot\" IS NOT NULL AND \"EquipSlot\" IS NULL) OR (\"BagSlot\" IS NULL AND \"EquipSlot\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_character_items_quantity", "\"Quantity\" >= 1");
                         });
                 });
 
@@ -325,6 +377,17 @@ namespace GameBackend.Api.Data.Migrations
                     b.Navigation("Character");
                 });
 
+            modelBuilder.Entity("GameBackend.Api.Entities.CharacterItem", b =>
+                {
+                    b.HasOne("GameBackend.Api.Entities.Character", "Character")
+                        .WithMany("Items")
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Character");
+                });
+
             modelBuilder.Entity("GameBackend.Api.Entities.GameSession", b =>
                 {
                     b.HasOne("GameBackend.Api.Entities.Character", "Character")
@@ -360,6 +423,8 @@ namespace GameBackend.Api.Data.Migrations
                     b.Navigation("CompletedStages");
 
                     b.Navigation("GameSessions");
+
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("GameBackend.Api.Entities.User", b =>

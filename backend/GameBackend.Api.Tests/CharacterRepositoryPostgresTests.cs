@@ -1,4 +1,5 @@
 using GameBackend.Api.Data;
+using GameBackend.Api.DTOs.GameSessions;
 using GameBackend.Api.Entities;
 using GameBackend.Api.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -57,26 +58,45 @@ public sealed class CharacterRepositoryPostgresTests
             Assert.Equal("bear_thief_01", reloaded.MapId);
             Assert.Equal("bear_thief", Assert.Single(reloaded.CompletedStages).StageId);
 
-            Task<bool> SavePurchase(long revision, long zeni, int owned, int equipped) =>
-                repository.UpdateStateAsync(hero.Id, user.Id, 104, 110, 1, 0, 150, 110,
+            Guid glovesId = Guid.CreateVersion7();
+            Task<bool> SaveItems(Guid charId, long revision, long zeni, params InventoryItemState[] items) =>
+                repository.UpdateStateAsync(charId, user.Id, 104, 110, 1, 0,
+                    charId == hero.Id ? 150 : 0, 110,
                     "goku", [], "kame_house", 1030, 650,
-                    new(zeni, owned, equipped, revision), CancellationToken.None);
-            Assert.True(await SavePurchase(1, 20, 1, 1));
-            Assert.True(await SavePurchase(1, 20, 1, 1));
-            Assert.False(await SavePurchase(0, 100, 0, 0));
-            Assert.False(await SavePurchase(1, 100, 0, 0));
-            Assert.True(await SavePurchase(2, 20, 1, 0));
+                    new GameBackend.Api.DTOs.GameSessions.InventoryState(zeni, revision, items),
+                    CancellationToken.None);
+
+            var equippedGloves = new InventoryItemState(glovesId, "training_gloves", 1, null, "hands");
+            var baggedGloves = new InventoryItemState(glovesId, "training_gloves", 1, 0, null);
+            Assert.True(await SaveItems(hero.Id, 1, 20, equippedGloves));
+            Assert.True(await SaveItems(hero.Id, 1, 20, equippedGloves));
+            Assert.False(await SaveItems(hero.Id, 0, 100));
+            Assert.False(await SaveItems(hero.Id, 1, 100));
+            Assert.True(await SaveItems(hero.Id, 2, 20, baggedGloves));
+
             db.ChangeTracker.Clear();
-            Character equippedHero = await db.Characters.SingleAsync(c => c.Id == hero.Id);
+            Character equippedHero = await db.Characters.Include(c => c.Items).SingleAsync(c => c.Id == hero.Id);
             Assert.Equal<string>(["goku", "oolong"], equippedHero.CollectedFighters);
             Assert.Equal(20, equippedHero.Zeni);
-            Assert.Equal(1, equippedHero.OwnedItems);
-            Assert.Equal(0, equippedHero.EquippedItems);
             Assert.Equal(2, equippedHero.InventoryRevision);
+            CharacterItem storedItem = Assert.Single(equippedHero.Items);
+            Assert.Equal(glovesId, storedItem.Id);
+            Assert.Equal(0, storedItem.BagSlot);
+            Assert.Null(storedItem.EquipSlot);
 
             Character sibling = new() { Name = "Sibling", UserId = user.Id };
             await repository.AddAsync(sibling, CancellationToken.None);
             Assert.Equal(110, sibling.User.BaseBattlePower);
+
+            // Global PK prevents two characters from owning the same item instance id.
+            await Assert.ThrowsAsync<DbUpdateException>(() =>
+                SaveItems(sibling.Id, 1, 100, baggedGloves));
+            db.ChangeTracker.Clear();
+
+            // Dropping from hero and picking up on sibling transfers the exact Guid cleanly.
+            Assert.True(await SaveItems(hero.Id, 3, 20));
+            Assert.True(await SaveItems(sibling.Id, 1, 100, baggedGloves));
+
             Task<bool> Switch(string id, long power) =>
                 repository.UpdateStateAsync(sibling.Id, user.Id, 50, 154, 0, 0, 0, power,
                     id, [], "kame_house", 700, 500, null, CancellationToken.None);
@@ -91,6 +111,8 @@ public sealed class CharacterRepositoryPostgresTests
             Assert.Equal("oolong", saves.Single(c => c.Id == sibling.Id).ActiveCharacterId);
             Assert.Equal("goku", saves.Single(c => c.Id == hero.Id).ActiveCharacterId);
             Assert.Equal(150, saves.Single(c => c.Id == hero.Id).TotalXp);
+            Assert.Empty(saves.Single(c => c.Id == hero.Id).Items);
+            Assert.Equal(glovesId, Assert.Single(saves.Single(c => c.Id == sibling.Id).Items).Id);
         }
         finally
         {

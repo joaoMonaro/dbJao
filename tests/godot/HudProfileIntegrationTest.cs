@@ -98,14 +98,15 @@ public partial class HudProfileIntegrationTest : Node
                 && ProfileLabel("Attributes/MaxHealthValue").Text == "115",
                 "Modal aberto não atualizou progressão e atributos em tempo real.");
             Assert(ProfileLabel("Attributes/AttackGearMultiplier").Text == "—", "Bônus sem equipamento.");
-            _player.Set(nameof(Player.EquippedItems), 7);
+            _player.Set(nameof(Player.EquippedSignature),
+                InventoryState.BuildSignature(ItemRegistry.TrainingGlovesId, ItemRegistry.TurtleGiId, ItemRegistry.TravelBootsId));
             Assert(ProfileLabel("Attributes/AttackGearMultiplier").Text == "×1,10"
                 && ProfileLabel("Attributes/DefenseGearMultiplier").Text == "×1,10"
                 && ProfileLabel("Attributes/MaxHealthGearMultiplier").Text == "×1,20"
                 && ProfileLabel("Attributes/KiAttackGearMultiplier").Text == "—"
                 && ProfileLabel("Attributes/AttackValue").Text == "133"
                 && ProfileLabel("Attributes/AttackMultiplier").Text == "110%", "Multiplicadores da mochila no perfil.");
-            _player.Set(nameof(Player.EquippedItems), 0);
+            _player.Set(nameof(Player.EquippedSignature), InventoryState.EmptySignature);
             Assert(ProfileLabel("Attributes/AttackGearMultiplier").Text == "—"
                 && ProfileLabel("Attributes/AttackValue").Text == "121", "Bônus permaneceu após desequipar.");
             Assert(!GetTree().Paused, "Abrir o perfil pausou a árvore multiplayer.");
@@ -146,12 +147,10 @@ public partial class HudProfileIntegrationTest : Node
         EquipmentModal bag = _hud.GetChildren().OfType<EquipmentModal>().Single();
         bag.Show();
         _player.EmitSignal(Player.SignalName.InventoryReply, (int)GearAction.OpenBag, "", true);
-        var icons = bag.FindChildren("*", "TextureRect", true, false).OfType<TextureRect>()
-            .Where(icon => icon.Texture is AtlasTexture atlas && atlas.Region.Size.X == 724).ToArray();
-        Assert(icons.Length == InventoryState.Catalog.Count && icons.All(icon => icon.IsVisibleInTree()),
-            "Ilustrações da mochila ausentes.");
-        Assert(bag.FindChildren("*", "Label", true, false).OfType<Label>()
-            .Any(label => label.Text == InventoryState.Catalog[0].Bonus), "Bônus da luva ausente.");
+        var equipSlots = bag.FindChildren("EquipSlot_*", "Button", true, false).ToArray();
+        var bagSlots = bag.FindChildren("BagSlot_*", "Button", true, false).ToArray();
+        Assert(equipSlots.Length == 4, "Os 4 slots equipáveis devem aparecer na mochila.");
+        Assert(bagSlots.Length == InventoryState.BagCapacity, "A mochila deve exibir os 20 slots.");
         bag.Handle(new InputEventKey { Keycode = Key.Escape, Pressed = true });
         Assert(!bag.Visible, "Esc não fechou a mochila.");
     }
@@ -180,13 +179,14 @@ public partial class HudProfileIntegrationTest : Node
             && labels.Any(l => l.Text.Contains("440%")), "Projeção da Bulma incorreta.");
         Assert(collection.FindChildren("*", "Button", true, false).OfType<Button>()
             .Any(b => b.Disabled && b.Text == "Ainda não coletado"), "Troca de lutador bloqueado habilitada.");
-        _player.Set(nameof(Player.EquippedItems), 5);
+        _player.Set(nameof(Player.EquippedSignature),
+            InventoryState.BuildSignature(ItemRegistry.TrainingGlovesId, null, ItemRegistry.TravelBootsId, ItemRegistry.KiBandId));
         Assert(labels.Any(label => label.Name == "GearRate0" && label.Text == "×1,10")
             && labels.Any(label => label.Name == "GearRate1" && label.Text == "—")
             && labels.Any(label => label.Name == "GearRate2" && label.Text == "×1,20")
-            && labels.Any(label => label.Name == "GearRate3" && label.Text == "—")
-            && labels.Any(label => label.Text == "78"), "Prévia com luvas e botas para a Bulma.");
-        _player.Set(nameof(Player.EquippedItems), 0);
+            && labels.Any(label => label.Name == "GearRate3" && label.Text == "×1,10")
+            && labels.Any(label => label.Text == "78"), "Prévia com luvas, botas e faixa para a Bulma.");
+        _player.Set(nameof(Player.EquippedSignature), InventoryState.EmptySignature);
         var controls = collection.FindChildren("*", "Button", true, false).OfType<Button>().ToArray();
         void Press(string name) => controls.Single(b => b.Text == name).EmitSignal(Button.SignalName.Pressed);
         Press("Coletados");

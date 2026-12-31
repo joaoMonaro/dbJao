@@ -14,8 +14,6 @@ public sealed class Character : IAuditableEntity
     public string[] CollectedFighters { get; set; } = [DefaultActiveCharacterId];
     public string ActiveCharacterId { get; set; } = DefaultActiveCharacterId;
     public long Zeni { get; set; } = 100;
-    public int OwnedItems { get; set; }
-    public int EquippedItems { get; set; }
     public long InventoryRevision { get; set; }
     public int CurrentHealth { get; set; } = 10;
     public int MaxHealth { get; set; } = 10;
@@ -27,4 +25,5 @@ public sealed class Character : IAuditableEntity
     public User User { get; set; } = null!;
     public ICollection<GameSession> GameSessions { get; set; } = [];
     public ICollection<CharacterCompletedStage> CompletedStages { get; set; } = [];
+    public ICollection<CharacterItem> Items { get; set; } = [];
 }

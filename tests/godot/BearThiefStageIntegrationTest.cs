@@ -111,6 +111,7 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
             Assert(_playerA.TotalXp == 100 && _playerA.Level == 1
                 && _playerA.BaseBattlePower == 110 && _playerA.CurrentHealth == 115,
                 "Quatro lobos devem preparar o Goku para a área 02.");
+            ValidatePlayerSprint();
             ValidatePlayerBoundaryTransitions();
 
             ValidateWolfRoom("BearThief02", 110, 7);
@@ -391,6 +392,50 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
         _playerA.MapId = WorldMaps.BearThiefBoss;
         _playerA.SetServerAutoHunt(true);
         Assert(!_playerA.IsAutoHunting, "Caça ativada na arena do chefe.");
+    }
+
+    private void ValidatePlayerSprint()
+    {
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        FieldInfo inputField = typeof(Player).GetField("_serverInputDirection", flags)
+            ?? throw new InvalidOperationException("Input autoritativo não encontrado.");
+        FieldInfo sprintField = typeof(Player).GetField("_serverSprinting", flags)
+            ?? throw new InvalidOperationException("Sprint autoritativo não encontrado.");
+        AnimatedSprite2D sprite = _playerA.GetNode<AnimatedSprite2D>("VisualRoot/AnimatedSprite2D");
+        Vector2 originalPosition = _playerA.GlobalPosition;
+        Vector2 originalVelocity = _playerA.Velocity;
+        try
+        {
+            _playerA.GlobalPosition = WorldMaps.BearThief01Bounds.GetCenter();
+            inputField.SetValue(_playerA, Vector2.Right);
+            sprintField.SetValue(_playerA, false);
+            _playerA._PhysicsProcess(0.016);
+            Assert(!_playerA.IsSprinting
+                && Mathf.IsEqualApprox(_playerA.Velocity.X, _playerA.MoveSpeed)
+                && Mathf.IsEqualApprox(sprite.SpeedScale, 1.0f),
+                "Caminhada sem Shift não manteve velocidade ou animação padrão.");
+
+            sprintField.SetValue(_playerA, true);
+            _playerA._PhysicsProcess(0.016);
+            Assert(_playerA.IsSprinting
+                && Mathf.IsEqualApprox(_playerA.Velocity.X, _playerA.MoveSpeed * _playerA.SprintSpeedMultiplier)
+                && Mathf.IsEqualApprox(sprite.SpeedScale, PlayerMovement.SprintAnimationSpeedScale),
+                "Corrida com Shift não aplicou multiplicador ou animação acelerada.");
+
+            inputField.SetValue(_playerA, Vector2.Zero);
+            _playerA._PhysicsProcess(0.016);
+            Assert(!_playerA.IsSprinting
+                && _playerA.Velocity == Vector2.Zero
+                && Mathf.IsEqualApprox(sprite.SpeedScale, 1.0f),
+                "Jogador parado com Shift não desativou a corrida.");
+        }
+        finally
+        {
+            inputField.SetValue(_playerA, Vector2.Zero);
+            sprintField.SetValue(_playerA, false);
+            _playerA.GlobalPosition = originalPosition;
+            _playerA.Velocity = originalVelocity;
+        }
     }
 
     private void ValidatePlayerBoundaryTransitions()

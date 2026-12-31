@@ -62,9 +62,14 @@ Input Map atual:
 - `move_down`;
 - `move_left`;
 - `move_right`;
-- `attack`.
+- `attack`;
+- `sprint`.
 
-Movimento possui WASD e setas configurados em `project.godot`.
+Movimento possui WASD e setas configurados em `project.godot`. Segurar **Shift**
+(`sprint`) durante movimento manual envia somente a intenção booleana em
+`SubmitMovementInput(direction, sprinting)`. O servidor aplica `SprintSpeedMultiplier`
+autoritativamente e replica `IsSprinting` pelo `MultiplayerSynchronizer` para acelerar
+a animação `walk`. Parado, atacando, morto ou em caça automática o personagem não corre.
 
 ### Caça automática
 
@@ -258,6 +263,13 @@ Clean Path no contêiner de NPCs fixos. O Sidra permanece disponível como cena
 isolada para os testes de XP. Os atributos e as recompensas dos inimigos da fase
 estão em [Fase Bear Thief](15-fase-bear-thief.md). O servidor resolve o peer do
 golpe fatal e aplica XP e cura uma única vez para cada lobo derrotado.
+
+### Mochila, itens independentes e drops no chão
+
+- `WorldItems` e `WorldItemSpawner` replicam `scenes/WorldItem.tscn` (itens dropados por jogadores ou por `EnemyLootTable` ao derrotar inimigos/chefes).
+- `Player.tscn` replica apenas `EquippedSignature` (`hands|body|feet|accessory`, `replication_mode = 2`) para que todos calculem stats de combate sem expor a mochila ou o saldo de Zeni.
+- `RequestGear(action, targetId, revision)` e `RequestPickupItem(itemInstanceId)` são RPCs confiáveis validados no servidor (posse, distância, slot livre, sobrevivência de HP, revisão monotônica e reivindicação atômica em `WorldItem.TryBeginClaim()`).
+- Compras, trocas, drops e coletas salvam na API antes de confirmar e fazem rollback em memória se a persistência falhar, evitando duplicação ou perda de itens. Consulte [Loja do Mestre Kame e Mochila](17-loja-kame.md).
 
 ### Comandos de debug de XP
 

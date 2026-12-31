@@ -173,6 +173,7 @@ public partial class StageEnemy : NpcBase
         if (IsStageBoss)
         {
             ResolveBossRewards();
+            TryDropLoot();
             return;
         }
 
@@ -182,6 +183,22 @@ public partial class StageEnemy : NpcBase
             if (WorldMaps.IsHuntRoom(AreaId))
                 killer.Health.Heal(Math.Max(1, killer.MaxHealth / 5));
         }
+        TryDropLoot();
+    }
+
+    private void TryDropLoot()
+    {
+        if (!CanRunServerAi())
+            return;
+        string? definitionId = EnemyLootTable.RollDrop(EnemyId);
+        if (definitionId is null || GetTree().CurrentScene is not NetworkManager manager)
+            return;
+        Vector2 jitter = new(
+            (float)(Random.Shared.NextDouble() * 40.0 - 20.0),
+            (float)(Random.Shared.NextDouble() * 16.0 - 8.0));
+        var item = new ItemInstance(Guid.CreateVersion7(), definitionId, Quantity: 1);
+        manager.SpawnWorldItem(item, AreaId, GlobalPosition + jitter);
+        GD.Print($"[LOOT] {EnemyId} dropou '{definitionId}' ({item.Id:N}) em {AreaId}.");
     }
 
     protected override void OnDied()

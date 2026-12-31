@@ -41,6 +41,11 @@ spawn_path = NodePath("../Players")
 [node name="StageNpcSpawner" type="MultiplayerSpawner" parent="."]
 spawn_path = NodePath("../StageNPCs")
 
+[node name="WorldItems" type="Node2D" parent="."]
+
+[node name="WorldItemSpawner" type="MultiplayerSpawner" parent="."]
+spawn_path = NodePath("../WorldItems")
+
 [node name="BearThiefStage" parent="." instance=ExtResource("8_bear_stage")]
 
 [node name="OolongStage" parent="." instance=ExtResource("9_oolong")]

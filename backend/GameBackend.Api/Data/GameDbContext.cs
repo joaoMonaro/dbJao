@@ -10,6 +10,7 @@ public sealed class GameDbContext(DbContextOptions<GameDbContext> options) : DbC
     public DbSet<GameSession> GameSessions => Set<GameSession>();
     public DbSet<CharacterCompletedStage> CharacterCompletedStages =>
         Set<CharacterCompletedStage>();
+    public DbSet<CharacterItem> CharacterItems => Set<CharacterItem>();
     public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -64,6 +64,12 @@ public partial class Player
         if (enabled && (!IsHuntRoom || !CanAct || _serverInputDirection != Vector2.Zero))
             return;
 
+        if (enabled)
+        {
+            _serverSprinting = false;
+            IsSprinting = false;
+        }
+
         IsAutoHunting = enabled;
     }
 
