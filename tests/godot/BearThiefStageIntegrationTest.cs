@@ -69,6 +69,9 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
                 "Contagem autoritativa do WolfSpawner divergiu.");
 
             StageEnemy wolf = EnemiesInArea(WorldMaps.BearThief01).First();
+            var wolfBar = wolf.GetNode<EnemyHealthBar>("VisualRoot/HealthBar");
+            float wolfWidth = wolfBar.Size.X;
+            Assert(!wolfBar.BossStyle && wolfBar.Position.Y > 0, "Barra do lobo fora de posição.");
             Assert(wolf.Attack == 4 && wolf.Defense == 5 && wolf.MaxHealth == 30,
                 "Stats configurados do Wolf não foram aplicados.");
             _playerA.BaseBattlePower = BattlePowerSettings.Default.InitialBattlePower;
@@ -85,6 +88,7 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
                     && damage == 7 && wolf.Health.CurrentHealth == Math.Max(0, 30 - 7 * punch),
                     $"Golpe {punch} do Goku inicial divergiu.");
             }
+            Assert(wolfBar.Value == 0 && !wolfBar.IsVisibleInTree(), "Barra visível após a morte do lobo.");
             Assert(_playerA.CurrentHealth == 8, "Abate não restaurou 20% da vida.");
 
             await WaitFrames(2);
@@ -120,6 +124,10 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
             Assert(bosses.Length == 1 && _bossSpawner.IsBossAlive,
                 "A arena não criou exatamente um Bear Thief compartilhado.");
             StageEnemy boss = bosses[0];
+            var bossBar = boss.GetNode<EnemyHealthBar>("VisualRoot/HealthBar");
+            Assert(bossBar.BossStyle && bossBar.Size.X > wolfWidth
+                && bossBar.GetRect().End.Y < 0 && bossBar.MaxValue == boss.MaxHealth,
+                "O chefe deve ter uma barra ampliada acima do sprite com o máximo correto.");
             Assert(boss.Attack == 364 && boss.Defense == 486 && boss.MaxHealth == 8100,
                 "Stats configurados do Bear Thief não foram aplicados.");
 
@@ -140,6 +148,8 @@ public partial class BearThiefStageIntegrationTest : NetworkManager
                 "Participação do jogador que sairia não foi registrada.");
             _playerWhoLeft.MapId = WorldMaps.BearThief03;
             boss.Health.CurrentHealth = checked((int)damageB);
+            Assert(bossBar.Value == boss.Health.CurrentHealth && bossBar.Ratio is > 0 and < 1,
+                "A barra do chefe não refletiu o dano antes do golpe fatal.");
             Assert(_playerB.TryApplyServerPhysicalAttack(boss, 1.0m, out _),
                 "Golpe fatal no Bear Thief foi rejeitado.");
             await WaitFrames(2);

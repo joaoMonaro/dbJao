@@ -138,7 +138,12 @@ O teste `tests/godot/SidraXpIntegrationTest.tscn` valida automaticamente que:
 - Poder de Luta só aumenta pelos Levels realmente concluídos;
 - golpes aceitos geram feedback de dano causado/recebido para o jogador correto;
 - golpes rejeitados contra NPC morto não geram feedback visual duplicado;
-- o jogador não possui barra de vida no mundo e NPCs mantêm a barra fina sob o sprite.
+- o jogador não possui barra de vida no mundo e os NPCs comuns têm uma barra
+  compacta, centralizada sob o sprite, que não captura o mouse.
+
+Os testes das fases Bear Thief e Oolong também conferem a barra compacta dos
+inimigos e o destaque dos chefes. Verifique no cliente se a barra diminui ao
+receber dano, desaparece na morte e deixa o alerta de investida de Oolong legível.
 
 O teste `tests/godot/FloatingDamageNumberTest.tscn` valida o valor exibido, branco para
 dano causado, vermelho para dano recebido, movimento ascendente e remoção ao final do

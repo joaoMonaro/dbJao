@@ -52,6 +52,8 @@ public partial class OolongStageIntegrationTest : NetworkManager
                 StageEnemy[] enemies = EnemiesInArea(room);
                 Assert(enemies.Length == 5 && enemies.All(npc => npc.EnemyId == enemyId),
                     $"Inimigos incorretos na área {room}.");
+                Assert(enemies.All(npc => !npc.GetNode<EnemyHealthBar>("VisualRoot/HealthBar").BossStyle),
+                    $"Barra de chefe indevida em {room}.");
                 long before = _attacker.TotalXp;
                 Assert(!_attacker.IsAutoHunting, "Caça reiniciada na troca de área.");
                 _attacker.SetServerAutoHunt(true);
@@ -67,6 +69,11 @@ public partial class OolongStageIntegrationTest : NetworkManager
             Assert(!_attacker.IsAutoHunting, "Caça permitida na praça.");
             await WaitFrames(3);
             Oolong boss = (Oolong)EnemiesInArea(WorldMaps.OolongBoss).Single();
+            var bar = boss.GetNode<EnemyHealthBar>("VisualRoot/HealthBar");
+            var hint = boss.GetNode<Label>("VisualRoot/Hint");
+            Assert(bar.BossStyle && bar.MaxValue == boss.MaxHealth && bar.GetRect().End.Y < 0
+                && hint.GetRect().End.Y < bar.Position.Y,
+                "A barra de Oolong deve ficar entre a dica da forma e o sprite.");
             boss.SetPhysicsProcess(false);
             _attacker.BaseBattlePower = 1810;
             _attacker.Health.CurrentHealth = _attacker.MaxHealth;

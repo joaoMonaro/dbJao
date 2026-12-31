@@ -207,18 +207,13 @@ public partial class SidraXpIntegrationTest : NetworkManager
 
     private static void AssertNpcHealthBarPresentation(NpcBase npc, string npcName)
     {
-        ProgressBar healthBar = npc.GetNode<ProgressBar>("VisualRoot/HealthBar");
-        StyleBoxFlat? background = healthBar.GetThemeStylebox("background") as StyleBoxFlat;
-        StyleBoxFlat? fill = healthBar.GetThemeStylebox("fill") as StyleBoxFlat;
-
-        Assert(healthBar.Position.Y > 0.0f && healthBar.Size.Y <= 6.0f,
-            $"A barra de vida de {npcName} deve ficar abaixo do sprite e ser fina.");
-        Assert(background is not null && fill is not null
-            && background.BorderWidthLeft == 1
-            && fill.BorderWidthLeft == 1
-            && background.CornerRadiusTopLeft > 0
-            && fill.CornerRadiusTopLeft > 0,
-            $"A barra de vida de {npcName} deve possuir borda e pontas arredondadas.");
+        var bar = npc.GetNode<EnemyHealthBar>("VisualRoot/HealthBar");
+        Assert(!bar.BossStyle && bar.Position.Y > 0 && bar.Size.Y == 16
+            && Mathf.IsZeroApprox(bar.Position.X + bar.Size.X / 2),
+            $"A barra compacta de {npcName} deve ficar centralizada sob o sprite.");
+        Assert(!bar.ShowPercentage && bar.MouseFilter == Control.MouseFilterEnum.Ignore
+            && bar.MaxValue == npc.MaxHealth && bar.Value == npc.Health.CurrentHealth,
+            $"A barra de {npcName} deve mostrar o HP sincronizado sem interceptar o mouse.");
     }
 
     private void OnFirstPlayerDamageFeedbackRequested(

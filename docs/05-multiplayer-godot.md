@@ -323,8 +323,12 @@ ciclo de respawn.
 `CombatStatsCalculator` calcula os stats do jogador, `PhysicalDamageCalculator`
 calcula somente o dano, e `HealthComponent` aplica esse dano. Morte e recompensa
 continuam fora dos calculadores. `HealthComponent` é reutilizado por jogadores e NPCs.
-O jogador consulta sua vida pelo HUD e não possui barra sobre o sprite. NPCs mantêm
-uma barra fina sob o sprite, com borda e cantos arredondados.
+O jogador consulta sua vida pelo HUD e não possui barra sobre o sprite. Os NPCs usam
+`VisualRoot/HealthBar`, um `ProgressBar` alimentado pelo sinal de vida do NPC.
+Inimigos comuns exibem a faixa compacta abaixo dos pés. Chefes de fase usam uma
+faixa dourada acima do sprite com o HP atual e máximo. O aviso de transformação
+do Oolong fica acima dessa faixa. A HUD e os NPCs usam o mesmo preenchimento
+inclinado de `HudArt`, sem replicar outro valor de vida.
 
 ## Interpolação
 

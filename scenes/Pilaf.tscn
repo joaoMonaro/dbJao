@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/Pilaf.cs" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/frame/pilaf/idle/idle_front.png" id="2_texture"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/Combat/HealthComponent.cs" id="4_health"]
 [ext_resource type="Script" path="res://scripts/Network/NetworkInterpolation2D.cs" id="5_interpolation"]
 [ext_resource type="Texture2D" path="res://assets/sheets/pilaf/walk/walk.png" id="6_walk"]
+[ext_resource type="PackedScene" path="res://scenes/ui/EnemyHealthBar.tscn" id="hp_bar"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_pilaf_attack_1"]
 atlas = ExtResource("3_attack")
@@ -103,32 +104,6 @@ size = Vector2(45, 112)
 radius = 26.0
 height = 64.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_background"]
-bg_color = Color(0.035, 0.035, 0.045, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.01, 0.01, 0.015, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-anti_aliasing = false
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
-bg_color = Color(0.82, 0.12, 0.12, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.18, 0.025, 0.025, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-anti_aliasing = false
-
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_pilaf"]
 properties/0/path = NodePath(".:position")
 properties/0/spawn = true
@@ -215,16 +190,8 @@ shape = SubResource("CapsuleShape2D_damage")
 [node name="DamageTimer" type="Timer" parent="."]
 wait_time = 3.0
 
-[node name="HealthBar" type="ProgressBar" parent="VisualRoot"]
-custom_minimum_size = Vector2(48, 6)
-offset_left = -24.0
-offset_top = 57.0
-offset_right = 24.0
-offset_bottom = 63.0
-mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_health_background")
-theme_override_styles/fill = SubResource("StyleBoxFlat_health_fill")
-min_value = 0.0
-max_value = 100.0
-value = 100.0
-show_percentage = false
+[node name="HealthBar" parent="VisualRoot" instance=ExtResource("hp_bar")]
+offset_left = -34.0
+offset_top = 62.0
+offset_right = 34.0
+offset_bottom = 78.0

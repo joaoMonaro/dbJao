@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3 uid="uid://b0nrq5xl28kcp"]
+[gd_scene load_steps=24 format=3 uid="uid://b0nrq5xl28kcp"]
 
 [ext_resource type="Script" path="res://scripts/Sidra.cs" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/frame/sidra/idle/idle_front.png" id="2_texture"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/Network/NetworkInterpolation2D.cs" id="4_interpolation"]
 [ext_resource type="Texture2D" path="res://assets/sheets/sidra/walk/walk.png" id="5_walk"]
 [ext_resource type="Texture2D" path="res://assets/sheets/sidra/attack/attack.png" id="6_attack"]
+[ext_resource type="PackedScene" path="res://scenes/ui/EnemyHealthBar.tscn" id="hp_bar"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_sidra_idle"]
 atlas = ExtResource("2_texture")
@@ -120,32 +121,6 @@ height = 52.0
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hurtbox"]
 size = Vector2(52, 124)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_background"]
-bg_color = Color(0.035, 0.035, 0.045, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.01, 0.01, 0.015, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-anti_aliasing = false
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
-bg_color = Color(0.82, 0.12, 0.12, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.18, 0.025, 0.025, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-anti_aliasing = false
-
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_sidra"]
 properties/0/path = NodePath(".:position")
 properties/0/spawn = true
@@ -218,14 +193,8 @@ collision_mask = 2
 position = Vector2(0, 7)
 shape = SubResource("RectangleShape2D_hurtbox")
 
-[node name="HealthBar" type="ProgressBar" parent="VisualRoot" unique_id=864762940]
-custom_minimum_size = Vector2(56, 6)
-offset_left = -28.0
+[node name="HealthBar" parent="VisualRoot" unique_id=864762940 instance=ExtResource("hp_bar")]
+offset_left = -38.0
 offset_top = 72.0
-offset_right = 28.0
-offset_bottom = 78.0
-mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_health_background")
-theme_override_styles/fill = SubResource("StyleBoxFlat_health_fill")
-value = 100.0
-show_percentage = false
+offset_right = 38.0
+offset_bottom = 88.0

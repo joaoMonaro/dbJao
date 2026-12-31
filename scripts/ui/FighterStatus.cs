@@ -20,9 +20,9 @@ public partial class FighterStatus : Control
         _profile = GetNode<Button>("PortraitButton");
         _portrait = _profile.GetNode<TextureRect>("Portrait");
         _level = _profile.GetNode<Label>("Level");
-        _hp = Meter("HealthBar", "ff4146", "92122b");
-        _ki = Meter("ManaBar", "2db9ff", "1143cd");
-        _xp = Meter("ExperienceBar", "ffdb39", "f5790c");
+        _hp = Meter("HealthBar", HealthLight, HealthShadow);
+        _ki = Meter("ManaBar", new Color("2db9ff"), new Color("1143cd"));
+        _xp = Meter("ExperienceBar", new Color("ffdb39"), new Color("f5790c"));
         _profile.MouseEntered += QueueRedraw;
         _profile.MouseExited += QueueRedraw;
         _profile.ButtonDown += QueueRedraw;
@@ -39,7 +39,7 @@ public partial class FighterStatus : Control
         };
     }
 
-    private ProgressBar Meter(string name, string bright, string dark)
+    private ProgressBar Meter(string name, Color top, Color shadow)
     {
         var bar = GetNode<ProgressBar>($"Bars/{name}");
         var blank = new StyleBoxEmpty();
@@ -50,7 +50,6 @@ public partial class FighterStatus : Control
         label.AddThemeColorOverride("font_outline_color", Ink);
         label.AddThemeConstantOverride("outline_size", 6);
         label.AddThemeFontSizeOverride("font_size", name == "HealthBar" ? 22 : 19);
-        Color top = new(bright), shadow = new(dark);
         bar.Draw += () => DrawGauge(bar, top, shadow);
         return bar;
     }
@@ -62,17 +61,7 @@ public partial class FighterStatus : Control
         Slash(bar, 0, 0, w, h, skew, Ink);
         Slash(bar, 5, 3, w-10, h-6, skew-3, new Color("ffe3a1"));
         Slash(bar, 9, 5, w-18, h-10, skew-6, Ink);
-        Slash(bar, 11, 7, w-22, h-14, skew-8, Steel);
-
-        float fill = (w-22-skew+8) * (float)bar.Ratio;
-        if (fill <= 0)
-            return;
-        float bevel = skew - 8;
-        Slash(bar, 11, 7, fill+bevel, h-14, bevel, dark);
-        Slash(bar, 11+bevel*.42f, 7, fill+bevel*.58f, (h-14)*.58f, bevel*.58f, light);
-        Slash(bar, 11+bevel*.82f, 7, fill+bevel*.18f, (h-14)*.18f, bevel*.18f, light.Lightened(.42f));
-        if (fill > 19)
-            Slash(bar, 11+fill-13, 7, 12+bevel, h-14, bevel, new Color(1,1,1,.18f));
+        FillGauge(bar, new Rect2(11, 7, w - 22, h - 14), skew - 8, light, dark);
     }
 
     public void SetFighter(CharacterDefinition fighter)

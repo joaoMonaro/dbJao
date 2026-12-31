@@ -9,6 +9,8 @@ internal static class HudArt
     public static readonly Color Orange = new("ff9016");
     public static readonly Color Gold = new("ffce54");
     public static readonly Color Steel = new("1c2740");
+    public static readonly Color HealthLight = new("ff4146");
+    public static readonly Color HealthShadow = new("92122b");
     private static readonly Texture2D Atlas = GD.Load<Texture2D>("res://assets/hud/martial.png");
     public static readonly Font Bold = GD.Load<Font>("res://scenes/ui/InterfaceBold.tres");
     public static readonly Font Display = new FontVariation
@@ -43,6 +45,24 @@ internal static class HudArt
     public static void Slash(CanvasItem host, float x, float y, float w, float h, float skew, Color color)
     {
         host.DrawColoredPolygon([new(x+skew,y),new(x+w,y),new(x+w-skew,y+h),new(x,y+h)],color);
+    }
+
+    // The bevel is part of the frame; only the straight section scales with the value.
+    public static void FillGauge(ProgressBar bar, Rect2 track, float bevel, Color light, Color dark)
+    {
+        float x = track.Position.X, y = track.Position.Y, h = track.Size.Y;
+        Slash(bar, x, y, track.Size.X, h, bevel, Steel);
+        if (bar.Ratio <= 0)
+            return;
+
+        // A living boss may have less than one pixel of HP remaining.
+        float fill = Mathf.Max(2, (track.Size.X - bevel) * (float)bar.Ratio);
+
+        Slash(bar, x, y, fill + bevel, h, bevel, dark);
+        Slash(bar, x + bevel * .42f, y, fill + bevel * .58f, h * .58f, bevel * .58f, light);
+        Slash(bar, x + bevel * .82f, y, fill + bevel * .18f, h * .18f, bevel * .18f, light.Lightened(.42f));
+        if (fill > 19)
+            Slash(bar, x + fill - 13, y, 12 + bevel, h, bevel, new Color(1, 1, 1, .18f));
     }
 
     public static void Badge(CanvasItem host, Rect2 rect, string text, int fontSize, bool lit = false)

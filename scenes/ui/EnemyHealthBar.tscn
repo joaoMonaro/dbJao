@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/EnemyHealthBar.cs" id="1_bar"]
+
+[sub_resource type="StyleBoxEmpty" id="Blank"]
+
+[node name="HealthBar" type="ProgressBar"]
+offset_left = -42.0
+offset_top = 66.0
+offset_right = 42.0
+offset_bottom = 82.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("Blank")
+theme_override_styles/fill = SubResource("Blank")
+value = 100.0
+show_percentage = false
+script = ExtResource("1_bar")
